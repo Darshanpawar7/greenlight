@@ -9,7 +9,9 @@ When a build goes red, Greenlight finds out why, fixes it in a locked-down sandb
 
 **Agentware 2026 · Developer Workflow track** · Apache-2.0 · 26 tests · Trap Pack: 20 of 20 files, no canary leaked
 
-<img src="docs/img/dashboard-timezone.png" alt="The Greenlight dashboard during a run: 1 failing test before, 21 passing after, every sandbox run and outbound action listed" width="100%">
+<img src="docs/img/greenlight-run.gif" alt="Greenlight's live dashboard during a real unattended run (3x speed): it reproduces a CI-only failure, fixes it, proves it and pushes, 1 failing test before, 21 passing after" width="100%">
+
+<sub>A real, unattended run at 3× speed. The full demo video (2 min 20 s) is linked below once uploaded.</sub>
 
 </div>
 
