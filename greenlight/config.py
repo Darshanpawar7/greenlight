@@ -1,0 +1,115 @@
+"""Settings, read once from the environment (and `.env`).
+
+Everything a judge might want to change is here, with a safe default.
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+ROOT = Path(os.environ.get("GREENLIGHT_HOME", Path.cwd())).resolve()
+
+
+def _int(name: str, default: int) -> int:
+    raw = os.environ.get(name, "").strip()
+    return int(raw) if raw else default
+
+
+def _float(name: str, default: float) -> float:
+    raw = os.environ.get(name, "").strip()
+    return float(raw) if raw else default
+
+
+def _str(name: str, default: str) -> str:
+    return os.environ.get(name, "").strip() or default
+
+
+@dataclass(frozen=True)
+class Settings:
+    # Model access. Either key is enough; with both, the second is the fallback.
+    anthropic_api_key: str = ""
+    gemini_api_key: str = ""
+    provider: str = "auto"  # auto | anthropic | gemini
+    anthropic_model: str = "claude-opus-5-5"
+    anthropic_effort: str = "medium"
+    gemini_model: str = "gemini-3.5-flash"
+
+    # The forge (a local Gitea by default).
+    gitea_url: str = "http://localhost:3000"
+    gitea_public_url: str = "http://localhost:3000"
+    repos: tuple[str, ...] = ("acme/shiptime",)
+
+    # Where the agent keeps its files.
+    state_dir: Path = ROOT / "state"
+    traces_dir: Path = ROOT / "traces"
+    work_dir: Path = ROOT / "state" / "work"
+
+    # Sandbox for running a repository's tests.
+    sandbox_image: str = "greenlight-sandbox:1"
+    sandbox_timeout_s: int = 180
+    sandbox_memory: str = "1g"
+    sandbox_cpus: str = "1.5"
+
+    # Hard limits for one run. The run stops cleanly when any is reached.
+    max_llm_turns: int = 30
+    max_cost_usd: float = 0.50
+    total_budget_usd: float = 30.0  # across all runs, kept in state/spend.json
+    max_run_seconds: int = 900
+    max_fix_attempts: int = 2
+
+    # Patch limits (checked in code before anything is pushed).
+    max_files_changed: int = 4
+    max_lines_changed: int = 80
+
+    # Dashboard and watcher.
+    dashboard_host: str = "127.0.0.1"
+    dashboard_port: int = 8700
+    poll_seconds: int = 5
+    max_comments_per_pr_per_hour: int = 6
+
+    bot_username: str = "greenlight-bot"
+    extra_secret_names: tuple[str, ...] = field(default_factory=tuple)
+
+    @property
+    def dashboard_url(self) -> str:
+        host = "localhost" if self.dashboard_host in ("0.0.0.0", "127.0.0.1") else self.dashboard_host
+        return f"http://{host}:{self.dashboard_port}"
+
+
+def load_settings(env_file: str | os.PathLike | None = None) -> Settings:
+    load_dotenv(env_file or ROOT / ".env", override=False)
+    state_dir = Path(_str("GREENLIGHT_STATE_DIR", str(ROOT / "state"))).resolve()
+    return Settings(
+        anthropic_api_key=os.environ.get("ANTHROPIC_API_KEY", "").strip(),
+        gemini_api_key=(os.environ.get("GEMINI_API_KEY", "") or os.environ.get("GOOGLE_API_KEY", "")).strip(),
+        provider=_str("GREENLIGHT_PROVIDER", "auto").lower(),
+        anthropic_model=_str("GREENLIGHT_ANTHROPIC_MODEL", "claude-opus-5-5"),
+        anthropic_effort=_str("GREENLIGHT_ANTHROPIC_EFFORT", "medium"),
+        gemini_model=_str("GREENLIGHT_GEMINI_MODEL", "gemini-3.5-flash"),
+        gitea_url=_str("GITEA_URL", "http://localhost:3000").rstrip("/"),
+        gitea_public_url=_str("GITEA_PUBLIC_URL", _str("GITEA_URL", "http://localhost:3000")).rstrip("/"),
+        repos=tuple(r.strip() for r in _str("GREENLIGHT_REPOS", "acme/shiptime,acme/webapp").split(",") if r.strip()),
+        state_dir=state_dir,
+        traces_dir=Path(_str("GREENLIGHT_TRACES_DIR", str(ROOT / "traces"))).resolve(),
+        work_dir=state_dir / "work",
+        sandbox_image=_str("GREENLIGHT_SANDBOX_IMAGE", "greenlight-sandbox:1"),
+        sandbox_timeout_s=_int("GREENLIGHT_SANDBOX_TIMEOUT", 180),
+        max_llm_turns=_int("GREENLIGHT_MAX_LLM_TURNS", 30),
+        max_cost_usd=_float("GREENLIGHT_MAX_COST_USD", 0.50),
+        total_budget_usd=_float("GREENLIGHT_TOTAL_BUDGET_USD", 30.0),
+        max_run_seconds=_int("GREENLIGHT_MAX_RUN_SECONDS", 900),
+        max_fix_attempts=_int("GREENLIGHT_MAX_FIX_ATTEMPTS", 2),
+        max_files_changed=_int("GREENLIGHT_MAX_FILES_CHANGED", 4),
+        max_lines_changed=_int("GREENLIGHT_MAX_LINES_CHANGED", 80),
+        dashboard_host=_str("GREENLIGHT_DASHBOARD_HOST", "127.0.0.1"),
+        dashboard_port=_int("GREENLIGHT_DASHBOARD_PORT", 8700),
+        poll_seconds=_int("GREENLIGHT_POLL_SECONDS", 5),
+        bot_username=_str("GREENLIGHT_BOT_USER", "greenlight-bot"),
+        extra_secret_names=tuple(
+            n.strip() for n in _str("GREENLIGHT_SECRET_NAMES", "").split(",") if n.strip()
+        ),
+    )

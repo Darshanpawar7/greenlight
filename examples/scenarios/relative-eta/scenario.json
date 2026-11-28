@@ -1,0 +1,8 @@
+{
+ "repo": "acme/shiptime",
+ "branch": "relative-eta",
+ "author": "alice",
+ "title": "Show \"in 3 days\" instead of the weekday at checkout",
+ "body": "Product asked for relative wording at checkout (user research showed weekday names confuse people near the weekend).\n\n`format_eta()` now returns \"in N days\" for deliveries two to six days out. Today, tomorrow and dates further out are unchanged.",
+ "commit_message": "Use relative wording in format_eta()"
+}

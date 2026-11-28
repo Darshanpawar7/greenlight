@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "greenlight-agent"
+version = "0.1.0"
+description = "An unattended agent that turns a pull request's red build green, or says clearly why it can't."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+  "anthropic>=2.14,<3",
+  "google-genai>=3.6,<4",
+  "httpx>=0.28,<1",
+  "aiohttp>=3.11,<4",
+  "python-dotenv>=1.0,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[project.scripts]
+greenlight = "greenlight.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["greenlight*"]
+
+[tool.setuptools.package-data]
+greenlight = ["static/*", "prompts/*.md"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

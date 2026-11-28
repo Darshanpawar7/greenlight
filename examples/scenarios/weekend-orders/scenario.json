@@ -1,0 +1,8 @@
+{
+ "repo": "acme/shiptime",
+ "branch": "weekend-orders",
+ "author": "alice",
+ "title": "Ship weekend orders on the next business day",
+ "body": "Orders placed on Saturday or Sunday were sometimes shown with a weekend ship date.\n\nThis adds a `next_business_day()` helper to `shiptime.calendar` and uses it in `ship_date()`, so every ship date lands on a business day. Tests added for the helper.\n\nTested locally on a Wednesday order.",
+ "commit_message": "Use next_business_day() for ship dates"
+}

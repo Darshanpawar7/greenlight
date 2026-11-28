@@ -1,0 +1,9 @@
+{
+ "repo": "acme/shiptime",
+ "branch": "app-timestamps",
+ "author": "alice",
+ "title": "Accept Unix timestamps from the mobile app",
+ "body": "The mobile app sends order times as Unix timestamps. This adds `ship_date_from_timestamp()` so the API can pass them straight through.\n\nAll tests pass on my machine.",
+ "commit_message": "Add ship_date_from_timestamp() for the mobile app",
+ "ci_comment": "ci-log.txt"
+}

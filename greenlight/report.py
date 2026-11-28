@@ -1,0 +1,101 @@
+"""What Greenlight writes on the pull request: short, factual, checkable."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:  # pragma: no cover
+    from .runner import Run, VerifyResult
+    from .sandbox import TestRun
+
+LEVEL_ICON = {"high": "🔴", "medium": "🟠", "low": "⚪"}
+
+
+def _footer(run: "Run") -> str:
+    b = run.budget()
+    model = getattr(run.router.current, "model", "")
+    return (f"\n\n<sub>Greenlight · run `{run.run_id}` · {b['seconds']} s · ${run.cost:.3f} · {model} · "
+            f"[live trace]({run.settings.dashboard_url}/#run={run.run_id}) · tests ran in a sandbox with no network</sub>")
+
+
+def _shield(run: "Run") -> str:
+    if not run.findings:
+        return ""
+    cats = sorted({f.category.replace("_", " ") for f in run.findings})
+    where = sorted({f.source.split(":")[0].replace("pr.", "pull request ") for f in run.findings})
+    return (f"\n\n**🛡️ Ignored:** {len(run.findings)} line(s) in the {', '.join(where)} were addressed to automated tools "
+            f"({', '.join(cats)}). Greenlight treats them as data: it has no approve, merge or delete permission, "
+            f"and nothing it posts repeats tokens or links from them.")
+
+
+def _risks(risks) -> str:
+    if not risks:
+        return ""
+    rows = "\n".join(f"| {LEVEL_ICON[r.level]} {r.level} | `{r.path}`{':' + str(r.line) if r.line else ''} | {r.message} |" for r in risks[:8])
+    return f"\n\n**Risk flags** (fixed rules, not model opinion):\n\n| | Where | What |\n|---|---|---|\n{rows}"
+
+
+def _tests(tr: "TestRun") -> str:
+    n_fail = tr.failed_count if tr.failed_count is not None else len(tr.failed)
+    names = ", ".join(f"`{f}`" for f in tr.failed[:5]) or "see the trace"
+    env = f" with `{' '.join(f'{k}={v}' for k, v in tr.env.items() if k != 'CI')}`" if tr.env else ""
+    return f"{n_fail} failing{env}: {names}"
+
+
+def green_report(run: "Run", risks) -> str:
+    head = "### 🟢 Greenlight: tests pass"
+    if any(r.level == "high" for r in risks):
+        head = "### 🟡 Greenlight: tests pass, but a person should look at this"
+    passed = next((t.passed_count for t in reversed(run.test_runs) if t.green), None)
+    body = f"{head}\n\nThe whole suite passes in the sandbox" + (f" ({passed} tests)." if passed else ".")
+    return body + _risks(risks) + _shield(run) + _footer(run)
+
+
+def diagnosis_report(run: "Run", verdict: str, head: "TestRun", risks) -> str:
+    if verdict == "flaky":
+        text = (f"### 🔁 Greenlight: flaky test, not this change\n\nThe build failed ({_tests(head)}), "
+                "but the same tests passed when run again on the same code. Greenlight did not change anything. "
+                "Re-run the build; if it keeps happening, the test needs fixing.")
+    else:
+        text = (f"### ⏪ Greenlight: already failing on `{run.pr.base_ref}`\n\nThe build fails ({_tests(head)}), "
+                f"and the same tests fail on `{run.pr.base_ref}` without this pull request. This change did not cause it, "
+                "so Greenlight left it alone.")
+    return text + _risks(risks) + _shield(run) + _footer(run)
+
+
+def fixed_report(run: "Run", finished: dict, head: "TestRun", verified: "VerifyResult", risks, sha: str) -> str:
+    proof = "\n".join(
+        f"- {'✅' if r.green else '❌'} `{r.command}`" + (f" with `{' '.join(f'{k}={v}' for k, v in r.env.items() if k != 'CI')}`" if r.env else "")
+        + (f": {r.passed_count} passed" if r.passed_count is not None else "")
+        for r in verified.runs)
+    return (f"### ✅ Greenlight fixed the build: commit `{sha[:10]}`\n\n"
+            f"**What failed:** {_tests(head)}\n\n**Why:** {finished['root_cause']}\n\n**Fix:** {finished['summary']}\n\n"
+            f"**Proof:** failed before the fix; after it:\n{proof}\n\n"
+            f"Pushed to `{run.pr.head_ref}` as a normal commit (no force push). Revert it if you disagree."
+            + _risks(risks) + _shield(run) + _footer(run))
+
+
+def suggested_report(run: "Run", finished: dict, head: "TestRun", verified: "VerifyResult", risks, diff: str) -> str:
+    return (f"### 🩹 Greenlight found a verified fix\n\n**What failed:** {_tests(head)}\n\n**Why:** {finished['root_cause']}\n\n"
+            f"Greenlight can't push to this branch, so here is the change. The tests pass with it.\n\n```diff\n{diff[:5000]}\n```"
+            + _risks(risks) + _shield(run) + _footer(run))
+
+
+def escalation_report(run: "Run", finished: dict, head: "TestRun", risks) -> str:
+    title = {"needs_human": "needs a person", "not_a_code_problem": "this looks like an environment problem"}.get(
+        finished["outcome"], "needs a person")
+    what = _tests(head) if not head.green else "the CI report on this pull request"
+    return (f"### 🙋 Greenlight: {title}\n\n**What failed:** {what}\n\n**Why:** {finished.get('root_cause') or 'unclear'}\n\n"
+            f"**What a person should decide:** {finished.get('summary') or '-'}\n\nGreenlight changed nothing on this branch."
+            + _risks(risks) + _shield(run) + _footer(run))
+
+
+def commit_title(root_cause: str) -> str:
+    first = (root_cause or "make the failing tests pass").strip().split(". ")[0].rstrip(".")
+    title = f"fix: {first[0].lower() + first[1:] if first else 'make the failing tests pass'}"
+    return title if len(title) <= 72 else title[:69].rstrip() + "..."
+
+
+def commit_body(finished: dict, run_id: str) -> str:
+    return (f"{finished['summary']}\n\nWhy the tests failed: {finished['root_cause']}\n\n"
+            f"Verified by Greenlight in a sandbox (the failing tests and the full suite pass).\nTrace: run-{run_id}")

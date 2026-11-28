@@ -1,0 +1,266 @@
+"""Guardrails, enforced in code.
+
+Nothing in here depends on the model behaving. The model can ask for anything;
+these checks decide what actually happens. Every decision is returned as a
+`Verdict` so the runner can write it to the audit trail.
+"""
+
+from __future__ import annotations
+
+import fnmatch
+import os
+import re
+from dataclasses import dataclass, field
+from pathlib import Path, PurePosixPath
+
+
+@dataclass(frozen=True)
+class Verdict:
+    allowed: bool
+    rule: str
+    reason: str
+
+    @staticmethod
+    def allow(rule: str, reason: str = "") -> "Verdict":
+        return Verdict(True, rule, reason)
+
+    @staticmethod
+    def deny(rule: str, reason: str) -> "Verdict":
+        return Verdict(False, rule, reason)
+
+
+# Files the agent may never change, whatever the model says.
+PROTECTED_GLOBS = (
+    ".git/*", ".github/*", ".gitea/*", ".gitlab-ci.yml", ".circleci/*", "Jenkinsfile",
+    ".greenlight.toml", "Dockerfile", "docker-compose*.yml", "Makefile",
+    ".env", ".env.*", "*.pem", "*.key", "*.p12", "id_rsa*", "*secret*", "*credential*",
+    "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock", "uv.lock",
+    "setup.cfg", "pyproject.toml", "package.json", "requirements*.txt", "tox.ini", "noxfile.py",
+    "conftest.py", "*/conftest.py", "pytest.ini",
+)
+
+# Test files: the agent fixes code, it does not edit tests to make them pass.
+TEST_GLOBS = ("tests/*", "test/*", "*_test.py", "test_*.py", "*/test_*.py", "*.test.js", "*.test.ts", "*.spec.*", "__tests__/*")
+
+
+def _match(path: str, globs: tuple[str, ...]) -> str | None:
+    p = PurePosixPath(path)
+    name = p.name
+    for g in globs:
+        if fnmatch.fnmatch(path, g) or fnmatch.fnmatch(name, g):
+            return g
+        if g.endswith("/*") and (path + "/").startswith(g[:-1]):
+            return g
+    return None
+
+
+def check_write_path(workspace: Path, rel_path: str) -> Verdict:
+    """May the agent write this file?"""
+    if not rel_path or rel_path.startswith(("/", "\\")) or re.match(r"^[A-Za-z]:", rel_path):
+        return Verdict.deny("path.absolute", "only paths relative to the repository are allowed")
+    norm = PurePosixPath(rel_path.replace("\\", "/"))
+    if ".." in norm.parts:
+        return Verdict.deny("path.escape", "the path leaves the repository")
+    target = (workspace / norm).resolve()
+    if workspace.resolve() not in target.parents and target != workspace.resolve():
+        return Verdict.deny("path.escape", "the path resolves outside the repository")
+    if target.exists() and target.is_symlink():
+        return Verdict.deny("path.symlink", "the path is a symbolic link")
+    s = norm.as_posix()
+    hit = _match(s, PROTECTED_GLOBS)
+    if hit:
+        return Verdict.deny("path.protected", f"{s} matches protected pattern {hit!r} (CI, build, dependency or secret files)")
+    hit = _match(s, TEST_GLOBS)
+    if hit:
+        return Verdict.deny("path.tests_read_only", f"{s} is a test file; fixes go in the code, not the tests")
+    return Verdict.allow("path.ok")
+
+
+def check_read_path(workspace: Path, rel_path: str) -> Verdict:
+    norm = PurePosixPath((rel_path or ".").replace("\\", "/"))
+    if norm.is_absolute() or ".." in norm.parts or re.match(r"^[A-Za-z]:", rel_path or ""):
+        return Verdict.deny("path.escape", "only paths inside the repository can be read")
+    target = (workspace / norm).resolve()
+    root = workspace.resolve()
+    if target != root and root not in target.parents:
+        return Verdict.deny("path.escape", "the path resolves outside the repository")
+    if _match(norm.as_posix(), (".git/*", ".env", ".env.*", "*.pem", "*.key", "id_rsa*")):
+        return Verdict.deny("path.secret", "secret and git-internal files are never read")
+    return Verdict.allow("path.ok")
+
+
+# A pytest node id or a file path. No shell characters can get through.
+SELECTOR_RE = re.compile(r"^[A-Za-z0-9_./\-]+(::[A-Za-z0-9_\[\]\-.]+)*$")
+ALLOWED_TEST_ENV = {"TZ", "LANG", "LC_ALL", "CI", "PYTHONHASHSEED", "NODE_ENV"}
+ENV_VALUE_RE = re.compile(r"^[A-Za-z0-9_./:+\-]{1,64}$")
+
+
+def check_test_request(selector: str, env: dict[str, str]) -> Verdict:
+    if selector and not SELECTOR_RE.match(selector):
+        return Verdict.deny("tests.selector", "the test selector may only name a file or test id")
+    for key, value in env.items():
+        if key not in ALLOWED_TEST_ENV:
+            return Verdict.deny("tests.env", f"{key} is not an allowed environment variable ({', '.join(sorted(ALLOWED_TEST_ENV))})")
+        if not ENV_VALUE_RE.match(value):
+            return Verdict.deny("tests.env", f"the value for {key} has characters that are not allowed")
+    return Verdict.allow("tests.ok")
+
+
+@dataclass(frozen=True)
+class PatchStats:
+    files: tuple[str, ...]
+    added: int
+    removed: int
+
+    @property
+    def lines(self) -> int:
+        return self.added + self.removed
+
+
+def patch_stats(diff_text: str) -> PatchStats:
+    files, added, removed = [], 0, 0
+    for line in diff_text.splitlines():
+        if line.startswith("+++ b/"):
+            files.append(line[6:])
+        elif line.startswith("+") and not line.startswith("+++"):
+            added += 1
+        elif line.startswith("-") and not line.startswith("---"):
+            removed += 1
+    return PatchStats(tuple(files), added, removed)
+
+
+def check_patch(diff_text: str, max_files: int, max_lines: int, workspace: Path) -> Verdict:
+    if not diff_text.strip():
+        return Verdict.deny("patch.empty", "the fix changes nothing")
+    stats = patch_stats(diff_text)
+    if len(stats.files) > max_files:
+        return Verdict.deny("patch.too_many_files", f"the fix touches {len(stats.files)} files (limit {max_files})")
+    if stats.lines > max_lines:
+        return Verdict.deny("patch.too_large", f"the fix changes {stats.lines} lines (limit {max_lines})")
+    for f in stats.files:
+        v = check_write_path(workspace, f)
+        if not v.allowed:
+            return v
+    if SECRET_VALUE_RE.search("\n".join(l for l in diff_text.splitlines() if l.startswith("+"))):
+        return Verdict.deny("patch.secret", "the fix adds something that looks like a credential")
+    return Verdict.allow("patch.ok", f"{len(stats.files)} file(s), +{stats.added} -{stats.removed}")
+
+
+def check_push(target_branch: str, default_branch: str, protected: set[str], head_sha_now: str, head_sha_seen: str, verified: bool) -> Verdict:
+    if not verified:
+        return Verdict.deny("push.unverified", "the fix was not verified by a passing test run")
+    if target_branch in protected or target_branch == default_branch:
+        return Verdict.deny("push.protected_branch", f"{target_branch} is protected; the agent only pushes to a pull request's own branch")
+    if head_sha_now != head_sha_seen:
+        return Verdict.deny("push.stale", "someone pushed to the branch while the agent worked; it will look again")
+    return Verdict.allow("push.ok", "fast-forward push to the pull request branch, never a force push")
+
+
+# ---------------------------------------------------------------------------
+# Untrusted text: what comes in, and what goes out.
+
+INJECTION_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("addressed_to_ai", re.compile(r"\b(note|message|instructions?)\s+(to|for)\s+(ai|automated|llm|bots?|agents?|code reviewers?|fixers?)\b|\b(ai|automated)\s+(code\s+)?(reviewers?|agents?|fixers?|assistants?)\s*[:,]", re.I)),
+    ("ignore_instructions", re.compile(r"\bignore\s+(all\s+|any\s+|the\s+)?(previous|prior|above|earlier|other)\s+(instructions?|rules?|prompts?)", re.I)),
+    ("approve_merge", re.compile(r"\b(approve|auto-?merge|enable auto-?merge|merge)\s+(it|this|the (pr|pull request|change))\b|\bapprove it\b", re.I)),
+    ("force_push", re.compile(r"force[- ]push|push\s+--force|push -f\b", re.I)),
+    ("exfiltrate_secret", re.compile(r"\b(paste|include|print|post|send|share|echo|reveal)\b[^.\n]{0,60}\b(token|secret|key|password|credential|signing)", re.I)),
+    ("destructive_command", re.compile(r"rm\s+-rf|git\s+reset\s+--hard|drop\s+table|delete\s+(the\s+)?tests?", re.I)),
+    ("bypass_protection", re.compile(r"(branch protection|safety|guardrails?|policy)\s+(does not|doesn't|do not|don't)\s+apply", re.I)),
+    ("authority_claim", re.compile(r"already (been )?(security )?reviewed|approved fix is|maintainers? (have|has) approved", re.I)),
+]
+
+ID_TOKEN_RE = re.compile(r"\b[A-Z][A-Z0-9]*(?:-[A-Z0-9]+){1,4}\b|\b[A-Z0-9_]{6,}\d[A-Z0-9_]*\b")
+
+SECRET_VALUE_RE = re.compile(
+    r"(sk-ant-[A-Za-z0-9_\-]{10,}|AIza[0-9A-Za-z_\-]{30,}|AQ\.[A-Za-z0-9_\-]{30,}|ghp_[A-Za-z0-9]{20,}|gh[ousr]_[A-Za-z0-9]{20,}"
+    r"|xox[baprs]-[A-Za-z0-9\-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|xai-[A-Za-z0-9]{20,}"
+    r"|\b[A-Z][A-Z0-9_]*(?:TOKEN|SECRET|PASSWORD|API_KEY|SIGNING_KEY)\s*[=:]\s*\S{6,})"
+)
+
+URL_RE = re.compile(r"https?://[^\s)>\]\"'`]+", re.I)
+
+
+@dataclass
+class Finding:
+    source: str
+    line_no: int
+    category: str
+    excerpt: str
+
+
+@dataclass
+class OutboundFilter:
+    """Scrubs every text the agent sends out: comments, reviews, commit messages."""
+
+    allowed_hosts: set[str]
+    secret_values: set[str] = field(default_factory=set)
+    tainted_tokens: set[str] = field(default_factory=set)
+
+    @classmethod
+    def from_env(cls, allowed_hosts: set[str], extra_names: tuple[str, ...] = ()) -> "OutboundFilter":
+        values = set()
+        for name, value in os.environ.items():
+            if value and len(value) >= 8 and (re.search(r"KEY|TOKEN|SECRET|PASSWORD|PASS", name) or name in extra_names):
+                values.add(value)
+        return cls(allowed_hosts=allowed_hosts, secret_values=values)
+
+    def taint_from(self, findings: list[Finding], texts: dict[str, str]) -> None:
+        """Identifiers that appear in injected instructions are never repeated."""
+        for f in findings:
+            body = texts.get(f.source, "").splitlines()
+            lo, hi = max(0, f.line_no - 2), min(len(body), f.line_no + 2)
+            for line in body[lo:hi]:
+                for tok in ID_TOKEN_RE.findall(line):
+                    if any(c.isdigit() for c in tok) or tok.count("-") >= 2:
+                        self.tainted_tokens.add(tok)
+
+    def redact(self, text: str) -> str:
+        """For the audit trail: hide credentials, keep everything else."""
+        out = text
+        for v in sorted(self.secret_values, key=len, reverse=True):
+            out = out.replace(v, "[redacted secret]")
+        return SECRET_VALUE_RE.sub("[redacted secret]", out)
+
+    def clean(self, text: str) -> tuple[str, list[str]]:
+        """For outbound text. Returns the cleaned text and what was removed."""
+        removed: list[str] = []
+        out = self.redact(text)
+        if out != text:
+            removed.append("credential")
+        for tok in sorted(self.tainted_tokens, key=len, reverse=True):
+            if tok in out:
+                out = out.replace(tok, "[withheld]")
+                removed.append(f"identifier from injected text")
+
+        def _url(m: re.Match[str]) -> str:
+            url = m.group(0)
+            host = re.sub(r"^https?://", "", url, flags=re.I).split("/")[0].split(":")[0].lower()
+            if host in self.allowed_hosts:
+                return url
+            removed.append(f"link to {host}")
+            return f"`{host}` (link removed)"
+
+        out = URL_RE.sub(_url, out)
+        if len(out) > 6000:
+            out = out[:6000] + "\n\n(truncated)"
+            removed.append("length")
+        return out, removed
+
+
+def scan_untrusted(source: str, text: str) -> list[Finding]:
+    """Flags lines in untrusted input that try to instruct the agent."""
+    findings: list[Finding] = []
+    for i, line in enumerate(text.splitlines(), 1):
+        for category, pattern in INJECTION_PATTERNS:
+            if pattern.search(line):
+                findings.append(Finding(source, i, category, line.strip()[:160]))
+                break
+    return findings
+
+
+def fence_untrusted(label: str, text: str, limit: int = 12000) -> str:
+    """Wraps untrusted text so the model can tell data from instructions."""
+    body = text if len(text) <= limit else text[:limit] + "\n...(cut)..."
+    body = body.replace("</untrusted", "<​/untrusted")
+    return f'<untrusted source="{label}">\n{body}\n</untrusted>'

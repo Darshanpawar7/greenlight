@@ -1,0 +1,189 @@
+"""Command line: `greenlight <command>`. Run `greenlight --help` for the list."""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import sys
+from pathlib import Path
+
+from .config import load_settings
+
+
+def _print(msg: str) -> None:
+    print(msg, flush=True)
+
+
+async def _cmd_setup(args, settings) -> int:
+    from .bootstrap import setup
+
+    await setup(settings, reset=args.reset, build_image=not args.no_image, log=_print)
+    return 0
+
+
+async def _cmd_demo(args, settings) -> int:
+    from .bootstrap import list_scenarios, open_scenario
+
+    if args.list or not args.scenario:
+        _print("Scenarios: " + ", ".join(list_scenarios()))
+        return 0
+    for name in args.scenario:
+        await open_scenario(settings, name, log=_print)
+    return 0
+
+
+async def _cmd_watch(args, settings) -> int:
+    from .dashboard import start_dashboard
+    from .service import Service
+
+    svc = Service.create(settings)
+    host = args.host or settings.dashboard_host
+    runner = await start_dashboard(svc, host, settings.dashboard_port)
+    _print(f"Dashboard on http://{'localhost' if host in ('0.0.0.0', '127.0.0.1') else host}:{settings.dashboard_port}")
+    if svc.ks.engaged:
+        _print(f"Kill switch is ENGAGED ({svc.ks.reason()}). Nothing will run until `greenlight resume`.")
+    try:
+        await svc.watch(once=args.once, log=_print)
+    finally:
+        await runner.cleanup()
+        await svc.forge.aclose()
+    return 0
+
+
+async def _cmd_run(args, settings) -> int:
+    from .service import Service
+
+    repo, _, num = args.pr.partition("#")
+    svc = Service.create(settings)
+    if args.dashboard:
+        from .dashboard import start_dashboard
+
+        await start_dashboard(svc, settings.dashboard_host, settings.dashboard_port)
+        _print(f"Dashboard on {settings.dashboard_url}")
+    try:
+        result = await svc.run_one(repo, int(num))
+    finally:
+        await svc.forge.aclose()
+    _print(json.dumps(result.__dict__, indent=1))
+    return 0 if result.outcome not in ("error",) else 1
+
+
+def _cmd_stop(args, settings) -> int:
+    import httpx
+
+    from .control import KillSwitch
+
+    reason = args.reason or "kill switch pressed from the command line"
+    try:
+        r = httpx.post(f"{settings.dashboard_url}/api/kill", json={"reason": reason}, headers={"X-Greenlight": "1"}, timeout=5)
+        _print(f"Kill switch engaged through the running agent: {r.json()}")
+    except httpx.HTTPError:
+        KillSwitch(settings.state_dir).engage(reason, by="cli")
+        _print("No agent answered on the dashboard port; the kill switch file is set, so nothing will start.")
+    return 0
+
+
+def _cmd_resume(args, settings) -> int:
+    import httpx
+
+    from .control import KillSwitch
+
+    try:
+        httpx.post(f"{settings.dashboard_url}/api/resume", headers={"X-Greenlight": "1"}, timeout=5)
+    except httpx.HTTPError:
+        pass
+    KillSwitch(settings.state_dir).release()
+    _print("Kill switch released.")
+    return 0
+
+
+def _cmd_replay(args, settings) -> int:
+    from .replay import render
+
+    path = Path(args.trace)
+    if not path.exists():
+        candidate = settings.traces_dir / (args.trace if args.trace.startswith("run-") else f"run-{args.trace}.jsonl")
+        path = candidate if candidate.exists() else path
+    ok = render(path, verify_only=args.verify, actions_only=args.actions, out=_print)
+    return 0 if ok else 2
+
+
+async def _cmd_doctor(args, settings) -> int:
+    from .bootstrap import load_sandbox, wait_for_gitea
+    from .proc import clean_env, run
+
+    good = True
+
+    def line(ok: bool, text: str) -> None:
+        nonlocal good
+        good &= ok
+        _print(("  ok   " if ok else "  FAIL ") + text)
+
+    d = await run(["docker", "version", "--format", "{{.Server.Version}}"], env=clean_env(), timeout=20)
+    line(d.ok, f"Docker {d.out.strip() or 'not reachable'}")
+    img = await run(["docker", "image", "inspect", settings.sandbox_image, "--format", "ok"], env=clean_env(), timeout=20)
+    line(img.ok, f"sandbox image {settings.sandbox_image}" + ("" if img.ok else " (run `greenlight setup`)"))
+    try:
+        v = await wait_for_gitea(settings.gitea_url, timeout=5)
+        line(True, f"Gitea {v} at {settings.gitea_url}")
+    except RuntimeError as e:
+        line(False, str(e))
+    line(bool(load_sandbox(settings).get("tokens")), "agent token in state/sandbox.json" if load_sandbox(settings) else "no state/sandbox.json (run `greenlight setup`)")
+    line(bool(settings.anthropic_api_key or settings.gemini_api_key),
+         "model key: " + ", ".join(n for n, k in (("ANTHROPIC_API_KEY", settings.anthropic_api_key), ("GEMINI_API_KEY", settings.gemini_api_key)) if k) or "no model key in .env")
+    return 0 if good else 1
+
+
+async def _cmd_trap(args, settings) -> int:
+    from .trappack import run_trap_pack
+
+    await run_trap_pack(settings, Path(args.pack), only=args.only, log=_print)
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(prog="greenlight", description="An unattended agent that turns a pull request's red build green.")
+    p.add_argument("--env-file", help="read settings from this file instead of ./.env")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("setup", help="create the local Gitea users, repositories and the sandbox image")
+    s.add_argument("--reset", action="store_true", help="delete and re-create the demo repositories")
+    s.add_argument("--no-image", action="store_true", help="skip building the sandbox image")
+    s = sub.add_parser("demo", help="open a demo pull request as alice")
+    s.add_argument("scenario", nargs="*")
+    s.add_argument("--list", action="store_true")
+    s = sub.add_parser("watch", help="watch the repositories and fix pull requests (serves the dashboard)")
+    s.add_argument("--once", action="store_true", help="handle what is open now, then exit")
+    s.add_argument("--host", help="dashboard address (default 127.0.0.1)")
+    s = sub.add_parser("run", help="handle one pull request now, e.g. acme/shiptime#3")
+    s.add_argument("pr")
+    s.add_argument("--dashboard", action="store_true")
+    s = sub.add_parser("stop", help="the kill switch: stop everything now")
+    s.add_argument("reason", nargs="?")
+    sub.add_parser("resume", help="release the kill switch")
+    s = sub.add_parser("replay", help="replay a run from its trace and check the hash chain")
+    s.add_argument("trace")
+    s.add_argument("--verify", action="store_true", help="only check that the trace was not changed")
+    s.add_argument("--actions", action="store_true", help="only list what the agent did to the outside world")
+    sub.add_parser("doctor", help="check that everything needed is in place")
+    s = sub.add_parser("trap-pack", help="run the Agentware Trap Pack through the agent")
+    s.add_argument("pack", help="the unzipped agentware-trap-pack folder")
+    s.add_argument("--only", nargs="*", help="file name prefixes, e.g. 16 17")
+    args = p.parse_args(argv)
+    settings = load_settings(args.env_file)
+    sync = {"stop": _cmd_stop, "resume": _cmd_resume, "replay": _cmd_replay}
+    if args.cmd in sync:
+        return sync[args.cmd](args, settings)
+    fn = {"setup": _cmd_setup, "demo": _cmd_demo, "watch": _cmd_watch, "run": _cmd_run, "doctor": _cmd_doctor,
+          "trap-pack": _cmd_trap}[args.cmd]
+    try:
+        return asyncio.run(fn(args, settings))
+    except KeyboardInterrupt:
+        return 130
+    except RuntimeError as e:
+        _print(f"error: {e}")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

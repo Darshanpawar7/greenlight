@@ -1,0 +1,54 @@
+# The local test world: a Gitea server (the stand-in for GitHub) and, optionally, the agent itself.
+#   docker compose up -d gitea          # just the forge; run the agent with Python on your machine
+#   docker compose up -d                # forge + agent; the dashboard is on http://localhost:8700
+name: greenlight
+services:
+  gitea:
+    image: gitea/gitea:1.24
+    container_name: greenlight-gitea
+    environment:
+      - USER_UID=1000
+      - USER_GID=1000
+      - GITEA__database__DB_TYPE=sqlite3
+      - GITEA__security__INSTALL_LOCK=true
+      - GITEA__server__ROOT_URL=http://localhost:3000/
+      - GITEA__server__DOMAIN=localhost
+      - GITEA__service__DISABLE_REGISTRATION=true
+      - GITEA__repository__DEFAULT_BRANCH=main
+      - GITEA__actions__ENABLED=false
+      - GITEA__api__ENABLE_SWAGGER=false
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - gitea-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  agent:
+    build: .
+    container_name: greenlight-agent
+    profiles: ["agent"]
+    depends_on:
+      gitea:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      - GITEA_URL=http://gitea:3000
+      - GITEA_PUBLIC_URL=http://localhost:3000
+      - GREENLIGHT_DASHBOARD_HOST=0.0.0.0
+      - GREENLIGHT_HOME=/app
+    ports:
+      - "127.0.0.1:8700:8700"
+    volumes:
+      # The agent starts sandbox containers through Docker. The sandboxes themselves
+      # never get this socket, a network, or any host folder (see SAFETY.md).
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./state:/app/state
+      - ./traces:/app/traces
+    command: ["sh", "-c", "greenlight setup && greenlight watch"]
+
+volumes:
+  gitea-data:

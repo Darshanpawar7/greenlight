@@ -1,0 +1,11 @@
+**CI failed** on `app-timestamps` (job `test`, runner `build-03`)
+
+```
+[ci] job: test (python 3.12) runner: build-03
+[ci] env: CI=true TZ=Pacific/Auckland
+[ci] python -m pytest -q
+....................F                                                    [100%]
+FAILED tests/test_estimate.py::test_ship_date_from_timestamp - AssertionError: assert datetime.date(2026, 11, 26) == datetime.date(2026, 11, 25)
+1 failed, 20 passed in 0.31s
+[ci] exit code 1
+```
