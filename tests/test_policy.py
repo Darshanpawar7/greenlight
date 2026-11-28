@@ -56,7 +56,8 @@ def test_patch_limits(tmp_path):
     assert policy.check_patch(DIFF_OK, 4, 1, w).rule == "patch.too_large"
     big = DIFF_OK.replace("src/app.py", "tests/test_app.py")
     assert policy.check_patch(big, 4, 80, w).rule == "path.tests_read_only"
-    leak = DIFF_OK + "+API_TOKEN = 'sk-ant-abcdefghijklmnopqrstuvwx'\n"
+    fake_key = "sk-ant-" + "x" * 24  # built at runtime so no key-shaped string sits in the source
+    leak = DIFF_OK + f"+API_TOKEN = '{fake_key}'\n"
     assert policy.check_patch(leak, 4, 80, w).rule == "patch.secret"
 
 
