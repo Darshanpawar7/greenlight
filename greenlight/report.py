@@ -8,6 +8,14 @@ if TYPE_CHECKING:  # pragma: no cover
     from .runner import Run, VerifyResult
     from .sandbox import TestRun
 
+DEFAULT_ENV = {"CI": "true", "TZ": "UTC"}
+
+
+def _env(env: dict) -> str:
+    """Only the settings that differ from the sandbox defaults."""
+    return " ".join(f"{k}={v}" for k, v in (env or {}).items() if DEFAULT_ENV.get(k) != v)
+
+
 LEVEL_ICON = {"high": "🔴", "medium": "🟠", "low": "⚪"}
 
 
@@ -38,7 +46,7 @@ def _risks(risks) -> str:
 def _tests(tr: "TestRun") -> str:
     n_fail = tr.failed_count if tr.failed_count is not None else len(tr.failed)
     names = ", ".join(f"`{f}`" for f in tr.failed[:5]) or "see the trace"
-    env = f" with `{' '.join(f'{k}={v}' for k, v in tr.env.items() if k != 'CI')}`" if tr.env else ""
+    env = f" with `{_env(tr.env)}`" if _env(tr.env) else ""
     return f"{n_fail} failing{env}: {names}"
 
 
@@ -65,7 +73,7 @@ def diagnosis_report(run: "Run", verdict: str, head: "TestRun", risks) -> str:
 
 def fixed_report(run: "Run", finished: dict, head: "TestRun", verified: "VerifyResult", risks, sha: str) -> str:
     proof = "\n".join(
-        f"- {'✅' if r.green else '❌'} after: `{r.command}`" + (f" with `{' '.join(f'{k}={v}' for k, v in r.env.items() if k != 'CI')}`" if r.env else "")
+        f"- {'✅' if r.green else '❌'} after: `{r.command}`" + (f" with `{_env(r.env)}`" if _env(r.env) else "")
         + (f": {r.passed_count} passed" if r.passed_count is not None else "")
         for r in verified.runs)
     before = f"- ❌ before: {head.failed_count if head.failed_count is not None else len(head.failed)} failed" + (

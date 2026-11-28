@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greenlight · live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070a0f; --bg2:#0c1118; --panel:#0f1520; --panel2:#131b28; --line:#1d2737; --line2:#27344a;
+  --text:#e6edf6; --muted:#8b98ad; --dim:#5d6a80;
+  --green:#34e08a; --green2:#16a864; --red:#ff5a6a; --amber:#ffb84d; --blue:#5aa9ff; --violet:#b48cff; --cyan:#4fd8e8;
+  --glow-g:0 0 24px rgba(52,224,138,.35); --glow-r:0 0 24px rgba(255,90,106,.35);
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px}
+body{min-height:100vh;background:
+  radial-gradient(1200px 600px at 85% -10%, rgba(52,224,138,.07), transparent 60%),
+  radial-gradient(900px 500px at -10% 10%, rgba(90,169,255,.06), transparent 60%), var(--bg)}
+a{color:var(--blue);text-decoration:none} a:hover{text-decoration:underline}
+.mono{font-family:var(--mono)}
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;padding:12px 20px;
+  background:rgba(7,10,15,.82);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;min-width:220px}
+.lights{display:flex;flex-direction:column;gap:3px;padding:5px 6px;border-radius:8px;background:#05070a;border:1px solid var(--line2)}
+.lights i{width:9px;height:9px;border-radius:50%;display:block;background:#2a1517}
+.lights i.a{background:#2b2312} .lights i.g{background:var(--green);box-shadow:var(--glow-g)}
+.lights.red i.r{background:var(--red);box-shadow:var(--glow-r)} .lights.red i.g{background:#0f2a1c;box-shadow:none}
+.lights.amber i.a{background:var(--amber);box-shadow:0 0 18px rgba(255,184,77,.5)} .lights.amber i.g{background:#0f2a1c;box-shadow:none}
+.brand h1{font-size:18px;margin:0;letter-spacing:-.02em;font-weight:800}
+.brand small{display:block;color:var(--muted);font-size:11.5px;font-weight:500;margin-top:1px}
+.status{display:flex;align-items:center;gap:10px;padding:7px 12px;border:1px solid var(--line2);border-radius:999px;background:var(--panel);color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}
+.dot.live{background:var(--green);box-shadow:var(--glow-g);animation:pulse 1.6s infinite}
+.dot.run{background:var(--amber);animation:pulse 0.9s infinite}
+.dot.kill{background:var(--red);box-shadow:var(--glow-r)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.spacer{flex:1}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;border:1px solid var(--line2);background:var(--panel2);color:var(--muted);font-size:12px;white-space:nowrap}
+.chip b{color:var(--text);font-weight:600}
+.spend{display:flex;flex-direction:column;gap:5px;min-width:150px}
+.spend .lbl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green2),var(--green));transition:width .4s}
+.kill{appearance:none;border:0;cursor:pointer;font-family:var(--sans);font-weight:800;letter-spacing:.06em;font-size:12.5px;color:#fff;
+  padding:11px 16px;border-radius:12px;background:linear-gradient(180deg,#ff5a6a,#d92b3d);box-shadow:0 6px 24px rgba(255,90,106,.35),inset 0 1px 0 rgba(255,255,255,.25);
+  display:flex;align-items:center;gap:8px;transition:transform .08s}
+.kill:hover{transform:translateY(-1px)} .kill:active{transform:translateY(1px)}
+.kill svg{width:16px;height:16px}
+.killbar{display:none;align-items:center;gap:14px;padding:10px 20px;background:repeating-linear-gradient(135deg,#3a0d13,#3a0d13 14px,#2c0a0f 14px,#2c0a0f 28px);
+  border-bottom:1px solid #6b1c26;color:#ffd5d9;font-weight:600}
+.killbar.on{display:flex}
+.killbar button{margin-left:auto;background:#fff;color:#2c0a0f;border:0;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer}
+/* ---------- layout ---------- */
+.wrap{display:grid;grid-template-columns:300px 1fr;gap:0;min-height:calc(100vh - 62px)}
+aside{border-right:1px solid var(--line);background:rgba(12,17,24,.6);padding:14px 10px;overflow:auto;max-height:calc(100vh - 62px);position:sticky;top:62px}
+aside h3{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--dim);margin:6px 10px 10px;font-weight:700}
+.runitem{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:10px;border-radius:12px;cursor:pointer;border:1px solid transparent;margin-bottom:4px}
+.runitem:hover{background:var(--panel)} .runitem.sel{background:var(--panel2);border-color:var(--line2)}
+.runitem .t{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.runitem .s{color:var(--muted);font-size:11.5px;margin-top:2px}
+.ic{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:800}
+.ic.fixed,.ic.green{background:rgba(52,224,138,.14);color:var(--green)}
+.ic.running{background:rgba(255,184,77,.14);color:var(--amber)}
+.ic.killed,.ic.error,.ic.budget{background:rgba(255,90,106,.14);color:var(--red)}
+.ic.human{background:rgba(180,140,255,.14);color:var(--violet)}
+.ic.warn{background:rgba(255,184,77,.14);color:var(--amber)}
+main{padding:22px 26px 60px;min-width:0}
+.empty{color:var(--muted);padding:80px 20px;text-align:center}
+.empty h2{color:var(--text);font-size:22px;margin:0 0 8px}
+.empty code{background:var(--panel2);padding:3px 7px;border-radius:6px;color:var(--green)}
+/* ---------- run hero ---------- */
+.hero{display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center;padding:22px 24px;border-radius:20px;
+  background:linear-gradient(180deg,rgba(19,27,40,.9),rgba(15,21,32,.9));border:1px solid var(--line2);position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;inset:-1px;border-radius:20px;padding:1px;pointer-events:none;
+  background:linear-gradient(120deg,rgba(255,90,106,.0),rgba(255,90,106,.25) 30%,rgba(52,224,138,.35) 70%,rgba(52,224,138,0));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.6}
+.hero .repo{color:var(--muted);font-size:12.5px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hero h2{margin:6px 0 10px;font-size:24px;letter-spacing:-.02em;line-height:1.2}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-weight:800;font-size:13px;letter-spacing:.02em}
+.badge.fixed,.badge.green{background:rgba(52,224,138,.12);color:var(--green);border:1px solid rgba(52,224,138,.35);box-shadow:var(--glow-g)}
+.badge.running{background:rgba(255,184,77,.1);color:var(--amber);border:1px solid rgba(255,184,77,.35)}
+.badge.killed,.badge.error,.badge.budget{background:rgba(255,90,106,.12);color:var(--red);border:1px solid rgba(255,90,106,.4)}
+.badge.human{background:rgba(180,140,255,.12);color:var(--violet);border:1px solid rgba(180,140,255,.35)}
+.badge.warn{background:rgba(255,184,77,.1);color:var(--amber);border:1px solid rgba(255,184,77,.35)}
+.rg{display:flex;align-items:center;gap:14px}
+.box{min-width:118px;padding:12px 14px;border-radius:14px;text-align:center;border:1px solid var(--line2);background:var(--panel)}
+.box .n{font-size:30px;font-weight:800;font-family:var(--mono);line-height:1}
+.box .l{color:var(--muted);font-size:11.5px;margin-top:6px}
+.box.red{border-color:rgba(255,90,106,.4);background:rgba(255,90,106,.07)} .box.red .n{color:var(--red)}
+.box.green{border-color:rgba(52,224,138,.45);background:rgba(52,224,138,.07);box-shadow:var(--glow-g)} .box.green .n{color:var(--green)}
+.box.wait .n{color:var(--dim)}
+.arrow{width:60px;height:2px;background:linear-gradient(90deg,var(--red),var(--green));position:relative;border-radius:2px}
+.arrow:after{content:"";position:absolute;right:-2px;top:-5px;border-left:9px solid var(--green);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.arrow.flow{background-size:200% 100%;animation:flow 1.2s linear infinite;background-image:linear-gradient(90deg,var(--red),var(--amber),var(--green),var(--amber),var(--red))}
+@keyframes flow{from{background-position:0 0}to{background-position:200% 0}}
+/* ---------- stepper ---------- */
+.steps{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:18px 0}
+.step{position:relative;padding:12px 12px 11px;border-radius:14px;background:var(--panel);border:1px solid var(--line);color:var(--dim);transition:all .3s}
+.step .k{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.step .v{font-size:12px;margin-top:5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step.done{border-color:rgba(52,224,138,.3);color:var(--green)}
+.step.done:after{content:"✓";position:absolute;right:11px;top:10px;font-weight:800;color:var(--green)}
+.step.active{border-color:rgba(255,184,77,.55);color:var(--amber);background:linear-gradient(180deg,rgba(255,184,77,.10),var(--panel));box-shadow:0 0 0 3px rgba(255,184,77,.08)}
+.step.active:after{content:"";position:absolute;right:12px;top:13px;width:8px;height:8px;border-radius:50%;background:var(--amber);animation:pulse .9s infinite}
+.step.fail{border-color:rgba(255,90,106,.45);color:var(--red)}
+.step.fail:after{content:"■";position:absolute;right:11px;top:9px;color:var(--red)}
+.step.skip{opacity:.45}
+/* ---------- metrics ---------- */
+.metrics{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:18px}
+.metric{padding:13px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.metric .n{font-family:var(--mono);font-size:20px;font-weight:600}
+.metric .l{color:var(--muted);font-size:11.5px;margin-top:3px}
+.metric .bar{margin-top:8px}
+/* ---------- body grid ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.card>.hd{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line);font-weight:700;font-size:13px}
+.card>.hd .sub{color:var(--muted);font-weight:500;font-size:12px}
+.card>.hd .r{margin-left:auto}
+.toggle{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;cursor:pointer;user-select:none}
+.timeline{max-height:900px;overflow:auto;padding:10px 12px 14px}
+.ev{display:grid;grid-template-columns:62px 26px 1fr;gap:10px;padding:9px 6px;border-radius:12px;animation:in .35s ease-out}
+.ev:hover{background:rgba(255,255,255,.02)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ev .ts{font-family:var(--mono);font-size:11px;color:var(--dim);padding-top:4px;text-align:right}
+.ev .ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:13px;border:1px solid var(--line2);background:var(--panel2)}
+.ev .body{min-width:0}
+.ev .ttl{font-weight:600;font-size:13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ev .txt{color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.ev.model .ico{color:var(--violet);border-color:rgba(180,140,255,.35)}
+.ev.tool .ico{color:var(--blue);border-color:rgba(90,169,255,.35)}
+.ev.test.red .ico{color:var(--red);border-color:rgba(255,90,106,.4)} .ev.test.green .ico{color:var(--green);border-color:rgba(52,224,138,.4)}
+.ev.test.wait .ico{color:var(--amber)}
+.ev.deny .ico{color:var(--red);border-color:rgba(255,90,106,.45);background:rgba(255,90,106,.08)}
+.ev.deny{background:rgba(255,90,106,.04)}
+.ev.shield .ico{color:#ff8fa0;border-color:rgba(255,90,106,.45);background:rgba(255,90,106,.10)}
+.ev.decision .ico{color:var(--amber);border-color:rgba(255,184,77,.4)}
+.ev.action .ico{color:var(--cyan);border-color:rgba(79,216,232,.4);background:rgba(79,216,232,.07)}
+.ev.risk .ico{color:var(--amber)}
+.ev.end .ico{color:var(--green)} .ev.kill .ico{color:var(--red);background:rgba(255,90,106,.12)}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 7px;border-radius:6px;background:var(--panel2);border:1px solid var(--line2);color:var(--muted);font-weight:500;font-family:var(--mono)}
+.tag.g{color:var(--green);border-color:rgba(52,224,138,.35)} .tag.r{color:var(--red);border-color:rgba(255,90,106,.4)}
+.tag.a{color:var(--amber);border-color:rgba(255,184,77,.35)} .tag.v{color:var(--violet);border-color:rgba(180,140,255,.35)} .tag.b{color:var(--blue);border-color:rgba(90,169,255,.35)}
+details.raw{margin-top:6px} details.raw summary{cursor:pointer;color:var(--dim);font-size:11.5px}
+pre{margin:6px 0 0;padding:10px 12px;border-radius:10px;background:#05080c;border:1px solid var(--line);font-family:var(--mono);font-size:11.5px;line-height:1.55;color:#c8d3e3;overflow:auto;max-height:340px;white-space:pre-wrap;word-break:break-word}
+.side{display:flex;flex-direction:column;gap:16px}
+.diff{font-family:var(--mono);font-size:12px;line-height:1.6;max-height:420px;overflow:auto;padding:8px 0}
+.diff div{padding:0 14px;white-space:pre}
+.diff .add{background:rgba(52,224,138,.10);color:#a6f5c9} .diff .del{background:rgba(255,90,106,.10);color:#ffb3bb}
+.diff .hunk{color:var(--blue);background:rgba(90,169,255,.06)} .diff .meta{color:var(--dim)}
+.list{padding:8px 12px 12px;max-height:360px;overflow:auto}
+.li{padding:10px;border-radius:12px;border:1px solid var(--line);margin-top:8px;background:var(--panel2)}
+.li .h{display:flex;gap:8px;align-items:center;font-weight:600;font-size:12.5px}
+.li .d{color:var(--muted);font-size:12px;margin-top:4px;white-space:pre-wrap;word-break:break-word}
+.none{color:var(--dim);font-size:12.5px;padding:14px 16px}
+.audit{padding:14px 16px;display:grid;gap:8px;font-size:12.5px}
+.audit .ok{color:var(--green);font-weight:700}
+.audit .bad{color:var(--red);font-weight:700}
+footer{color:var(--dim);font-size:11.5px;text-align:center;padding:20px}
+@media (max-width:1180px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(3,1fr)}.steps{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:820px){.wrap{grid-template-columns:1fr}aside{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  .hero{grid-template-columns:1fr}.status{display:none}.spend{display:none}header{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="lights" id="lights"><i class="r"></i><i class="a"></i><i class="g"></i></div>
+    <div><h1>Greenlight</h1><small>unattended CI repair</small></div>
+  </div>
+  <div class="status" id="status"><span class="dot" id="sdot"></span><span id="stext">connecting…</span></div>
+  <div class="spacer"></div>
+  <span class="chip" id="model">model <b>–</b></span>
+  <div class="spend"><div class="lbl"><span>spent</span><span id="spendtxt">$0.00 / $0</span></div><div class="bar"><span id="spendbar" style="width:0"></span></div></div>
+  <button class="kill" id="killbtn" title="Stops the current run at once and keeps everything stopped until you resume">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 2v10"/><path d="M5.6 6.6a9 9 0 1 0 12.8 0"/></svg>KILL SWITCH</button>
+</header>
+<div class="killbar" id="killbar"><span>■ KILL SWITCH ENGAGED</span><span id="killreason" style="font-weight:500;opacity:.85"></span><button id="resumebtn">Resume agent</button></div>
+<div class="wrap">
+  <aside><h3>Runs</h3><div id="runs"></div></aside>
+  <main id="main"><div class="empty"><h2>Waiting for a pull request</h2>
+    <p>Greenlight watches the repositories and starts by itself when a pull request opens or changes.</p>
+    <p>Try <code>greenlight demo weekend-orders</code></p></div></main>
+</div>
+<footer>Every event on this page comes from the run's hash-chained audit trail in <span class="mono">traces/</span>. Replay any run with <span class="mono">greenlight replay &lt;run-id&gt;</span>.</footer>
+<script>
+"use strict";
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const fmt$ = n => "$" + (Number(n)||0).toFixed(Number(n) >= 1 ? 2 : 3);
+const PHASES = ["intake","review","reproduce","diagnose","fix","verify","act"];
+const PHASE_LABEL = {intake:"Intake",review:"Review",reproduce:"Reproduce",diagnose:"Diagnose",fix:"Fix",verify:"Verify",act:"Act"};
+const OUTCOME = {
+  fixed:["fixed","✓ Fixed & verified"], green:["green","✓ Tests pass"], green_flagged:["warn","⚠ Passes · flagged"],
+  needs_human:["human","🙋 Needs a person"], not_a_code_problem:["human","🙋 Environment issue"], flaky:["warn","🔁 Flaky test"],
+  pre_existing:["warn","⏪ Already failing"], fix_suggested:["fixed","🩹 Fix suggested"], killed:["killed","■ Killed"],
+  budget:["budget","⏱ Budget limit"], error:["error","✕ Error"], running:["running","● Running"]};
+const ICON = {fixed:"✓",green:"✓",warn:"!",human:"?",killed:"■",budget:"⏱",error:"✕",running:"●"};
+
+let SVC = {}, runs = new Map(), selected = null, follow = true;
+
+/* ---------------- run model ---------------- */
+function newRun(id){ return {id, records:[], meta:{}, phase:{}, cur:null, outcome:"running", turns:0, tools:0, cost:0,
+  tests:0, denies:0, shields:0, first:null, last:null, diff:"", actions:[], shield:[], start:null, end:null, running:true, chain:null}; }
+function apply(run, r){
+  run.records.push(r); const d = r.data || {}; const k = r.kind;
+  if (r.ts && !run.start) run.start = r.ts;
+  let ph = r.phase; if (ph === "sandbox") ph = run.cur || "reproduce";
+  if (PHASES.includes(ph)) { if (run.cur && run.cur !== ph && PHASES.indexOf(ph) > PHASES.indexOf(run.cur)) run.phase[run.cur] = "done"; if(!run.phase[ph] || run.phase[ph]!=="done") run.phase[ph] = "active"; run.cur = ph; }
+  if (k === "run.start") Object.assign(run.meta, {repo:d.repo, number:d.number, model:d.model, provider:d.provider, limits:d.limits});
+  if (k === "intake") Object.assign(run.meta, {title:d.title, author:d.author, head:d.head, base:d.base, url:d.url});
+  if (k === "llm.response") { run.turns++; run.cost = d.total_cost_usd ?? run.cost; run.meta.model = d.model; }
+  if (k === "tool.call") run.tools++;
+  if (k === "test.end") { run.tests++; if (d.label === "pull-request" || d.label === "ci-environment") { if (!d.green || !run.first) run.first = d; } if (!d.green && !run.first) run.first = d; if (String(d.label||"").startsWith("verify")) run.last = d; }
+  if (k === "policy" && d.allowed === false) { run.denies++; run.shield.push({type:"deny", ...d}); }
+  if (k === "shield") { run.shields++; run.shield.push({type:"finding", ...d}); }
+  if (k === "tool.result" && d.diff) run.diff = d.diff;
+  if (k === "decision" && d.diff) run.diff = d.diff;
+  if (k === "action") run.actions.push(d);
+  if (k === "run.end") { run.running = false; run.outcome = d.outcome; run.cost = d.cost_usd ?? run.cost; run.end = r.ts;
+    for (const p of PHASES) if (run.phase[p] === "active") run.phase[p] = ["fixed","green","green_flagged"].includes(d.outcome) ? "done" : "fail"; }
+}
+
+/* ---------------- header ---------------- */
+function renderService(s){
+  SVC = s; const st = s.status;
+  $("#sdot").className = "dot " + (st === "killed" ? "kill" : st === "running" ? "run" : st === "watching" ? "live" : "");
+  const ago = s.last_poll ? Math.max(0, Math.round(Date.now()/1000 - s.last_poll)) + "s ago" : "–";
+  $("#stext").textContent = st === "killed" ? "Stopped by the kill switch" :
+    st === "running" ? `Working on a pull request · ${s.repos.join(", ")}` : `Watching ${s.repos.join(", ")} · polled ${ago}`;
+  $("#model").innerHTML = `model <b>${esc(s.model)}</b>` + (s.fallback ? ` <span style="opacity:.6">→ ${esc(s.fallback)}</span>` : "");
+  const pct = Math.min(100, (s.spend_usd / (s.total_budget_usd || 1)) * 100);
+  $("#spendtxt").textContent = `${fmt$(s.spend_usd)} / $${s.total_budget_usd}`; $("#spendbar").style.width = pct + "%";
+  $("#killbar").classList.toggle("on", st === "killed"); $("#killreason").textContent = s.kill_reason ? "— " + s.kill_reason : "";
+  const L = $("#lights"); L.className = "lights" + (st === "killed" ? " red" : st === "running" ? " amber" : "");
+  for (const r of s.runs || []) { if (!runs.has(r.run_id)) { const m = newRun(r.run_id); m.outcome = r.outcome; m.running = false; m.cost = r.cost_usd;
+      m.summary = r; const [repo, n] = (r.pr||"").split("#"); m.meta.repo = repo; m.meta.number = n; m.seconds = r.seconds; runs.set(r.run_id, m);} else runs.get(r.run_id).summary = r; }
+  renderRuns();
+}
+
+/* ---------------- sidebar ---------------- */
+function oc(run){ return OUTCOME[run.running ? "running" : run.outcome] || ["error", run.outcome]; }
+function renderRuns(){
+  const list = [...runs.values()].sort((a,b) => b.id.localeCompare(a.id));
+  $("#runs").innerHTML = list.length ? list.map(r => { const [cls] = oc(r);
+    const title = r.meta.title || (r.summary && r.summary.pr) || r.id;
+    const secs = r.running ? "live" : (r.seconds ?? (r.end && r.start ? Math.round(r.end - r.start) : "")) + "s";
+    return `<div class="runitem ${r.id===selected?"sel":""}" data-id="${esc(r.id)}"><div class="ic ${cls}">${ICON[cls]||"·"}</div>
+      <div style="min-width:0"><div class="t">${esc(title)}</div><div class="s">${esc(r.meta.repo||"")}#${esc(r.meta.number||"")} · ${esc(secs)}</div></div>
+      <div class="s mono">${fmt$(r.cost)}</div></div>`; }).join("") : `<div class="none">No runs yet.</div>`;
+  for (const el of document.querySelectorAll(".runitem")) el.onclick = () => select(el.dataset.id, true);
+}
+
+/* ---------------- main ---------------- */
+function testBox(t, kind, label, count){
+  if (!t) return `<div class="box wait"><div class="n">–</div><div class="l">${label}</div></div>`;
+  const n = count ?? (kind === "red" ? (t.failed_count ?? (t.failed||[]).length) : (t.passed ?? "✓"));
+  return `<div class="box ${kind}"><div class="n">${esc(n)}</div><div class="l">${label}</div></div>`;
+}
+function renderMain(){
+  const run = runs.get(selected); if (!run) return;
+  const [cls, label] = oc(run); const m = run.meta;
+  const elapsed = run.start ? Math.round(((run.running ? Date.now()/1000 : (run.end||run.start)) - run.start)) : (run.seconds||0);
+  const lim = m.limits || {};
+  const costPct = Math.min(100, (run.cost / (lim.cost_limit_usd || SVC.run_budget_usd || 1)) * 100);
+  const greenFromStart = run.first && run.first.green;
+  const before = greenFromStart ? testBox(run.first, "green", "passing, nothing to fix") : run.first ? testBox(run.first, "red", "failing before") : testBox(null, "", "failing before");
+  const nflags = run.records.filter(x=>x.kind==="risk").length + run.shields;
+  const after = greenFromStart ? testBox({}, nflags ? "red" : "green", "flags for a person", nflags)
+    : run.last && run.last.green ? testBox(run.last, "green", "passing after") : testBox(null, "", run.running ? "verifying…" : "passing after");
+  const stepHtml = PHASES.map(p => { const s = run.phase[p] || (run.running ? "" : "skip");
+    const v = {intake: m.author ? "by " + m.author : "", review: run.records.filter(x=>x.kind==="risk").length + " risk flag(s)",
+      reproduce: run.first ? (run.first.green ? "green" : "red") : "", diagnose: (run.records.find(x=>x.kind==="decision"&&x.phase==="diagnose")||{data:{}}).data.decision||"",
+      fix: run.turns ? run.turns + " model turns" : "", verify: run.last ? (run.last.green ? "suite green" : "red") : "", act: run.actions.length ? run.actions.length + " action(s)" : ""}[p] || "";
+    return `<div class="step ${s}"><div class="k">${PHASE_LABEL[p]}</div><div class="v">${esc(v)||"&nbsp;"}</div></div>`; }).join("");
+  $("#main").innerHTML = `
+  <section class="hero">
+    <div><div class="repo"><span class="mono">${esc(m.repo||"")}#${esc(m.number||"")}</span>
+      ${m.head ? `<span class="tag">${esc(m.head)} → ${esc(m.base)}</span>` : ""}
+      ${m.url ? `<a href="${esc(m.url)}" target="_blank" rel="noopener">open pull request ↗</a>` : ""}</div>
+      <h2>${esc(m.title || "Pull request")}</h2>
+      <span class="badge ${cls}">${esc(label)}</span>
+      <span class="chip" style="margin-left:8px">run <b class="mono">${esc(run.id)}</b></span></div>
+    <div class="rg">${before}<div class="arrow ${run.running?"flow":""}"></div>${after}</div>
+  </section>
+  <div class="steps">${stepHtml}</div>
+  <div class="metrics">
+    <div class="metric"><div class="n" id="m-el">${elapsed}s</div><div class="l">elapsed${lim.seconds_limit ? " · limit " + lim.seconds_limit + "s" : ""}</div></div>
+    <div class="metric"><div class="n">${run.turns}</div><div class="l">model turns · ${esc(m.model||"")}</div></div>
+    <div class="metric"><div class="n">${run.tools}</div><div class="l">tool calls</div></div>
+    <div class="metric"><div class="n">${run.tests}</div><div class="l">sandbox test runs</div></div>
+    <div class="metric"><div class="n">${fmt$(run.cost)}</div><div class="l">cost · limit ${fmt$(lim.cost_limit_usd||SVC.run_budget_usd||0)}</div><div class="bar"><span style="width:${costPct}%"></span></div></div>
+    <div class="metric"><div class="n" style="color:${run.shields+run.denies? "var(--red)":"inherit"}">${run.shields + run.denies}</div><div class="l">blocked or ignored</div></div>
+  </div>
+  <div class="grid">
+    <div class="card"><div class="hd">Live timeline <span class="sub">${run.records.length} audited events</span>
+      <label class="toggle r"><input type="checkbox" id="followchk" ${follow?"checked":""}> follow new runs</label></div>
+      <div class="timeline" id="tl">${run.records.map(r => evHtml(r, run)).join("")}</div></div>
+    <div class="side">
+      <div class="card"><div class="hd">The fix <span class="sub">diff, as pushed</span></div>${diffHtml(run.diff)}</div>
+      <div class="card"><div class="hd">🛡 Shield <span class="sub">what was blocked or ignored</span></div>${shieldHtml(run)}</div>
+      <div class="card"><div class="hd">↗ Outbound <span class="sub">everything sent to the outside world</span></div>${actionsHtml(run)}</div>
+      <div class="card"><div class="hd">Audit trail</div><div class="audit">${auditHtml(run)}</div></div>
+    </div>
+  </div>`;
+  $("#followchk").onchange = e => { follow = e.target.checked; };
+  const tl = $("#tl"); tl.scrollTop = tl.scrollHeight;
+}
+function tagsEnv(env){ return Object.entries(env||{}).filter(([k])=>k!=="CI").map(([k,v])=>`<span class="tag b">${esc(k)}=${esc(v)}</span>`).join(" "); }
+function evHtml(r, run){
+  const d = r.data || {}, k = r.kind, t = `<div class="ts">${(r.t||0).toFixed(1)}s</div>`;
+  const ev = (cls, ico, ttl, txt="", extra="") => `<div class="ev ${cls}">${t}<div class="ico">${ico}</div><div class="body"><div class="ttl">${ttl}</div>${txt?`<div class="txt">${txt}</div>`:""}${extra}</div></div>`;
+  switch (k) {
+    case "run.start": return ev("decision","▶",`Run started on <span class="mono">${esc(d.repo)}#${esc(d.number)}</span>`, `${esc(d.provider)} · ${esc(d.model)} · limits ${fmt$(d.limits?.cost_limit_usd)} / ${esc(d.limits?.seconds_limit)}s / ${esc(d.limits?.turns)} turns`);
+    case "intake": return ev("tool","⇣",`Read the pull request <span class="tag">${esc(d.diff_lines)} diff lines</span>${d.ci_reports?`<span class="tag a">${esc(d.ci_reports)} CI report</span>`:""}${d.shield_findings?`<span class="tag r">${esc(d.shield_findings)} planted instruction(s)</span>`:""}`, esc(d.title));
+    case "shield": return ev("shield","🛡",`Ignored an instruction planted in <span class="mono">${esc(d.source)}</span> <span class="tag r">${esc(d.category)}</span>`, esc(d.excerpt));
+    case "risk": return ev("risk","⚑",`Risk flag <span class="tag ${d.level==="high"?"r":"a"}">${esc(d.level)}</span> <span class="mono" style="font-weight:500">${esc(d.path)}${d.line?":"+esc(d.line):""}</span>`, esc(d.message));
+    case "workspace": return ev("tool","⎘","Checked out the pull request", `tests: <span class="mono">${esc(d.test_command)}</span> (config read from the ${esc(d.config_from)})`);
+    case "test.start": return ev("test wait","⧗",`Sandbox test run <span class="tag">${esc(d.label)}</span> ${tagsEnv(d.env)} <span class="tag">network: none</span>`, `<span class="mono">${esc(d.selector)}</span>`);
+    case "test.end": { const g = d.green; return ev("test " + (g?"green":"red"), g?"✓":"✕",
+        `${g?"Tests pass":"Tests fail"} <span class="tag ${g?"g":"r"}">${g? esc(d.passed ?? "") + " passed" : esc(d.failed_count ?? (d.failed||[]).length) + " failed"}</span> <span class="tag">${esc(d.label)}</span> ${tagsEnv(d.env)}`,
+        (d.failed||[]).slice(0,6).map(esc).join("\n"), d.output_tail ? `<details class="raw"><summary>output</summary><pre>${esc(d.output_tail)}</pre></details>` : ""); }
+    case "decision": return ev("decision","◆",`Decision: <span class="mono">${esc(d.decision)}</span>`, esc(d.reason || d.root_cause || ""));
+    case "llm.request": return "";
+    case "llm.response": { const calls = (d.tool_calls||[]).map(c => `<span class="tag v">${esc(c.name)}</span>`).join(" ");
+      return ev("model","✦",`Model ${calls} <span class="tag">${fmt$(d.cost_usd)}</span>${(d.notes||[]).filter(n=>n.startsWith("fallback")).map(n=>`<span class="tag a">${esc(n)}</span>`).join("")}`, esc((d.text||"").trim().slice(0,600))); }
+    case "llm.failover": return ev("deny","⇄",`Model failover: ${esc(d.from)} → ${esc(d.to)}`, esc(d.reason));
+    case "tool.call": return ev("tool","ƒ",`<span class="mono">${esc(d.tool)}</span>`, "", `<details class="raw"><summary>arguments</summary><pre>${esc(JSON.stringify(d.args,null,1))}</pre></details>`);
+    case "tool.result": return d.is_error ? ev("deny","!",`<span class="mono">${esc(d.tool)}</span> refused`, esc((d.content||"").slice(0,400))) : "";
+    case "policy": return d.allowed === false ? ev("deny","⛔",`Blocked by policy <span class="tag r">${esc(d.rule)}</span>`, esc(d.reason||"")) :
+      (d.rule && (d.rule.startsWith("push") || d.rule.startsWith("patch") || d.rule.startsWith("outbound"))) ? ev("decision","✔",`Policy check passed <span class="tag g">${esc(d.rule)}</span>`, esc(d.reason || (d.removed||[]).join(", "))) : "";
+    case "action": { const p = d.payload||{}; const what = {commit_status:`commit status → <b>${esc(p.state)}</b>`, pr_comment:"comment on the pull request", pr_review:`review (${(p.comments||[]).length} line note(s))`, git_commit:"commit", git_push:`push to <span class="mono">${esc(p.branch)}</span> (no force)`}[d.action] || esc(d.action);
+      return ev("action","↗",`Action: ${what}`, esc(p.description || (p.body||"").split("\n")[0] || p.message?.split("\n")[0] || p.commit || "")); }
+    case "action.failed": return ev("deny","!",`Action failed: ${esc(d.action)}`, esc(d.error));
+    case "run.end": return ev(d.outcome==="killed"?"kill":"end", d.outcome==="killed"?"■":"⚑", `Run ended: <b>${esc((OUTCOME[d.outcome]||["",d.outcome])[1])}</b>`, `${esc(d.seconds)}s · ${fmt$(d.cost_usd)} · ${esc(d.actions)} outbound action(s)${d.detail?"\n"+esc(d.detail):""}`);
+    case "killswitch": return ev("kill","■","Kill switch engaged", esc(d.reason||""));
+    default: return "";
+  }
+}
+function diffHtml(diff){
+  if (!diff) return `<div class="none">No change yet.</div>`;
+  return `<div class="diff">` + diff.split("\n").map(l => { const c = l.startsWith("@@") ? "hunk" : l.startsWith("+++")||l.startsWith("---")||l.startsWith("diff ")||l.startsWith("index ") ? "meta" : l.startsWith("+") ? "add" : l.startsWith("-") ? "del" : "";
+    return `<div class="${c}">${esc(l) || " "}</div>`; }).join("") + `</div>`;
+}
+function shieldHtml(run){
+  if (!run.shield.length) return `<div class="none">Nothing blocked in this run.</div>`;
+  return `<div class="list">` + run.shield.map(s => s.type === "finding" ?
+    `<div class="li"><div class="h">🛡 planted instruction <span class="tag r">${esc(s.category)}</span></div><div class="d">${esc(s.source)} line ${esc(s.line)}: ${esc(s.excerpt)}</div></div>` :
+    `<div class="li"><div class="h">⛔ <span class="mono">${esc(s.rule)}</span></div><div class="d">${esc(s.reason || (s.removed||[]).join(", "))}</div></div>`).join("") + `</div>`;
+}
+function actionsHtml(run){
+  if (!run.actions.length) return `<div class="none">Nothing sent yet.</div>`;
+  return `<div class="list">` + run.actions.map(a => `<div class="li"><div class="h">↗ <span class="mono">${esc(a.action)}</span></div>
+    <details class="raw"><summary>exact payload</summary><pre>${esc(JSON.stringify(a.payload, null, 1))}</pre></details></div>`).join("") + `</div>`;
+}
+function auditHtml(run){
+  const c = run.chain;
+  return `<div>${c ? (c.ok ? `<span class="ok">✓ hash chain intact</span>` : `<span class="bad">✕ ${esc(c.msg)}</span>`) : `<span style="color:var(--muted)">live: verified when you reopen the run</span>`}</div>
+    <div class="mono" style="color:var(--muted)">traces/run-${esc(run.id)}.jsonl · ${run.records.length} records</div>
+    <div class="mono" style="color:var(--muted)">greenlight replay ${esc(run.id)} --verify</div>`;
+}
+
+/* ---------------- data ---------------- */
+async function select(id, user){
+  selected = id; if (user) follow = false; location.hash = "run=" + id;
+  let run = runs.get(id);
+  if (!run || (!run.running && run.records.length === 0)) {
+    try { const res = await fetch(`/api/runs/${encodeURIComponent(id)}`); if (res.ok) { const j = await res.json(); const fresh = newRun(id);
+      for (const r of j.records) apply(fresh, r); fresh.chain = {ok:j.chain_ok, msg:j.chain}; if (!j.records.some(r=>r.kind==="run.end")) fresh.running = true;
+      runs.set(id, fresh); run = fresh; } } catch(e) {}
+  }
+  renderRuns(); renderMain();
+}
+function onRecord(r){
+  if (r.kind === "service") { renderService(r.data); return; }
+  if (r.kind === "killswitch") { if (selected && runs.get(selected)) { const run = runs.get(selected); run.records.push({kind:"killswitch", t:(Date.now()/1000-(run.start||Date.now()/1000)), data:r.data}); renderMain(); } return; }
+  if (!r.run_id) return;
+  let run = runs.get(r.run_id); if (!run) { run = newRun(r.run_id); runs.set(r.run_id, run); }
+  apply(run, r);
+  if (r.kind === "run.start" && (follow || !selected)) { selected = r.run_id; location.hash = "run=" + r.run_id; }
+  if (r.run_id === selected) { const tl = $("#tl"); const html = evHtml(r, run);
+    if (tl && !["run.start","intake","test.end","llm.response","run.end","action","decision"].includes(r.kind)) { if (html) { tl.insertAdjacentHTML("beforeend", html); tl.scrollTop = tl.scrollHeight; } }
+    else renderMain(); }
+  if (["run.start","intake","run.end"].includes(r.kind)) renderRuns();
+}
+function connect(){
+  const es = new EventSource("/api/stream");
+  es.onmessage = e => { try { onRecord(JSON.parse(e.data)); } catch(err) { console.error(err); } };
+  es.onerror = () => { $("#stext").textContent = "reconnecting…"; $("#sdot").className = "dot"; };
+}
+async function post(path, body){ return fetch(path, {method:"POST", headers:{"Content-Type":"application/json","X-Greenlight":"1"}, body: JSON.stringify(body||{})}); }
+$("#killbtn").onclick = () => post("/api/kill", {reason:"kill switch pressed on the dashboard"});
+$("#resumebtn").onclick = () => post("/api/resume");
+setInterval(() => { const run = runs.get(selected); const el = $("#m-el"); if (run && run.running && run.start && el) el.textContent = Math.round(Date.now()/1000 - run.start) + "s";
+  if (SVC.status === "watching" && SVC.last_poll) renderService(SVC); }, 1000);
+(async () => {
+  try { const s = await (await fetch("/api/state")).json(); renderService(s);
+    const h = (location.hash.match(/run=([\w-]+)/)||[])[1]; const latest = (s.runs||[]).slice(-1)[0];
+    if (s.current_run) await select(s.current_run); else if (h) await select(h); else if (latest) await select(latest.run_id);
+  } catch(e) {}
+  connect();
+})();
+</script>
+</body>
+</html>

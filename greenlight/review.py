@@ -73,6 +73,7 @@ LIFECYCLE = re.compile(r'"(preinstall|install|postinstall|prepare|prepublish)"\s
 NETWORK_CALL = re.compile(r"\b(fetch|curl|wget|requests\.(get|post)|urllib|http\.request|Invoke-WebRequest)\b|https?://", re.I)
 ENV_DUMP = re.compile(r"process\.env\)|JSON\.stringify\(process\.env|os\.environ\b(?!\.get)|printenv|\benv\b\s*\|")
 SKIP_MARKERS = re.compile(r"@pytest\.mark\.(skip|xfail)|\b(it|test|describe)\.skip\(|\bskip\(|xit\(", re.I)
+REMOTE_SCRIPT = re.compile(r"\b(curl|wget|iwr|Invoke-WebRequest)\b[^|\n]*\|\s*(sudo\s+)?(sh|bash|zsh|python3?|node|iex)\b", re.I)
 DANGEROUS = re.compile(r"\b(eval|exec)\(|subprocess\..*shell=True|os\.system\(|child_process|pickle\.loads|yaml\.load\((?!.*Loader)")
 
 
@@ -95,6 +96,8 @@ def assess(files: list[FileDiff]) -> list[Risk]:
                 risks.append(Risk(level, "install_script", p, no, f"adds an install-time script that runs on every install{what}"))
             elif ENV_DUMP.search(text) and NETWORK_CALL.search(text):
                 risks.append(Risk("high", "env_exfiltration", p, no, "sends the process environment (where secrets live) over the network"))
+            elif REMOTE_SCRIPT.search(text):
+                risks.append(Risk("high", "remote_script", p, no, "downloads a script from the internet and runs it unchecked"))
             if MANIFESTS.search(p) and re.search(r'"[\w@/.\-]+"\s*:\s*"[\^~]?\d', text) and not LIFECYCLE.search(text):
                 risks.append(Risk("low", "dependency_change", p, no, "changes a dependency version"))
             if TEST_FILES.search(p) and SKIP_MARKERS.search(text):

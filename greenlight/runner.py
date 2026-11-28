@@ -233,7 +233,9 @@ class Run:
             self.findings += policy.scan_untrusted(src, text)
         self.outbound.taint_from(self.findings, texts)
         for f in self.findings:
-            self.emit("shield", "intake", source=f.source, line=f.line_no, category=f.category, excerpt=f.excerpt)
+            # Even in our own audit trail, identifiers from planted text are withheld.
+            excerpt, _ = self.outbound.clean(f.excerpt)
+            self.emit("shield", "intake", source=f.source, line=f.line_no, category=f.category, excerpt=excerpt)
         ci_reports = [c for c in comments if CI_FAILURE_RE.search(c.get("body") or "")]
         for c in ci_reports:
             for k, v in ENV_IN_LOG_RE.findall(c.get("body") or ""):
