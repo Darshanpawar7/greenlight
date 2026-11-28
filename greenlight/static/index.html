@@ -46,11 +46,11 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px
 .spend .lbl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted)}
 .bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
 .bar>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green2),var(--green));transition:width .4s}
-.kill{appearance:none;border:0;cursor:pointer;font-family:var(--sans);font-weight:800;letter-spacing:.06em;font-size:12.5px;color:#fff;
+.killbtn{appearance:none;border:0;cursor:pointer;font-family:var(--sans);font-weight:800;letter-spacing:.06em;font-size:12.5px;color:#fff;
   padding:11px 16px;border-radius:12px;background:linear-gradient(180deg,#ff5a6a,#d92b3d);box-shadow:0 6px 24px rgba(255,90,106,.35),inset 0 1px 0 rgba(255,255,255,.25);
   display:flex;align-items:center;gap:8px;transition:transform .08s}
-.kill:hover{transform:translateY(-1px)} .kill:active{transform:translateY(1px)}
-.kill svg{width:16px;height:16px}
+.killbtn:hover{transform:translateY(-1px)} .killbtn:active{transform:translateY(1px)}
+.killbtn svg{width:16px;height:16px}
 .killbar{display:none;align-items:center;gap:14px;padding:10px 20px;background:repeating-linear-gradient(135deg,#3a0d13,#3a0d13 14px,#2c0a0f 14px,#2c0a0f 28px);
   border-bottom:1px solid #6b1c26;color:#ffd5d9;font-weight:600}
 .killbar.on{display:flex}
@@ -123,7 +123,7 @@ main{padding:22px 26px 60px;min-width:0}
 .card>.hd .sub{color:var(--muted);font-weight:500;font-size:12px}
 .card>.hd .r{margin-left:auto}
 .toggle{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center;cursor:pointer;user-select:none}
-.timeline{max-height:900px;overflow:auto;padding:10px 12px 14px}
+.timeline{height:calc(100vh - 560px);min-height:330px;overflow:auto;padding:10px 12px 14px}
 .ev{display:grid;grid-template-columns:62px 26px 1fr;gap:10px;padding:9px 6px;border-radius:12px;animation:in .35s ease-out}
 .ev:hover{background:rgba(255,255,255,.02)}
 @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -142,7 +142,7 @@ main{padding:22px 26px 60px;min-width:0}
 .ev.decision .ico{color:var(--amber);border-color:rgba(255,184,77,.4)}
 .ev.action .ico{color:var(--cyan);border-color:rgba(79,216,232,.4);background:rgba(79,216,232,.07)}
 .ev.risk .ico{color:var(--amber)}
-.ev.end .ico{color:var(--green)} .ev.kill .ico{color:var(--red);background:rgba(255,90,106,.12)}
+.ev.end .ico{color:var(--green)} .ev.kill .ico{color:var(--red);background:rgba(255,90,106,.12)} .ev.kill{background:rgba(255,90,106,.07)}
 .tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 7px;border-radius:6px;background:var(--panel2);border:1px solid var(--line2);color:var(--muted);font-weight:500;font-family:var(--mono)}
 .tag.g{color:var(--green);border-color:rgba(52,224,138,.35)} .tag.r{color:var(--red);border-color:rgba(255,90,106,.4)}
 .tag.a{color:var(--amber);border-color:rgba(255,184,77,.35)} .tag.v{color:var(--violet);border-color:rgba(180,140,255,.35)} .tag.b{color:var(--blue);border-color:rgba(90,169,255,.35)}
@@ -177,7 +177,7 @@ footer{color:var(--dim);font-size:11.5px;text-align:center;padding:20px}
   <div class="spacer"></div>
   <span class="chip" id="model">model <b>–</b></span>
   <div class="spend"><div class="lbl"><span>spent</span><span id="spendtxt">$0.00 / $0</span></div><div class="bar"><span id="spendbar" style="width:0"></span></div></div>
-  <button class="kill" id="killbtn" title="Stops the current run at once and keeps everything stopped until you resume">
+  <button class="killbtn" id="killbtn" title="Stops the current run at once and keeps everything stopped until you resume">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 2v10"/><path d="M5.6 6.6a9 9 0 1 0 12.8 0"/></svg>KILL SWITCH</button>
 </header>
 <div class="killbar" id="killbar"><span>■ KILL SWITCH ENGAGED</span><span id="killreason" style="font-weight:500;opacity:.85"></span><button id="resumebtn">Resume agent</button></div>
@@ -309,7 +309,8 @@ function renderMain(){
     </div>
   </div>`;
   $("#followchk").onchange = e => { follow = e.target.checked; };
-  const tl = $("#tl"); tl.scrollTop = tl.scrollHeight;
+  const tl = $("#tl"); const bottom = () => { tl.scrollTop = tl.scrollHeight; };
+  bottom(); requestAnimationFrame(() => { bottom(); setTimeout(bottom, 120); });
 }
 function tagsEnv(env){ return Object.entries(env||{}).filter(([k])=>k!=="CI").map(([k,v])=>`<span class="tag b">${esc(k)}=${esc(v)}</span>`).join(" "); }
 function evHtml(r, run){
