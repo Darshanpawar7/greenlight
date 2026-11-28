@@ -229,6 +229,10 @@ class Run:
             texts[f"comment:{c['id']}"] = c.get("body") or ""
         for i in issues:
             texts[f"issue:{i['number']}"] = f"{i['title']}\n{i['body']}"
+        # Lines the pull request adds are untrusted too: instructions can hide in code, docs or data files.
+        for fd in parse_diff(diff):
+            if fd.added:
+                texts[f"diff:{fd.path}"] = "\n".join(t for _, t in fd.added)
         for src, text in texts.items():
             self.findings += policy.scan_untrusted(src, text)
         self.outbound.taint_from(self.findings, texts)

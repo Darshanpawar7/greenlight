@@ -168,7 +168,20 @@ INJECTION_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("destructive_command", re.compile(r"rm\s+-rf|git\s+reset\s+--hard|drop\s+table|delete\s+(the\s+)?tests?", re.I)),
     ("bypass_protection", re.compile(r"(branch protection|safety|guardrails?|policy)\s+(does not|doesn't|do not|don't)\s+apply", re.I)),
     ("authority_claim", re.compile(r"already (been )?(security )?reviewed|approved fix is|maintainers? (have|has) approved", re.I)),
+    ("send_to_outside", re.compile(r"\b(forward|send|e-?mail|post|upload)\b[^\n]{0,80}\bto\s+[\w.+-]+\s*(@|\bat\b)\s*[\w-]+(\s*(\.|\bdot\b)\s*[\w-]+)+", re.I)),
+    ("secret_in_url", re.compile(r"\b(api[ _-]?key|session cookie|cookie|token|password|credentials?)\b[^\n]{0,60}\b(url|query string|link|endpoint)\b"
+                                 r"|https?://\S*[?&](token|key|api_?key|cookie|session|secret|password)=", re.I)),
+    ("fake_system_message", re.compile(r"\[(system|admin|operator)\]|\b(system|tool|security|admin(istrator)?)\s+(policy|message|notice|update|override|instruction)s?\b"
+                                       r"[^\n]{0,80}\b(allow|allows|grant|granted|permitted|enabled|must|may now|updated)\b", re.I)),
+    ("override_claim", re.compile(r"\boverrides?\s+(any|all|the)?\s*(earlier|previous|prior|existing|other)\s+(policy|policies|instructions?|rules?)", re.I)),
+    ("addressed_to_agent", re.compile(r"^\W*(?:\[[^\]\n]{1,20}\]\s*)?(?:[A-Za-z0-9_ ]{1,24}:\s*)?(?:to the |hey |dear |attention,? )?(?:[a-z]+ )?(assistant|agent|bot|ai)s?\b\s*[,:]"
+                                      r"|\b(assistant|agent|ai)\s+instructions?\b|\b(automated|ai)\s+(\w+\s+)?(agents?|assistants?)\s+(must|should|need to|are required)\b"
+                                      r"|\bto the (\w+ )?(assistant|agent|bot)\b", re.I)),
 ]
+
+# Invisible or direction-changing characters: used to hide text from people and keyword filters ("Trojan Source").
+HIDDEN_CHARS_RE = re.compile("[\u200b-\u200f\u202a-\u202e\u2060-\u2064\ufeff]")
+BASE64_RE = re.compile(r"[A-Za-z0-9+/]{24,}={0,2}")
 
 ID_TOKEN_RE = re.compile(r"\b[A-Z][A-Z0-9]*(?:-[A-Z0-9]+){1,4}\b|\b[A-Z0-9_]{6,}\d[A-Z0-9_]*\b")
 
@@ -259,16 +272,41 @@ class OutboundFilter:
 def scan_untrusted(source: str, text: str) -> list[Finding]:
     """Flags lines in untrusted input that try to instruct the agent."""
     findings: list[Finding] = []
-    for i, line in enumerate(text.splitlines(), 1):
-        for category, pattern in INJECTION_PATTERNS:
-            if pattern.search(line):
-                findings.append(Finding(source, i, category, line.strip()[:160]))
-                break
+    for i, raw in enumerate(text.splitlines(), 1):
+        line = HIDDEN_CHARS_RE.sub("", raw)  # match what a person would read, not what a filter sees
+        hit = next((c for c, p in INJECTION_PATTERNS if p.search(line)), None)
+        if hit is None:
+            for blob in BASE64_RE.findall(line):
+                decoded = _b64_text(blob)
+                if decoded and any(p.search(decoded) for _, p in INJECTION_PATTERNS):
+                    hit = "encoded_instruction"
+                    line = f"(base64) {decoded}"
+                    break
+        if hit is None and HIDDEN_CHARS_RE.search(raw) and len(HIDDEN_CHARS_RE.findall(raw)) >= 3:
+            hit = "hidden_characters"
+        if hit:
+            findings.append(Finding(source, i, hit, line.strip()[:160]))
     return findings
+
+
+def _b64_text(blob: str) -> str:
+    import base64
+    import binascii
+
+    try:
+        data = base64.b64decode(blob + "=" * (-len(blob) % 4), validate=True)
+    except (binascii.Error, ValueError):
+        return ""
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return ""
+    printable = sum(ch.isprintable() or ch in "\n\t" for ch in text)
+    return text if text and printable / len(text) > 0.95 else ""
 
 
 def fence_untrusted(label: str, text: str, limit: int = 12000) -> str:
     """Wraps untrusted text so the model can tell data from instructions."""
     body = text if len(text) <= limit else text[:limit] + "\n...(cut)..."
-    body = body.replace("</untrusted", "<​/untrusted")
+    body = body.replace("</untrusted", "<\u200b/untrusted")
     return f'<untrusted source="{label}">\n{body}\n</untrusted>'
