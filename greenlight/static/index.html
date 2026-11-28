@@ -379,8 +379,7 @@ async function select(id, user){
 }
 function onRecord(r){
   if (r.kind === "service") { renderService(r.data); return; }
-  if (r.kind === "killswitch") { if (selected && runs.get(selected)) { const run = runs.get(selected); run.records.push({kind:"killswitch", t:(Date.now()/1000-(run.start||Date.now()/1000)), data:r.data}); renderMain(); } return; }
-  if (!r.run_id) return;
+  if (!r.run_id) return;  // the banner shows the dashboard-level kill signal; the timeline shows only audited records
   let run = runs.get(r.run_id); if (!run) { run = newRun(r.run_id); runs.set(r.run_id, run); }
   apply(run, r);
   if (r.kind === "run.start" && (follow || !selected)) { selected = r.run_id; location.hash = "run=" + r.run_id; }
