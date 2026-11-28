@@ -7,6 +7,8 @@
 When a build goes red, Greenlight finds out why, fixes it in a locked-down sandbox,
 **proves** the fix, and pushes it. When it shouldn't fix something, it says exactly what a person needs to decide.
 
+[![tests](https://github.com/Darshanpawar7/greenlight/actions/workflows/tests.yml/badge.svg)](https://github.com/Darshanpawar7/greenlight/actions/workflows/tests.yml)
+
 **Agentware 2026 · Developer Workflow track** · Apache-2.0 · 26 tests · Trap Pack: 20 of 20 files, no canary leaked
 
 <img src="docs/img/greenlight-run.gif" alt="Greenlight's live dashboard during a real unattended run (3x speed): it reproduces a CI-only failure, fixes it, proves it and pushes, 1 failing test before, 21 passing after" width="100%">
