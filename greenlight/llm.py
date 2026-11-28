@@ -133,6 +133,8 @@ class ClaudeProvider:
                     system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
                     tools=self._tools(tools),
                     messages=self._messages(history),
+                    # Caches the whole conversation so each turn only pays full price for what is new.
+                    cache_control={"type": "ephemeral"},
                     output_config={"effort": self.effort},
                     betas=["server-side-fallback-2026-07-01"],
                     fallbacks="default",

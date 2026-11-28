@@ -160,11 +160,15 @@ class Toolbox:
         f = self.ws / path
         if not f.is_file():
             return ToolResult(f"No such file: {path}. Creating files is not allowed.", True, v)
-        src = f.read_text(encoding="utf-8")
+        raw = f.read_bytes().decode("utf-8")
+        crlf = "\r\n" in raw  # keep the file's own line endings, so a one-line fix stays one line
+        src = raw.replace("\r\n", "\n")
+        old_text, new_text = old_text.replace("\r\n", "\n"), new_text.replace("\r\n", "\n")
         count = src.count(old_text) if old_text else 0
         if count != 1:
             return ToolResult(f"old_text must appear exactly once in {path}; it appears {count} times. Read the file and copy the text exactly.", True, v)
-        f.write_text(src.replace(old_text, new_text, 1), encoding="utf-8", newline="")
+        out = src.replace(old_text, new_text, 1)
+        f.write_bytes((out.replace("\n", "\r\n") if crlf else out).encode("utf-8"))
         diff = await self.run.repo.diff()
         stats = policy.patch_stats(diff)
         limit = policy.check_patch(diff, self.run.settings.max_files_changed, self.run.settings.max_lines_changed, self.ws)
