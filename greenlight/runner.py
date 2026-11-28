@@ -396,7 +396,7 @@ class Run:
                 if not r.green:
                     return VerifyResult(False, f"{len(r.failed) or 'some'} of the originally failing tests still fail", runs)
         for env in envs:
-            r = await self.run_tests("", env, label="verify-suite" + (f" {env}" if env else ""))
+            r = await self.run_tests("", env, label="verify-suite")
             runs.append(r)
             if not r.green:
                 return VerifyResult(False, f"the full suite fails{' with ' + str(env) if env else ''}: {r.failed[:5]}", runs)
@@ -451,7 +451,8 @@ class Run:
                   usage=vars(self.usage), seconds=round(secs, 1), actions=len(self.actions), pushed_sha=pushed)
         self.state.add_spend(self.cost)
         result = RunResult(self.run_id, outcome, detail, str(self.trace.path), round(self.cost, 5), round(secs, 1), pushed)
-        self.state.add_run({"run_id": self.run_id, "pr": self.key, "outcome": outcome, "cost_usd": result.cost_usd,
+        self.state.add_run({"run_id": self.run_id, "pr": self.key, "title": getattr(getattr(self, "pr", None), "title", ""),
+                            "outcome": outcome, "cost_usd": result.cost_usd,
                             "seconds": result.seconds, "trace": self.trace.path.name, "ended": time.time()})
         return result
 

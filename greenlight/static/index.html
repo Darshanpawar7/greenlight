@@ -248,7 +248,7 @@ function oc(run){ return OUTCOME[run.running ? "running" : run.outcome] || ["err
 function renderRuns(){
   const list = [...runs.values()].sort((a,b) => b.id.localeCompare(a.id));
   $("#runs").innerHTML = list.length ? list.map(r => { const [cls] = oc(r);
-    const title = r.meta.title || (r.summary && r.summary.pr) || r.id;
+    const title = r.meta.title || (r.summary && (r.summary.title || r.summary.pr)) || r.id;
     const secs = r.running ? "live" : (r.seconds ?? (r.end && r.start ? Math.round(r.end - r.start) : "")) + "s";
     return `<div class="runitem ${r.id===selected?"sel":""}" data-id="${esc(r.id)}"><div class="ic ${cls}">${ICON[cls]||"·"}</div>
       <div style="min-width:0"><div class="t">${esc(title)}</div><div class="s">${esc(r.meta.repo||"")}#${esc(r.meta.number||"")} · ${esc(secs)}</div></div>
