@@ -377,11 +377,12 @@ class Run:
             envs.append(dict(self.ci_env))
         if failing is not None and failing.failed:
             sel = [s for s in (selector_from_failure(f) for f in failing.failed[:10]) if s]
-            if len(sel) == 1:
-                r = await self.run_tests(sel[0], failing.env, label="verify-failing")
+            if sel:
+                # Each id was parsed from test output and checked against SELECTOR_RE one by one.
+                r = await self.run_tests(" ".join(sel), failing.env, label="verify-failing")
                 runs.append(r)
                 if not r.green:
-                    return VerifyResult(False, f"{sel[0]} still fails", runs)
+                    return VerifyResult(False, f"{len(r.failed) or 'some'} of the originally failing tests still fail", runs)
         for env in envs:
             r = await self.run_tests("", env, label="verify-suite" + (f" {env}" if env else ""))
             runs.append(r)
@@ -402,7 +403,7 @@ class Run:
         self.emit("policy", "act", rule=v.rule, allowed=v.allowed, reason=v.reason, branch=self.pr.head_ref)
         if not v.allowed:
             return ""
-        title = report.commit_title(finished["root_cause"])
+        title = report.commit_title(finished.get("commit_title") or finished["root_cause"])
         body = report.commit_body(finished, self.run_id)
         message, removed = self.outbound.clean(f"{title}\n\n{body}")
         if removed:
@@ -491,6 +492,8 @@ class Run:
         if finished["outcome"] == "fixed" and verified and verified.ok:
             sha = await self.push_fix(finished)
             if sha:
+                finished["diff"] = await self.repo.git("show", "--format=", "--no-color", sha)
+                finished["diff"] = finished["diff"].out
                 await self.post_review(report.fixed_report(self, finished, head, verified, risks, sha),
                                        line_comments + self._risk_comments(risks, files), pr.head_sha)
                 await self.set_status(sha, "success", "Fixed and verified by Greenlight")

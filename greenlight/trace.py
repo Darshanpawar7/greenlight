@@ -57,7 +57,7 @@ class Trace:
         }
         record["hash"] = hashlib.sha256(_canonical(record).encode()).hexdigest()
         self._prev = record["hash"]
-        with self.path.open("a", encoding="utf-8") as fh:
+        with self.path.open("a", encoding="utf-8", newline="\n") as fh:
             fh.write(_canonical(record) + "\n")
         for listener in list(self.listeners):
             try:

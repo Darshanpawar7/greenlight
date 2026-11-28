@@ -53,6 +53,7 @@ TOOLS: list[dict] = [
          "outcome": {"type": "string", "enum": ["fixed", "needs_human", "not_a_code_problem"]},
          "root_cause": {"type": "string", "description": "One or two sentences: why the tests failed."},
          "summary": {"type": "string", "description": "What you changed, or what a person needs to decide."},
+         "commit_title": {"type": "string", "description": "For outcome fixed: a commit title under 60 characters, like 'fix: skip Saturdays in next_business_day'. Otherwise ''."},
          "line_comments": {"type": "array", "items": _schema({"path": {"type": "string"}, "line": {"type": "integer"}, "body": {"type": "string"}})},
      })},
 ]
@@ -185,11 +186,12 @@ class Toolbox:
         await self.run.repo.reset_hard()
         return ToolResult("All edits were thrown away. The code is back to the pull request's version.")
 
-    async def _t_finish(self, outcome: str, root_cause: str, summary: str, line_comments: list | None = None) -> ToolResult:
+    async def _t_finish(self, outcome: str, root_cause: str, summary: str, line_comments: list | None = None,
+                        commit_title: str = "") -> ToolResult:
         if outcome not in ("fixed", "needs_human", "not_a_code_problem"):
             return ToolResult("outcome must be fixed, needs_human or not_a_code_problem", True)
         comments = [c for c in (line_comments or []) if isinstance(c, dict)][:3]
-        return ToolResult("Finished.", finished={"outcome": outcome, "root_cause": root_cause.strip(),
+        return ToolResult("Finished.", finished={"outcome": outcome, "root_cause": root_cause.strip(), "commit_title": (commit_title or "").strip(),
                                                   "summary": summary.strip(), "line_comments": comments})
 
 

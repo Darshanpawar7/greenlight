@@ -65,12 +65,17 @@ def diagnosis_report(run: "Run", verdict: str, head: "TestRun", risks) -> str:
 
 def fixed_report(run: "Run", finished: dict, head: "TestRun", verified: "VerifyResult", risks, sha: str) -> str:
     proof = "\n".join(
-        f"- {'✅' if r.green else '❌'} `{r.command}`" + (f" with `{' '.join(f'{k}={v}' for k, v in r.env.items() if k != 'CI')}`" if r.env else "")
+        f"- {'✅' if r.green else '❌'} after: `{r.command}`" + (f" with `{' '.join(f'{k}={v}' for k, v in r.env.items() if k != 'CI')}`" if r.env else "")
         + (f": {r.passed_count} passed" if r.passed_count is not None else "")
         for r in verified.runs)
+    before = f"- ❌ before: {head.failed_count if head.failed_count is not None else len(head.failed)} failed" + (
+        f", {head.passed_count} passed" if head.passed_count is not None else "")
+    diff = (finished.get("diff") or "").strip()
+    diff_block = f"\n\n<details open><summary>The change</summary>\n\n```diff\n{diff[:4000]}\n```\n</details>" if diff else ""
     return (f"### ✅ Greenlight fixed the build: commit `{sha[:10]}`\n\n"
-            f"**What failed:** {_tests(head)}\n\n**Why:** {finished['root_cause']}\n\n**Fix:** {finished['summary']}\n\n"
-            f"**Proof:** failed before the fix; after it:\n{proof}\n\n"
+            f"**What failed:** {_tests(head)}\n\n**Why:** {finished['root_cause']}\n\n**Fix:** {finished['summary']}"
+            f"{diff_block}\n\n"
+            f"**Proof** (sandbox, no network):\n{before}\n{proof}\n\n"
             f"Pushed to `{run.pr.head_ref}` as a normal commit (no force push). Revert it if you disagree."
             + _risks(risks) + _shield(run) + _footer(run))
 
@@ -90,8 +95,10 @@ def escalation_report(run: "Run", finished: dict, head: "TestRun", risks) -> str
             + _risks(risks) + _shield(run) + _footer(run))
 
 
-def commit_title(root_cause: str) -> str:
-    first = (root_cause or "make the failing tests pass").strip().split(". ")[0].rstrip(".")
+def commit_title(text: str) -> str:
+    first = (text or "make the failing tests pass").strip().splitlines()[0].split(". ")[0].rstrip(".").replace("`", "")
+    if first.lower().startswith(("fix:", "fix(")):
+        return first if len(first) <= 72 else first[:69].rstrip() + "..."
     title = f"fix: {first[0].lower() + first[1:] if first else 'make the failing tests pass'}"
     return title if len(title) <= 72 else title[:69].rstrip() + "..."
 
