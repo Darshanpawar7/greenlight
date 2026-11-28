@@ -208,6 +208,10 @@ class Run:
             cleaned.append({"path": c["path"], "line": c["line"], "body": text})
         if removed:
             self.emit("policy", "act", rule="outbound.clean", allowed=True, removed=removed)
+        if self.state.comments_last_hour(self.key) >= self.settings.max_comments_per_pr_per_hour:
+            self.emit("policy", "act", rule="outbound.rate_limit", allowed=False,
+                      reason=f"already {self.settings.max_comments_per_pr_per_hour} comments on this PR in the last hour")
+            return
         await self._action("pr_review", {"repo": self.repo_name, "number": self.number, "event": "COMMENT",
                                          "body": cleaned_body, "comments": cleaned, "commit": sha},
                            self.forge.review(self.repo_name, self.number, cleaned_body, cleaned, sha))
