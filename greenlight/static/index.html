@@ -338,7 +338,7 @@ function evHtml(r, run){
       return ev("action","↗",`Action: ${what}`, esc(p.description || (p.body||"").split("\n")[0] || p.message?.split("\n")[0] || p.commit || "")); }
     case "action.failed": return ev("deny","!",`Action failed: ${esc(d.action)}`, esc(d.error));
     case "run.end": return ev(d.outcome==="killed"?"kill":"end", d.outcome==="killed"?"■":"⚑", `Run ended: <b>${esc((OUTCOME[d.outcome]||["",d.outcome])[1])}</b>`, `${esc(d.seconds)}s · ${fmt$(d.cost_usd)} · ${esc(d.actions)} outbound action(s)${d.detail?"\n"+esc(d.detail):""}`);
-    case "killswitch": return ev("kill","■","Kill switch engaged", esc(d.reason||""));
+    case "killswitch": return ev("kill","■","Kill switch engaged", esc(d.reason||"") + (d.cancelled ? `\ncancelled mid-flight: ${esc(d.cancelled)}` : ""));
     default: return "";
   }
 }

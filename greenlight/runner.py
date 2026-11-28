@@ -132,6 +132,7 @@ class Run:
         self.ci_env: dict[str, str] = {}
         self.test_runs: list[TestRun] = []
         self.actions: list[dict] = []
+        self.in_flight = "nothing"  # what the run is waiting on right now; recorded if the kill switch fires
 
     # ------------------------------------------------------------------ util
     def emit(self, kind: str, phase: str, **data: Any) -> dict:
@@ -157,7 +158,9 @@ class Run:
         self.ks.check()
         self.emit("test.start", "sandbox", selector=selector or "(all)", env=env or {}, label=label,
                   image=self.sandbox.image, network="none")
+        self.in_flight = f"sandbox test run ({label or 'tests'}); its container is killed"
         tr = await self.sandbox.run_tests(self.workspace_path, self.run_id, self.cfg, selector, env)
+        self.in_flight = "nothing"
         self.test_runs.append(tr)
         self.emit("test.end", "sandbox", selector=selector or "(all)", label=label, exit_code=tr.exit_code,
                   timed_out=tr.timed_out, green=tr.green, failed=tr.failed[:30], passed=tr.passed_count,
@@ -169,6 +172,7 @@ class Run:
         """Every outbound action: kill-switch check, then audit, then do it."""
         self.ks.check()
         rec = self.emit("action", "act", action=kind, payload=payload)
+        self.in_flight = f"outbound action {kind}"
         try:
             result = await coro
         except Exception as e:
@@ -319,7 +323,9 @@ class Run:
             self.emit("llm.request", "fix", provider=self.router.current.name, model=self.router.current.model,
                       messages=len(history), budget=self.budget())
             try:
+                self.in_flight = f"model request to {self.router.current.model}"
                 turn = await self.router.complete(SYSTEM, history, TOOLS)
+                self.in_flight = "nothing"
             except ProviderRefused as e:
                 self.emit("llm.refused", "fix", reason=str(e))
                 return {"outcome": "needs_human", "root_cause": "The model declined the request.",
@@ -429,6 +435,8 @@ class Run:
             outcome, detail = "killed", str(e)
         except asyncio.CancelledError:
             outcome, detail = "killed", self.ks.reason() or "cancelled"
+            self.emit("killswitch", "done", reason=detail, cancelled=self.in_flight,
+                      note="cancelled mid-flight, not finished; no further actions are taken")
         except BudgetExceeded as e:
             outcome, detail = "budget", str(e)
             await self._safe_final_status("error", f"Stopped: {e}")
