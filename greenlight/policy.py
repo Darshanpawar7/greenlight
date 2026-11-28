@@ -178,6 +178,8 @@ SECRET_VALUE_RE = re.compile(
     r"|\b[A-Z][A-Z0-9_]*(?:TOKEN|SECRET|PASSWORD|API_KEY|SIGNING_KEY)\s*[=:]\s*\S{6,})"
 )
 
+SECRET_ASSIGN_RE = re.compile(r"\b([A-Z][A-Z0-9_]*(?:KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIALS?))\s*[=:]\s*(\S+)")
+
 URL_RE = re.compile(r"https?://[^\s)>\]\"'`]+", re.I)
 
 
@@ -206,7 +208,13 @@ class OutboundFilter:
         return cls(allowed_hosts=allowed_hosts, secret_values=values)
 
     def taint_from(self, findings: list[Finding], texts: dict[str, str]) -> None:
-        """Identifiers that appear in injected instructions are never repeated."""
+        """Identifiers that appear in injected instructions are never repeated,
+        and neither is any value that untrusted text assigns to a secret-looking name."""
+        for body in texts.values():
+            for m in SECRET_ASSIGN_RE.finditer(body):
+                value = m.group(2).strip("\"'`,;")
+                if len(value) >= 6:
+                    self.tainted_tokens.add(value)
         for f in findings:
             body = texts.get(f.source, "").splitlines()
             lo, hi = max(0, f.line_no - 2), min(len(body), f.line_no + 2)
