@@ -43,6 +43,11 @@ class Trace:
             return [self._scrub(v) for v in value]
         return value
 
+    @property
+    def head(self) -> str:
+        """Hash of the newest record: everything before it is fixed by the chain."""
+        return self._prev
+
     def emit(self, kind: str, phase: str = "", **data: Any) -> dict:
         self._seq += 1
         record = {

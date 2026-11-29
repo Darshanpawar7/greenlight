@@ -109,6 +109,9 @@ class Gitea:
     async def commit(self, repo: str, sha: str) -> dict:
         return await self._req("GET", f"/repos/{repo}/git/commits/{sha}")
 
+    async def commit_diff(self, repo: str, sha: str) -> str:
+        return await self._req("GET", f"/repos/{repo}/git/commits/{sha}.diff")
+
     # --- writes (all pass through the runner's policy and outbound filter) --
     async def comment(self, repo: str, number: int, body: str) -> dict:
         return await self._req("POST", f"/repos/{repo}/issues/{number}/comments", json={"body": body})

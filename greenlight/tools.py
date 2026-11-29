@@ -199,4 +199,11 @@ def selector_from_failure(test_id: str) -> str:
     """Keep only what the sandbox can take as a selector."""
     s = test_id.split(" ")[0]
     looks_like_path = "/" in s or "::" in s or s.endswith((".py", ".ts", ".js", ".mjs"))
-    return s if looks_like_path and re.match(policy.SELECTOR_RE, s) else ""
+    if not looks_like_path:
+        return ""
+    if re.match(policy.SELECTOR_RE, s) and s.count("[") == s.count("]"):
+        return s
+    # A parametrised id like `t.py::test_x[a/b c=1]` can hold characters a selector may not;
+    # fall back to the whole test function, which still runs every parameter set.
+    base = s.split("[", 1)[0]
+    return base if "[" in s and re.match(policy.SELECTOR_RE, base) else ""

@@ -26,6 +26,7 @@ class RepoConfig:
     test_command: str = "python -m pytest -q -rfE -p no:cacheprovider"
     language: str = "python"
     env: dict[str, str] = field(default_factory=dict)
+    image: str = ""  # optional, from the base branch; policy.check_image decides if it may be used
 
     @classmethod
     def load(cls, workspace: Path) -> "RepoConfig":
@@ -37,6 +38,7 @@ class RepoConfig:
             cfg.test_command = tests.get("command", cfg.test_command)
             cfg.language = tests.get("language", cfg.language)
             cfg.env = {str(k): str(v) for k, v in tests.get("env", {}).items()}
+            cfg.image = str(tests.get("image", "")).strip()
         elif (workspace / "package.json").exists():
             cfg.test_command, cfg.language = "node --test", "node"
         return cfg
@@ -124,13 +126,15 @@ class Sandbox:
         name = f"gl-{run_id}-{self._n}"
         command = cfg.test_command + (f" {selector}" if selector else "")
         merged_env = {"CI": "true", "TZ": "UTC", **cfg.env, **(env or {})}
-        args = ["docker", "create", "--name", name, "--network", "none",
+        image = cfg.image or self.image
+        # --pull never: only images already built on this machine; a config can't make Docker download one
+        args = ["docker", "create", "--pull", "never", "--name", name, "--network", "none",
                 "--memory", self.memory, "--cpus", self.cpus, "--pids-limit", "256",
                 "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
                 "--user", "1000:1000", "-w", "/work", "--label", "greenlight=sandbox"]
         for k, v in merged_env.items():
             args += ["-e", f"{k}={v}"]
-        args += [self.image, "sh", "-c", command]
+        args += [image, "sh", "-c", command]
 
         async def kill() -> None:
             await run(["docker", "rm", "-f", name], env=clean_env(), timeout=30)

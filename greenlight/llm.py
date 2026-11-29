@@ -148,6 +148,9 @@ class ClaudeProvider:
                     last = e
                     await _backoff(attempt)
                     continue
+                if e.status_code in (401, 403):
+                    # A revoked or wrong key will not fix itself: hand over to the other provider at once.
+                    raise ProviderUnavailable(f"Claude rejected the API key (HTTP {e.status_code})") from e
                 raise
         else:
             raise ProviderUnavailable(f"Claude unavailable after retries: {type(last).__name__}: {last}")
@@ -214,7 +217,10 @@ class GeminiProvider:
             except asyncio.TimeoutError as e:
                 last = e
             except self.errors.ClientError as e:
-                if getattr(e, "code", 0) != 429:
+                code = getattr(e, "code", 0)
+                if code in (401, 403) or (code == 400 and "API_KEY_INVALID" in str(e)):
+                    raise ProviderUnavailable(f"Gemini rejected the API key (HTTP {code})") from e
+                if code != 429:
                     raise
                 last = e
             except self.errors.ServerError as e:

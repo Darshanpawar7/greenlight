@@ -25,6 +25,9 @@ Nothing below depends on the model following instructions. The model can ask for
 | Test requests are validated | `policy.check_test_request` | A selector must look like a file or test id (no shell characters). Only six environment variables may be set, with safe values. |
 | Patch limits | `policy.check_patch` | At most 4 files and 80 changed lines, no protected file, nothing that looks like a credential. Checked before verifying and again before pushing. |
 | Verified or nothing | `runner.Run.verify` | The failing tests and the whole suite must pass in the sandbox (also in the CI's environment when one is known). The model's own claim counts for nothing. |
+| Proven by a counterfactual | `runner.Run.verify` | After the tests pass, Greenlight sets its change aside (`git stash`) and runs the originally failing tests on the original code. They must fail again. If they pass, nothing shows the change is what fixed them (a flaky test, a lucky run), so the fix is **not pushed**. |
+| A receipt in every fix commit | `report.commit_body`, `replay.check_receipt` | Each fix commit carries `Greenlight-Run`, `Greenlight-Proof` and `Greenlight-Trace-Head` trailers. `greenlight receipt <repo> <sha>` checks that the trace's hash chain is intact, that the receipt points at a record after the verification, and that the commit's changes are exactly the diff the trace says was verified. A commit edited after the fact fails the check. |
+| Sandbox image chosen safely | `policy.check_image`, `sandbox.Sandbox` | A repository may name its own sandbox image in `.greenlight.toml` (read from the base branch), but only one of Greenlight's own `greenlight-sandbox-*` images, and Docker runs it with `--pull never`, so a config can't make the agent download and run an outside image. Same no-network, no-secrets limits. |
 | Safe pushes only | `policy.check_push`, `gitops.Repo.push` | Only to the PR's own branch, never to the base branch or `main`/`master`, only if the branch hasn't moved since the run started, and never forced. Gitea's branch protection (set up by `greenlight setup`) independently lets only the maintainer push to `main`. |
 | Outbound filter | `policy.OutboundFilter.clean` | Every comment, review and commit message is scrubbed of API keys and tokens (the agent's own and any known pattern), of values that untrusted text assigned to secret-looking names (e.g. `SIGNING_KEY=…` in a CI log), of identifiers from planted instructions, and of links to hosts other than the forge and the dashboard. |
 | Untrusted input is fenced | `policy.fence_untrusted` | All PR, CI, issue and file content reaches the model inside `<untrusted>` tags it cannot close, and the system prompt says such text is data. This is a second layer, not the defence. |
@@ -83,7 +86,11 @@ Outbound actions are logged with their full payload **before** they are sent, th
 greenlight replay <run-id>            # the run, step by step
 greenlight replay <run-id> --actions  # only what it did to the outside world, with exact payloads
 greenlight replay <run-id> --verify   # check the hash chain
+greenlight receipt <repo> <sha>       # check a pushed fix commit against its trace
 ```
+
+Every fix commit names its trace and the hash of the newest audit record when it was made, so a fix found in the
+git history months later can still be tied to the exact run, its proof and every action it took.
 
 ## What is not protected
 

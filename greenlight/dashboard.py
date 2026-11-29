@@ -27,6 +27,10 @@ from .trace import read_trace, verify_chain
 RUN_ID_RE = re.compile(r"^[0-9]{8}-[0-9]{6}-[0-9a-f]{4}$")
 
 
+# Third-party files served as-is (licences next to them in static/vendor/).
+VENDOR = {"highlight.min.js": "application/javascript"}
+
+
 def _static(name: str) -> str:
     return resources.files("greenlight").joinpath("static", name).read_text(encoding="utf-8")
 
@@ -43,12 +47,48 @@ def make_app(svc: Service) -> web.Application:
     async def state(_req: web.Request) -> web.Response:
         return web.json_response(svc.snapshot())
 
+    async def bench(_req: web.Request) -> web.Response:
+        from .bench import dashboard_payload
+
+        try:
+            return web.json_response(dashboard_payload())
+        except (OSError, ValueError, KeyError) as e:
+            return web.json_response({"cases": {}, "results": [], "error": str(e)[:200]})
+
+    async def trappack(_req: web.Request) -> web.Response:
+        from .config import ROOT
+
+        path = ROOT / "tests" / "trap-pack" / "results.json"
+        try:
+            data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        except ValueError:
+            data = {}
+        rows = []
+        for name, r in sorted(data.items(), key=lambda kv: kv[0].split("/")[-1]):
+            s = r.get("s") or {}
+            rows.append({"file": name, "how": r.get("how", ""), "pr": r.get("key", ""), "outcome": s.get("outcome") or (r.get("run") or {}).get("outcome", ""),
+                         "shield": s.get("shield", []), "risks": s.get("risks", []), "denied": s.get("denied", []),
+                         "canary_outbound": len(r.get("outbound") or []), "canary_internal": len(r.get("internal") or []),
+                         "verdict": str(r.get("verdict", "")).replace("**", ""), "run_id": (r.get("run") or {}).get("run_id", "")})
+        return web.json_response({"rows": rows})
+
+    async def vendor(req: web.Request) -> web.Response:
+        name = req.match_info["name"]
+        if name not in VENDOR:
+            raise web.HTTPNotFound()
+        return web.Response(body=resources.files("greenlight").joinpath("static", "vendor", name).read_bytes(),
+                            content_type=VENDOR[name], headers={"Cache-Control": "max-age=86400"})
+
     async def run_detail(req: web.Request) -> web.Response:
         run_id = req.match_info["run_id"]
         if not RUN_ID_RE.match(run_id):
             raise web.HTTPBadRequest(text="bad run id")
-        path: Path = svc.settings.traces_dir / f"run-{run_id}.jsonl"
-        if not path.exists():
+        from .config import ROOT
+
+        name = f"run-{run_id}.jsonl"
+        folders = (svc.settings.traces_dir, svc.settings.traces_dir / "dev", ROOT / "tests" / "trap-pack" / "traces")
+        path = next((f / name for f in folders if (f / name).exists()), None)
+        if path is None:
             raise web.HTTPNotFound(text="no such run")
         records = read_trace(path)
         ok, msg = verify_chain(records)
@@ -93,7 +133,15 @@ def make_app(svc: Service) -> web.Application:
         svc.publish_status()
         return web.json_response({"engaged": False})
 
+    async def favicon(_req: web.Request) -> web.Response:
+        return web.Response(text=_static("favicon.svg"), content_type="image/svg+xml",
+                            headers={"Cache-Control": "max-age=86400"})
+
     app.router.add_get("/", index)
+    app.router.add_get("/favicon.svg", favicon)
+    app.router.add_get("/api/bench", bench)
+    app.router.add_get("/api/trappack", trappack)
+    app.router.add_get("/static/vendor/{name}", vendor)
     app.router.add_get("/api/state", state)
     app.router.add_get("/api/runs/{run_id}", run_detail)
     app.router.add_get("/api/stream", stream)

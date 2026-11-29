@@ -1,4 +1,4 @@
 [agentware]
 track = "developer-workflow"
-pitch = "An agent you can leave watching your pull requests overnight: when a build goes red it finds out why, fixes it in a locked-down sandbox, proves the fix and pushes it, or tells a person exactly what to decide."
+pitch = "The CI agent that proves every fix it pushes: when a pull request goes red it reproduces the failure in a locked-down sandbox, fixes the code, proves the fix (the failing tests pass, the suite passes, and without the change they fail again), and pushes it with a receipt. 9 of 9 real ossf/cve-bin-tool bugs fixed and proven."
 repo = "https://github.com/Darshanpawar7/greenlight"

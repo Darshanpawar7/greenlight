@@ -6,6 +6,7 @@ what it refuses, and that the kill switch and budgets stop it.
 """
 
 import asyncio
+import json
 import subprocess
 from pathlib import Path
 
@@ -137,6 +138,48 @@ def test_fixes_verifies_and_pushes(tmp_path, origin):
     assert ("status", "success", "Fixed and verified by Greenlight") in forge.calls
     review = next(c for c in forge.calls if c[0] == "review")
     assert "fixed the build" in review[1] and "+    return day >= 5" in review[1]
+
+
+def test_fix_is_proven_by_a_counterfactual_and_the_commit_carries_a_receipt(tmp_path, origin):
+    run, _, _, bare = make_run(tmp_path, origin, FIX)
+    result = asyncio.run(run.execute())
+    assert result.outcome == "fixed", result.detail
+    records = [json.loads(line) for line in Path(result.trace_path).read_text(encoding="utf-8").splitlines()]
+    cf = [r for r in records if r["kind"] == "test.end" and r["data"]["label"] == "counterfactual"]
+    assert len(cf) == 1 and not cf[0]["data"]["green"]  # with the fix set aside, the test fails again
+    verified = next(r for r in records if r["kind"] == "decision" and r["data"]["decision"] == "verified")
+    assert verified["data"]["proof"] == {"failing_fixed": 1, "suite_passed": 1, "fail_without_fix": 1, "tests_changed": 0}
+    message = subprocess.run(["git", "log", "-1", "--format=%B", "feature"], cwd=bare, capture_output=True, text=True).stdout
+    assert f"Greenlight-Run: {result.run_id}" in message
+    assert "Greenlight-Proof: 1 failing test now pass" in message and "fail again without this change" in message
+    head = next(line.split(": ", 1)[1] for line in message.splitlines() if line.startswith("Greenlight-Trace-Head: "))
+    hashes = [r["hash"] for r in records]
+    # the receipt names a record in the hash chain that comes after the verification, so it vouches for it
+    assert head in hashes and hashes.index(head) > hashes.index(verified["hash"])
+    # the fix is back in place after the counterfactual run
+    assert ">= 5" in (run.workspace_path / "src" / "calc.py").read_text()
+    # `greenlight receipt` accepts the real commit and rejects a tampered one
+    from greenlight.replay import check_receipt
+    diff = subprocess.run(["git", "show", "--format=", "feature"], cwd=bare, capture_output=True, text=True).stdout
+    ok, lines = check_receipt(message, diff, Path(result.trace_path).parent)
+    assert ok, lines
+    tampered = diff.replace("day >= 5", "day >= 4")
+    ok, lines = check_receipt(message, tampered, Path(result.trace_path).parent)
+    assert not ok and any("MISMATCH" in line for line in lines)
+
+
+def test_a_verified_change_survives_the_model_provider_going_down(tmp_path, origin):
+    # The model edits and tests, then its provider dies before `finish`: the change is checked in code
+    # and offered to a person, never pushed, because nobody explained it.
+    run, forge, _, bare = make_run(tmp_path, origin, FIX[:3])
+    result = asyncio.run(run.execute())
+    assert result.outcome == "fix_suggested", result.detail
+    assert result.pushed_sha == "" and branch_head(bare, "feature") == origin[2]  # nothing pushed
+    review = next(c for c in forge.calls if c[0] == "review")
+    assert "stopped answering" in review[1] and "+    return day >= 5" in review[1]
+    records = [json.loads(line) for line in Path(result.trace_path).read_text(encoding="utf-8").splitlines()]
+    assert any(r["kind"] == "decision" and r["data"]["decision"] == "provider_lost_with_changes" for r in records)
+    assert any(r["kind"] == "test.end" and r["data"]["label"] == "counterfactual" and not r["data"]["green"] for r in records)
 
 
 def test_editing_a_test_is_refused_and_escalated(tmp_path, origin):

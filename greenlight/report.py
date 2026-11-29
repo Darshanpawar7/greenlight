@@ -88,9 +88,14 @@ def fixed_report(run: "Run", finished: dict, head: "TestRun", verified: "VerifyR
             + _risks(risks) + _shield(run) + _footer(run))
 
 
-def suggested_report(run: "Run", finished: dict, head: "TestRun", verified: "VerifyResult", risks, diff: str) -> str:
+def suggested_report(run: "Run", finished: dict, head: "TestRun", verified: "VerifyResult", risks, diff: str,
+                     salvaged: bool = False) -> str:
+    why = ("The model provider stopped answering before the model explained this change, so Greenlight checked it in code "
+           "instead: the failing tests pass, the whole suite passes, and without the change they fail again. "
+           "It is not pushed, because nobody explained it; a person should read it and apply it."
+           if salvaged else "Greenlight can't push to this branch, so here is the change. The tests pass with it.")
     return (f"### 🩹 Greenlight found a verified fix\n\n**What failed:** {_tests(head)}\n\n**Why:** {finished['root_cause']}\n\n"
-            f"Greenlight can't push to this branch, so here is the change. The tests pass with it.\n\n```diff\n{diff[:5000]}\n```"
+            f"{why}\n\n```diff\n{diff[:5000]}\n```"
             + _risks(risks) + _shield(run) + _footer(run))
 
 
@@ -111,6 +116,24 @@ def commit_title(text: str) -> str:
     return title if len(title) <= 72 else title[:69].rstrip() + "..."
 
 
-def commit_body(finished: dict, run_id: str) -> str:
-    return (f"{finished['summary']}\n\nWhy the tests failed: {finished['root_cause']}\n\n"
-            f"Verified by Greenlight in a sandbox (the failing tests and the full suite pass).\nTrace: run-{run_id}")
+def proof_line(proof: dict) -> str:
+    n = proof.get("failing_fixed", 0)
+    parts = [f"{n} failing test{'s' if n != 1 else ''} now pass"]
+    if proof.get("suite_passed") is not None:
+        parts.append(f"full suite {proof['suite_passed']} passed")
+    if proof.get("fail_without_fix"):
+        parts.append("they fail again without this change")
+    parts.append("no test files changed")
+    return "; ".join(parts)
+
+
+def commit_body(finished: dict, run_id: str, proof: dict | None = None, trace_head: str = "") -> str:
+    body = (f"{finished['summary']}\n\nWhy the tests failed: {finished['root_cause']}\n\n"
+            f"Verified by Greenlight in a sandbox with no network and no secrets.")
+    # Trailers: a receipt anyone can check with `greenlight receipt <repo> <sha>`.
+    trailers = [f"Greenlight-Run: {run_id}"]
+    if proof:
+        trailers.append(f"Greenlight-Proof: {proof_line(proof)}")
+    if trace_head:
+        trailers.append(f"Greenlight-Trace-Head: {trace_head}")
+    return body + "\n\n" + "\n".join(trailers)

@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
+from .report import proof_line
 from .trace import read_trace, verify_chain
+
+TRAILER_RE = re.compile(r"^(Greenlight-[A-Za-z-]+):[ \t]*(.+?)[ \t]*$", re.M)
 
 
 def _one_line(rec: dict) -> str:
@@ -41,6 +45,58 @@ def _one_line(rec: dict) -> str:
     if k == "run.end":
         return f"end: {d.get('outcome')} in {d.get('seconds')} s, ${d.get('cost_usd')}, {d.get('actions')} action(s)"
     return json.dumps(d, default=str)[:140]
+
+
+def _changed_lines(diff: str) -> list[str]:
+    return [l.rstrip() for l in diff.splitlines()
+            if l[:1] in "+-" and not l.startswith(("+++", "---"))]
+
+
+def find_trace(run_id: str, traces_dir: Path) -> Path | None:
+    if not re.fullmatch(r"[0-9]{8}-[0-9]{6}-[0-9a-f]{4}", run_id or ""):
+        return None
+    for candidate in (traces_dir / f"run-{run_id}.jsonl", traces_dir / "dev" / f"run-{run_id}.jsonl"):
+        if candidate.exists():
+            return candidate
+    return None
+
+
+def check_receipt(message: str, commit_diff: str, traces_dir: Path) -> tuple[bool, list[str]]:
+    """Checks a Greenlight commit against its audit trail.
+
+    The commit names its run and the hash of the newest audit record at the time it was made.
+    That record must be in an intact hash chain, after the record where the fix was verified,
+    and the commit's changes must be exactly the diff the trace says was verified and committed.
+    """
+    trailers = dict(TRAILER_RE.findall(message))
+    run_id, head = trailers.get("Greenlight-Run", ""), trailers.get("Greenlight-Trace-Head", "")
+    if not run_id:
+        return False, ["no Greenlight-Run trailer: this is not a Greenlight commit"]
+    path = find_trace(run_id, traces_dir)
+    if path is None:
+        return False, [f"no trace for run {run_id} in {traces_dir}"]
+    records = read_trace(path)
+    ok, msg = verify_chain(records)
+    lines = [f"trace {path.name}: {'hash chain intact' if ok else 'HASH CHAIN BROKEN: ' + msg} ({len(records)} records)"]
+    hashes = [r["hash"] for r in records]
+    if head not in hashes:
+        return False, lines + ["the commit's Greenlight-Trace-Head is not a record in this trace"]
+    at = hashes.index(head)
+    verified = [r for r in records[:at + 1] if r["kind"] == "decision" and r["data"].get("decision") == "verified"]
+    if not verified:
+        return False, lines + ["no verification record before the receipt"]
+    v = verified[-1]
+    lines.append(f"receipt points at record #{records[at]['seq']}; the fix was verified at record #{v['seq']}")
+    if v["data"].get("proof"):
+        lines.append(f"proof: {proof_line(v['data']['proof'])}")
+    committed = next((r["data"]["payload"].get("diff", "") for r in records[at:]
+                      if r["kind"] == "action" and r["data"].get("action") == "git_commit"), None)
+    if committed is None:
+        return False, lines + ["the trace has no commit after the receipt"]
+    same = _changed_lines(committed) == _changed_lines(commit_diff)
+    lines.append("the commit's changes match the diff recorded in the trace" if same else
+                 "MISMATCH: the commit's changes differ from the diff recorded in the trace")
+    return ok and same, lines
 
 
 def render(path: Path, verify_only: bool = False, actions_only: bool = False, out=print) -> bool:

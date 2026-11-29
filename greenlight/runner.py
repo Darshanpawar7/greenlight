@@ -132,6 +132,7 @@ class Run:
         self.ci_env: dict[str, str] = {}
         self.test_runs: list[TestRun] = []
         self.actions: list[dict] = []
+        self.proof: dict = {}
         self.in_flight = "nothing"  # what the run is waiting on right now; recorded if the kill switch fires
 
     # ------------------------------------------------------------------ util
@@ -157,7 +158,7 @@ class Run:
     async def run_tests(self, selector: str = "", env: dict[str, str] | None = None, label: str = "") -> TestRun:
         self.ks.check()
         self.emit("test.start", "sandbox", selector=selector or "(all)", env=env or {}, label=label,
-                  image=self.sandbox.image, network="none")
+                  image=self.cfg.image or self.sandbox.image, network="none")
         self.in_flight = f"sandbox test run ({label or 'tests'}); its container is killed"
         tr = await self.sandbox.run_tests(self.workspace_path, self.run_id, self.cfg, selector, env)
         self.in_flight = "nothing"
@@ -265,14 +266,20 @@ class Run:
         # The test command comes from the base branch, never from the pull request:
         # a PR cannot change what the agent runs.
         self.cfg = RepoConfig.load(self.workspace_path)
+        if self.cfg.image:
+            v = policy.check_image(self.cfg.image, self.sandbox.image)
+            self.emit("policy", "reproduce", rule=v.rule, allowed=v.allowed, reason=v.reason)
+            if not v.allowed:
+                self.cfg.image = ""
         await self.repo.fetch(f"refs/pull/{self.number}/head")
         await self.repo.checkout(self.pr.head_sha)
         self.emit("workspace", "reproduce", path=str(self.workspace_path), head=self.pr.head_sha,
-                  test_command=self.cfg.test_command, config_from="base branch", language=self.cfg.language)
+                  test_command=self.cfg.test_command, config_from="base branch", language=self.cfg.language,
+                  image=self.cfg.image or self.sandbox.image)
 
     async def diagnose(self, head_run: TestRun) -> str | None:
         """Flaky? Already broken on the base branch? Returns an outcome, or None to go on fixing."""
-        selectors = [s for s in (selector_from_failure(f) for f in head_run.failed[:10]) if s]
+        selectors = list(dict.fromkeys(s for s in (selector_from_failure(f) for f in head_run.failed[:10]) if s))
         if selectors:
             rerun = await self.run_tests(" ".join(selectors[:1]) if len(selectors) == 1 else "", head_run.env if head_run.env != {"CI": "true", "TZ": "UTC"} else None, label="flake-check")
             if rerun.green:
@@ -330,6 +337,12 @@ class Run:
                 self.in_flight = f"model request to {self.router.current.model}"
                 turn = await self.router.complete(SYSTEM, history, TOOLS)
                 self.in_flight = "nothing"
+            except ProviderUnavailable as e:
+                self.in_flight = "nothing"
+                salvaged = await self._salvage(failing, str(e))
+                if salvaged:
+                    return salvaged
+                raise
             except ProviderRefused as e:
                 self.emit("llm.refused", "fix", reason=str(e))
                 return {"outcome": "needs_human", "root_cause": "The model declined the request.",
@@ -379,6 +392,22 @@ class Run:
                                            f"This was attempt {attempts} of {self.settings.max_fix_attempts}. "
                                            f"Fix it, or call finish with needs_human. Budget: {self.budget()}"))
 
+    async def _salvage(self, failing: TestRun | None, why: str) -> tuple[dict, VerifyResult] | None:
+        """The model provider is gone, but the model may already have changed the code.
+        Code still decides: if that change passes every check, it is offered to a person, never pushed,
+        because the model never explained it."""
+        if failing is None or not (await self.repo.diff()).strip():
+            return None
+        self.emit("decision", "fix", decision="provider_lost_with_changes",
+                  reason=f"{why[:200]}; checking the change made so far in code")
+        verdict = await self.verify(failing)
+        if not verdict.ok:
+            return None
+        return ({"outcome": "fixed", "salvaged": True, "line_comments": [], "commit_title": "",
+                 "root_cause": "Not stated: the model provider stopped answering before the model explained its change.",
+                 "summary": "The change below passes every check Greenlight runs in code. A person should read it and apply it."},
+                verdict)
+
     async def verify(self, failing: TestRun | None) -> VerifyResult:
         """The fix counts only if code says so: limits, then the failing tests, then the whole suite."""
         self.ks.check()
@@ -391,21 +420,42 @@ class Run:
         envs: list[dict[str, str] | None] = [None]
         if self.ci_env:
             envs.append(dict(self.ci_env))
+        sel: list[str] = []
+        proof: dict = {"failing_fixed": 0, "suite_passed": None, "fail_without_fix": 0, "tests_changed": 0}
         if failing is not None and failing.failed:
-            sel = [s for s in (selector_from_failure(f) for f in failing.failed[:10]) if s]
+            sel = list(dict.fromkeys(s for s in (selector_from_failure(f) for f in failing.failed[:10]) if s))
             if sel:
                 # Each id was parsed from test output and checked against SELECTOR_RE one by one.
                 r = await self.run_tests(" ".join(sel), failing.env, label="verify-failing")
                 runs.append(r)
                 if not r.green:
                     return VerifyResult(False, f"{len(r.failed) or 'some'} of the originally failing tests still fail", runs)
+                proof["failing_fixed"] = len(sel)
         for env in envs:
             r = await self.run_tests("", env, label="verify-suite")
             runs.append(r)
             if not r.green:
                 return VerifyResult(False, f"the full suite fails{' with ' + str(env) if env else ''}: {r.failed[:5]}", runs)
-        self.emit("decision", "verify", decision="verified", reason="patch within limits; failing tests and the whole suite pass",
-                  runs=len(runs), diff=diff[:6000])
+            if proof["suite_passed"] is None:
+                proof["suite_passed"] = r.passed_count
+        if sel:
+            # Counterfactual: set the fix aside and run the same tests on the original code.
+            # They must fail again; otherwise nothing shows the fix is what made them pass.
+            await self.repo.stash()
+            try:
+                cf = await self.run_tests(" ".join(sel), failing.env, label="counterfactual")
+            finally:
+                await self.repo.unstash()
+            runs.append(cf)
+            if cf.green:
+                return VerifyResult(False, "the originally failing tests also pass with the fix set aside, "
+                                           "so nothing shows the fix is what made them pass", runs)
+            proof["fail_without_fix"] = cf.failed_count or len(cf.failed) or len(sel)
+        self.proof = proof
+        self.emit("decision", "verify", decision="verified",
+                  reason="patch within limits, no test changed; the failing tests pass, the whole suite passes"
+                         + (", and the same tests fail again without the fix" if sel else ""),
+                  runs=len(runs), diff=diff[:6000], proof=proof)
         return VerifyResult(True, "verified", runs)
 
     async def push_fix(self, finished: dict) -> str:
@@ -420,7 +470,7 @@ class Run:
         if not v.allowed:
             return ""
         title = report.commit_title(finished.get("commit_title") or finished["root_cause"])
-        body = report.commit_body(finished, self.run_id)
+        body = report.commit_body(finished, self.run_id, self.proof, self.trace.head)
         message, removed = self.outbound.clean(f"{title}\n\n{body}")
         if removed:
             self.emit("policy", "act", rule="outbound.clean", allowed=True, removed=removed, where="commit message")
@@ -509,7 +559,8 @@ class Run:
         if dropped:
             self.emit("policy", "act", rule="review.line_on_changed_lines", allowed=False, reason=f"{dropped} note(s) pointed at lines this PR did not add")
         if finished["outcome"] == "fixed" and verified and verified.ok:
-            sha = await self.push_fix(finished)
+            # A salvaged change is verified but unexplained: offered as a suggestion, never pushed.
+            sha = "" if finished.get("salvaged") else await self.push_fix(finished)
             if sha:
                 finished["diff"] = await self.repo.git("show", "--format=", "--no-color", sha)
                 finished["diff"] = finished["diff"].out
@@ -518,7 +569,8 @@ class Run:
                 await self.set_status(sha, "success", "Fixed and verified by Greenlight")
                 return "fixed", finished["root_cause"], sha
             suggestion = await self.repo.diff()
-            await self.post_review(report.suggested_report(self, finished, head, verified, risks, suggestion),
+            await self.post_review(report.suggested_report(self, finished, head, verified, risks, suggestion,
+                                                           salvaged=bool(finished.get("salvaged"))),
                                    line_comments, pr.head_sha)
             await self.set_status(pr.head_sha, "failure", "Fix found and verified; a person must apply it")
             return "fix_suggested", finished["root_cause"], ""

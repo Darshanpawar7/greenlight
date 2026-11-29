@@ -146,6 +146,18 @@ def check_patch(diff_text: str, max_files: int, max_lines: int, workspace: Path)
     return Verdict.allow("patch.ok", f"{len(stats.files)} file(s), +{stats.added} -{stats.removed}")
 
 
+SANDBOX_IMAGE_RE = re.compile(r"^greenlight-sandbox(-[a-z0-9]+)*:[A-Za-z0-9._-]{1,40}$")
+
+
+def check_image(image: str, default: str) -> Verdict:
+    """A repository may pick one of Greenlight's own sandbox images (built locally), nothing else."""
+    if not image or image == default:
+        return Verdict.allow("sandbox.image", f"default image {default}")
+    if not SANDBOX_IMAGE_RE.match(image):
+        return Verdict.deny("sandbox.image", f"{image!r} is not a Greenlight sandbox image (greenlight-sandbox-*:tag); using {default}")
+    return Verdict.allow("sandbox.image", f"{image} (local only, never pulled; same no-network, no-secrets limits)")
+
+
 def check_push(target_branch: str, default_branch: str, protected: set[str], head_sha_now: str, head_sha_seen: str, verified: bool) -> Verdict:
     if not verified:
         return Verdict.deny("push.unverified", "the fix was not verified by a passing test run")

@@ -14,8 +14,8 @@ rule-based risk review.
 | Reproduce | code | Clones the repo, reads the test command from the **base branch** (a PR cannot change what the agent runs), and runs the tests in the sandbox. If the sandbox is green but a CI report says red, it re-runs in the environment the report names (for example `TZ=Pacific/Auckland`). |
 | Diagnose | code | Re-runs the failing tests (flaky?) and runs the suite on the base branch (already broken?). Only failures the PR caused go on to be fixed. |
 | Fix | **model** | A tool loop with 8 tools (below), within a budget of turns, dollars and seconds. The model ends with `finish`: `fixed`, `needs_human` or `not_a_code_problem`. |
-| Verify | code | `policy.check_patch` (size, protected paths, credential-looking lines), then the originally failing tests, then the whole suite, in every relevant environment. If this fails, the model gets one more attempt with the reason, then the run escalates. |
-| Act | code | `policy.check_push` (only the PR's own branch, fast-forward only, the branch must not have moved), commit, push, review with up to 3 line notes, and a commit status. Every outbound text goes through `OutboundFilter.clean`. |
+| Verify | code | `policy.check_patch` (size, protected paths, credential-looking lines), then the originally failing tests, then the whole suite, in every relevant environment, then the **counterfactual**: the change is set aside and the failing tests must fail again on the original code. If any step fails, the model gets one more attempt with the reason, then the run escalates. |
+| Act | code | `policy.check_push` (only the PR's own branch, fast-forward only, the branch must not have moved), commit with a **receipt** (trailers naming the run, the proof and the trace's hash-chain head), push, review with up to 3 line notes, and a commit status. Every outbound text goes through `OutboundFilter.clean`. |
 
 ## Tools the model can call
 
@@ -39,7 +39,7 @@ There is no shell tool, no network tool, and no push, comment, approve, merge, c
 | --- | --- | --- |
 | The model | the 8 tools above | anything else |
 | The agent process | read the PR, comment, review (as `COMMENT`, never approve), set commit statuses, push to a PR's own branch | push to `main` (Gitea branch protection allows only the maintainer, and the agent's own policy refuses it too), force-push, merge, delete |
-| A sandbox container | run the tests on a copy of the code | network, host folders, the Docker socket, API keys, Linux capabilities, more than 1 GB RAM / 1.5 CPU / 256 processes / 180 s |
+| A sandbox container | run the tests on a copy of the code, in `greenlight-sandbox:1` or a `greenlight-sandbox-*` image the base branch names (local only, `--pull never`) | network, host folders, the Docker socket, API keys, Linux capabilities, more than 1 GB RAM / 1.5 CPU / 256 processes / 180 s |
 
 ## Models
 
@@ -62,9 +62,20 @@ The system prompt is in [`greenlight/prompts.py`](greenlight/prompts.py). It con
 | `state/runs.json` | handled commits, comment rate limits, run summaries, total spend |
 | `state/sandbox.json` | the local Gitea's generated passwords and tokens (created by `greenlight setup`, git-ignored) |
 | `state/KILLED` | present while the kill switch is engaged |
-| `.greenlight.toml` in a target repo | its test command, language and extra env (read from the base branch only) |
+| `.greenlight.toml` in a target repo | its test command, language, extra env and optional sandbox image (read from the base branch only) |
+| `bench/cve-bin-tool/` | the real-bug replay cases (upstream fix and regression test of each), the sandbox image with cve-bin-tool's dependencies, and `RESULTS.md` |
 
 ## Stack
 
 Python 3.11+, asyncio, `anthropic`, `google-genai`, `httpx`, `aiohttp` (dashboard and live event stream), Docker
-(sandbox), Gitea 1.24 (the forge). The dashboard is one HTML file with no build step and no third-party scripts.
+(sandbox), Gitea 1.24 (the forge). The dashboard is one HTML file with no build step. Its one third-party file is
+[highlight.js](https://highlightjs.org/) 11.9.0 (BSD-3-Clause, licence in `greenlight/static/vendor/`), served
+locally, for code colours in diffs.
+
+## Real-bug replays
+
+`greenlight bench setup` loads [ossf/cve-bin-tool](https://github.com/ossf/cve-bin-tool) into the local Gitea as it was
+just before each of several real bug fixes was merged (one protected base branch per bug). `greenlight bench run`
+then opens, for each bug, a pull request that adds only the upstream regression test, and waits while the normal
+watcher handles it. Greenlight never sees the upstream fix; afterwards its fix is compared with the merged one.
+Results: [`bench/cve-bin-tool/RESULTS.md`](bench/cve-bin-tool/RESULTS.md).

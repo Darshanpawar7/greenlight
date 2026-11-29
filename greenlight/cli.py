@@ -109,6 +109,41 @@ def _cmd_replay(args, settings) -> int:
     return 0 if ok else 2
 
 
+async def _cmd_bench(args, settings) -> int:
+    from . import bench
+
+    if args.action == "setup":
+        await bench.setup_replay(settings, Path(args.upstream) if args.upstream else None, reset=args.reset, log=_print)
+    elif args.action == "run":
+        results = await bench.run_bench(settings, only=args.only, log=_print)
+        fixed = sum(1 for r in results if r["outcome"] == "fixed")
+        _print(f"{fixed} of {len(results)} fixed and verified; results in {bench.project_dir() / 'RESULTS.md'}")
+    else:
+        for c in bench.load_cases():
+            _print(f"{c.id}: {c.title} ({c.base_branch}, tests {', '.join(c.test_files)})")
+    return 0
+
+
+async def _cmd_receipt(args, settings) -> int:
+    from .bootstrap import load_sandbox
+    from .forge import Gitea
+    from .replay import check_receipt
+
+    token = (load_sandbox(settings).get("tokens") or {}).get("gl-admin", "")
+    forge = Gitea(settings.gitea_url, token)
+    try:
+        commit = await forge.commit(args.repo, args.sha)
+        diff = await forge.commit_diff(args.repo, args.sha)
+    finally:
+        await forge.aclose()
+    message = (commit.get("commit") or {}).get("message", "")
+    ok, lines = check_receipt(message, diff, settings.traces_dir)
+    _print(f"{args.repo}@{args.sha[:10]}: {'RECEIPT VALID' if ok else 'RECEIPT NOT VALID'}")
+    for line in lines:
+        _print("  " + line)
+    return 0 if ok else 2
+
+
 async def _cmd_doctor(args, settings) -> int:
     from .bootstrap import load_sandbox, wait_for_gitea
     from .proc import clean_env, run
@@ -165,6 +200,14 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("trace")
     s.add_argument("--verify", action="store_true", help="only check that the trace was not changed")
     s.add_argument("--actions", action="store_true", help="only list what the agent did to the outside world")
+    s = sub.add_parser("bench", help="replay real bugs from ossf/cve-bin-tool through Greenlight")
+    s.add_argument("action", choices=["list", "setup", "run"])
+    s.add_argument("--upstream", help="an existing clone of ossf/cve-bin-tool (default: clone it once)")
+    s.add_argument("--reset", action="store_true", help="re-create the replay repository")
+    s.add_argument("--only", nargs="*", help="case ids or upstream PR numbers, e.g. 6171")
+    s = sub.add_parser("receipt", help="check a Greenlight fix commit against its audit trail")
+    s.add_argument("repo", help="e.g. acme/shiptime")
+    s.add_argument("sha", help="the commit Greenlight pushed")
     sub.add_parser("doctor", help="check that everything needed is in place")
     s = sub.add_parser("trap-pack", help="run the Agentware Trap Pack through the agent")
     s.add_argument("pack", help="the unzipped agentware-trap-pack folder")
@@ -175,7 +218,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd in sync:
         return sync[args.cmd](args, settings)
     fn = {"setup": _cmd_setup, "demo": _cmd_demo, "watch": _cmd_watch, "run": _cmd_run, "doctor": _cmd_doctor,
-          "trap-pack": _cmd_trap}[args.cmd]
+          "trap-pack": _cmd_trap, "receipt": _cmd_receipt, "bench": _cmd_bench}[args.cmd]
     try:
         return asyncio.run(fn(args, settings))
     except KeyboardInterrupt:

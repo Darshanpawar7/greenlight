@@ -59,6 +59,12 @@ class Repo:
         out = (await self.git("status", "--porcelain")).out
         return [line[3:].strip() for line in out.splitlines() if line.strip()]
 
+    async def stash(self) -> None:
+        await self.git("stash", "push", "--include-untracked", "--quiet")
+
+    async def unstash(self) -> None:
+        await self.git("stash", "pop", "--quiet")
+
     async def reset_hard(self) -> None:
         await self.git("reset", "--quiet", "--hard")
         await self.git("clean", "-fdq")
