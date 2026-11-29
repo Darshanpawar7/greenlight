@@ -58,14 +58,6 @@ class RunResult:
     pushed_sha: str = ""
 
 
-def count_failing(run: TestRun) -> int:
-    """How many tests failed. `node --test` also lists the name of a failing test's group, so where tests are
-    only named (no paths) the runner's own count is used; pytest ids can be fewer than its count (parameters)."""
-    if run.failed_count is not None and not any(selector_from_failure(f) for f in run.failed):
-        return run.failed_count
-    return max(len(run.failed), run.failed_count or 0)
-
-
 class StateStore:
     """Small JSON file: which commits were handled, and recent comment times."""
 
@@ -143,9 +135,22 @@ class Run:
         self.actions: list[dict] = []
         self.proof: dict = {}
         self.flake_kind = ""  # "order_dependent" or "intermittent", set by diagnose
+        self.base_run: TestRun | None = None  # the base branch's result, once diagnose has run it
         self.in_flight = "nothing"  # what the run is waiting on right now; recorded if the kill switch fires
 
     # ------------------------------------------------------------------ util
+    def selectors(self, failed: list[str]) -> list[str]:
+        """Selectors for the failures that really name a file here (a test called "N/A is shown" does not)."""
+        found = (selector_from_failure(f) for f in failed)
+        return list(dict.fromkeys(s for s in found if s and (self.workspace_path / s.split("::")[0]).is_file()))
+
+    def count_failing(self, run: TestRun) -> int:
+        """How many tests failed. `node --test` also lists the name of a failing test's group, so where tests are
+        only named (no files) the runner's own count is used; pytest ids can be fewer than its count (parameters)."""
+        if run.failed_count is not None and not self.selectors(run.failed):
+            return run.failed_count
+        return max(len(run.failed), run.failed_count or 0)
+
     def emit(self, kind: str, phase: str, **data: Any) -> dict:
         return self.trace.emit(kind, phase, **data)
 
@@ -299,7 +304,7 @@ class Run:
 
     async def diagnose(self, head_run: TestRun) -> str | None:
         """Flaky? Already broken on the base branch? Returns an outcome, or None to go on fixing."""
-        selectors = list(dict.fromkeys(s for s in (selector_from_failure(f) for f in head_run.failed[:10]) if s))
+        selectors = self.selectors(head_run.failed[:10])
         if head_run.failed:
             env = head_run.env if head_run.env != {"CI": "true", "TZ": "UTC"} else None
             rerun = await self.run_tests(" ".join(selectors[:1]) if len(selectors) == 1 else "", env, label="flake-check")
@@ -315,7 +320,7 @@ class Run:
                 self.emit("decision", "diagnose", decision="flaky", flake_kind=self.flake_kind, reason=reason)
                 return "flaky"
         await self.repo.checkout(self.pr.base_sha)
-        base_run = await self.run_tests(env=self.ci_env or None, label="base-branch")
+        base_run = self.base_run = await self.run_tests(env=self.ci_env or None, label="base-branch")
         await self.repo.checkout(self.pr.head_sha)
         same = set(head_run.failed) & set(base_run.failed)
         if not base_run.green and same and same >= set(head_run.failed):
@@ -455,11 +460,13 @@ class Run:
         failed = list(failing.failed) if failing is not None else []
         # Every test that passed before, plus every one that failed, has to be seen passing now.
         baseline = failing or (self.test_runs[0] if self.test_runs else None)
-        broken = count_failing(baseline) if baseline else 0
-        expected = (baseline.passed_count or 0) + broken if baseline else 0
+        broken = self.count_failing(baseline) if baseline else 0
+        expected = (baseline.passed_count or 0) + max(0, broken - baseline.teardown_errors) if baseline else 0
+        # After an import error nothing is known to have run, so skips are also held against the base branch.
+        may_skip = max(baseline.not_run if baseline else 0, self.base_run.not_run if self.base_run else 0)
         proof: dict = {"failing_fixed": 0, "suite_passed": None, "fail_without_fix": 0, "tests_changed": 0}
         if failed:
-            sel = list(dict.fromkeys(s for s in (selector_from_failure(f) for f in failed[:10]) if s))
+            sel = self.selectors(failed[:10])
             if sel:
                 # Each id was parsed from test output and checked against SELECTOR_RE one by one.
                 r = await self.run_tests(" ".join(sel), failing.env, label="verify-failing")
@@ -478,6 +485,9 @@ class Run:
                 seen = "no count of passing tests" if r.passed_count is None else f"{r.passed_count} passing tests"
                 return VerifyResult(False, f"the suite reported {seen} where at least {expected} were expected; a skipped, "
                                            "removed or cut-short test is not a pass", runs)
+            if r.not_run > may_skip:
+                return VerifyResult(False, f"{r.not_run} tests were skipped or marked as expected to fail, {may_skip} before; "
+                                           "a skipped test is not a pass", runs)
             if proof["suite_passed"] is None:
                 proof["suite_passed"] = r.passed_count
         proven = False
@@ -494,7 +504,7 @@ class Run:
                 return VerifyResult(False, "the originally failing tests also pass with the fix set aside, "
                                            "so nothing shows the fix is what made them pass", runs)
             again = [f for f in failed if f in cf.failed]
-            if cf.timed_out or len(again) < len(failed):
+            if cf.timed_out or len(again) < len(failed) or self.count_failing(cf) < broken:
                 return VerifyResult(False, f"with the fix set aside, only {len(again)} of the {len(failed)} originally "
                                            "failing tests failed again, so the fix is not shown to be what made them pass", runs)
             proof["failing_fixed"] = proof["fail_without_fix"] = broken

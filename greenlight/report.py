@@ -101,7 +101,9 @@ def suggested_report(run: "Run", finished: dict, head: "TestRun", verified: "Ver
                      salvaged: bool = False) -> str:
     if not verified.proven:
         return (f"### 🧩 Greenlight has a possible fix, not proven\n\n**Why (the model's view):** {finished['root_cause']}\n\n"
-                "Greenlight could not reproduce the failure in its sandbox, so nothing proves this change fixes it. The suite "
+                + ("Greenlight could not reproduce the failure in its sandbox" if head.green else
+                   "The build failed in the sandbox, but Greenlight could not tell which tests failed")
+                + ", so nothing proves this change fixes it. The suite "
                 f"passes with it, but it is not pushed; a person should judge it.\n\n```diff\n{diff[:5000]}\n```"
                 + _risks(risks) + _shield(run) + _footer(run))
     why = ("The model provider stopped answering before the model explained this change, so Greenlight checked it in code "

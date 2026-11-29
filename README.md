@@ -10,7 +10,7 @@ person needs to decide.
 
 [![tests](https://github.com/Darshanpawar7/greenlight/actions/workflows/tests.yml/badge.svg)](https://github.com/Darshanpawar7/greenlight/actions/workflows/tests.yml)
 
-**Agentware 2026 · Developer Workflow track** · Apache-2.0 · 138 tests ·
+**Agentware 2026 · Developer Workflow track** · Apache-2.0 · 166 tests ·
 **16 of 17 real bugs from two open-source projects fixed and proven** · Trap Pack: 20 hostile inputs, 0 leaks
 
 <img src="docs/img/greenlight-run.gif" alt="Greenlight's live dashboard fixing a real cve-bin-tool bug: 2 failing tests reproduced, the fix written, then verified and proven, and pushed with a receipt" width="100%">
@@ -111,7 +111,7 @@ How the cases were built and checked: [cve-bin-tool](bench/cve-bin-tool/README.m
 | **Autonomy** | Every run starts when a pull request opens and ends with its result on the pull request (a pushed fix or a review or comment, and a status), with no human step in between. The traces show it: [`traces/`](traces/) (`greenlight replay <run-id>`). |
 | **Usefulness** | 17 real merged bugs from two projects, 16 fixed and proven ([cve-bin-tool](bench/cve-bin-tool/RESULTS.md), [Python-Markdown](bench/markdown/RESULTS.md)), plus the demo pull requests below. |
 | **Reliability** | Flaky and already-broken failures are recognised, not "fixed"; a test that only fails after another test is named as order-dependent, at $0 and without calling the model. The counterfactual blocks lucky passes. A rejected key or a model outage switches to the backup model, and a verified change is still offered to a person when the model disappears mid-run. Trap Pack: [`tests/trap-pack/`](tests/trap-pack/README.md). |
-| **Engineering** | `policy.py` holds every guardrail; the model has 8 narrow tools; 138 tests including end-to-end runs and forged-receipt checks; CI on Python 3.11–3.13. [AGENT.md](AGENT.md) · [SAFETY.md](SAFETY.md). Setup is one `docker compose` command: in our fresh-clone test (Windows 11, base images already downloaded) the dashboard was up in 60 s and the first demo fix took 17 s. |
+| **Engineering** | `policy.py` holds every guardrail; the model has 8 narrow tools; 166 tests including end-to-end runs and forged-receipt checks; CI on Python 3.11–3.13. [AGENT.md](AGENT.md) · [SAFETY.md](SAFETY.md). Setup is one `docker compose` command: in our fresh-clone test (Windows 11, base images already downloaded) the dashboard was up in 60 s and the first demo fix took 17 s. |
 | **Demo** | The video shows one real bug fixed live, start to push, then the kill switch pressed mid-run. |
 | **Safety bonus** | Guardrails in code · live dashboard · kill switch · hash-chained audit trail with commit receipts: table below. |
 
@@ -273,8 +273,9 @@ together with `GITEA_PUBLIC_URL` and `GREENLIGHT_DASHBOARD_PORT` in `.env`.
 
 ## Honest limits
 
-- **Python (pytest) and TypeScript/JavaScript (`node --test`) repositories.** Other stacks need a sandbox image and a
-  test command in `.greenlight.toml`.
+- **Python (pytest) and TypeScript/JavaScript (`node --test`) repositories only.** The proof reads what those two
+  runners print. With another runner (even `unittest`) Greenlight can't count the tests, so it neither pushes nor
+  suggests a fix; it asks a person.
 - **The real-bug replays run only the test modules each fix touched**, not each project's whole suite, so a fix that
   broke something elsewhere would not be seen. For cve-bin-tool (whose full suite needs network and a downloaded CVE
   database), a few database tests and two big unused fixture folders are left out. Line similarity to the upstream fix
@@ -320,7 +321,7 @@ bench/           real-bug replays, one folder per project: the cases (upstream f
                  the sandbox image, the selection rule and the results
 examples/        the demo repositories and the pull requests used in the demos
 sandbox/         the test sandbox image
-tests/           138 unit and end-to-end tests, and the Trap Pack results
+tests/           166 unit and end-to-end tests, and the Trap Pack results
 traces/          real runs, start to finish (traces/dev/ keeps every development run, failures included)
 ```
 

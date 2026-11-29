@@ -54,6 +54,8 @@ class TestRun:
     failed: list[str]
     passed_count: int | None
     failed_count: int | None
+    not_run: int = 0  # skipped, expected-to-fail and todo tests
+    teardown_errors: int = 0  # pytest counts such a test as passed and also lists it as an error
 
     @property
     def green(self) -> bool:
@@ -81,14 +83,18 @@ def _tar_workspace(workspace: Path) -> bytes:
     return buf.getvalue()
 
 
-PYTEST_FAILED = re.compile(r"^(?:FAILED|ERROR)\s+(\S+)", re.M)
+PYTEST_FAILED = re.compile(r"^(?:FAILED|ERROR) (\S+)", re.M)  # one space: captured log lines are padded wider
+PYTEST_SUMMARY_HEADER = "short test summary info"
+PYTEST_NOT_RUN = re.compile(r"(\d+) (?:skipped|xfailed)")
+NODE_NOT_RUN = re.compile(r"^(?:#|ℹ) (?:skipped|todo) (\d+)", re.M)
 NODE_FAILED = re.compile(r"^\s*not ok \d+ - (.+)$", re.M)
 NODE_SPEC_FAILED = re.compile(r"^\s*✖ (.+?)(?: \([\d.]+ms\))?$", re.M)
 PYTEST_SUMMARY = re.compile(r"(\d+) failed|(\d+) passed")
 
 
 def parse_failures(output: str) -> tuple[list[str], int | None, int | None]:
-    failed = PYTEST_FAILED.findall(output) or [f.strip() for f in NODE_FAILED.findall(output)]
+    cut = output.rfind(PYTEST_SUMMARY_HEADER)
+    failed = PYTEST_FAILED.findall(output[cut:] if cut >= 0 else output) or [f.strip() for f in NODE_FAILED.findall(output)]
     if not failed:
         failed = [f.strip() for f in NODE_SPEC_FAILED.findall(output) if not f.strip().startswith("failing tests")]
     passed = failed_n = None
@@ -109,6 +115,15 @@ def parse_failures(output: str) -> tuple[list[str], int | None, int | None]:
             seen.add(f)
             uniq.append(f)
     return uniq, passed, failed_n
+
+
+def not_run_count(output: str) -> int:
+    """Tests the runner reports as not really run. A "fix" must not make this grow."""
+    node = NODE_NOT_RUN.findall(output)
+    if node:
+        return sum(int(n) for n in node)
+    last = output.strip().splitlines()[-1:] or [""]
+    return sum(int(n) for n in PYTEST_NOT_RUN.findall(last[0]))
 
 
 class Sandbox:
@@ -152,4 +167,5 @@ class Sandbox:
         finally:
             await kill()
         failed, passed, failed_n = parse_failures(res.out)
-        return TestRun(command, merged_env, res.code, res.timed_out, res.out[-20000:], failed, passed, failed_n)
+        return TestRun(command, merged_env, res.code, res.timed_out, res.out[-20000:], failed, passed, failed_n,
+                       not_run_count(res.out), res.out.count("ERROR at teardown of "))

@@ -45,17 +45,21 @@ PROTECTED_GLOBS = (
 )
 
 # Test files: the agent fixes code, it does not edit tests to make them pass.
-TEST_GLOBS = ("*_test.py", "test_*.py", "tests.py", "*_test.go", "*.test.*", "*.spec.*")
+# Every name pytest or `node --test` would run as a test, and a few neighbours.
+TEST_GLOBS = ("test_*.py", "tests.py", "*_test.*", "*-test.*", "*.test.*", "*.spec.*",
+              "test-*.*js", "test-*.*ts", "test-*.js", "test-*.ts", "test.js", "test.ts", "test.?js", "test.?ts")
 TEST_DIRS = {"tests", "test", "__tests__"}  # anywhere in the path
 
 
 def _match(path: str, globs: tuple[str, ...]) -> str | None:
-    p = PurePosixPath(path)
-    name = p.name
+    # Letter case is ignored on every host: on macOS and Windows "CONFTEST.PY" is conftest.py.
+    path = path.casefold()
+    name = PurePosixPath(path).name
     for g in globs:
-        if fnmatch.fnmatch(path, g) or fnmatch.fnmatch(name, g):
+        low = g.casefold()
+        if fnmatch.fnmatchcase(path, low) or fnmatch.fnmatchcase(name, low):
             return g
-        if g.endswith("/*") and (path + "/").startswith(g[:-1]):
+        if g.endswith("/*") and (path + "/").startswith(low[:-1]):
             return g
     return None
 
@@ -63,9 +67,8 @@ def _match(path: str, globs: tuple[str, ...]) -> str | None:
 def _alias(workspace: Path, norm: PurePosixPath) -> str | None:
     """Why this spelling could reach some other file than the one the rules are matched against, or None."""
     for part in norm.parts:
-        low = part.lower()
-        if low == ".git" and part != norm.parts[0]:
-            return "it goes into a git directory"
+        if part.casefold() == ".git":
+            return "it goes into the git directory"
         if part.endswith((".", " ")) or ":" in part or re.search(r"~\d", part):
             return f"{part!r} can be another name for a different file on Windows"
     real = (workspace / norm).resolve()

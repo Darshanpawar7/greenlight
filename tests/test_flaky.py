@@ -36,6 +36,8 @@ def origin(tmp_path):
     git("config", "user.email", "m@acme.test", cwd=work)
     git("config", "user.name", "M", cwd=work)
     (work / "app.py").write_text("X = 1\n", newline="\n")
+    (work / "tests").mkdir()
+    (work / VICTIM.split("::")[0]).write_text("# the test file the failing id names\n", newline="\n")
     git("add", "-A", cwd=work)
     git("commit", "-q", "-m", "base", cwd=work)
     base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=work, capture_output=True, text=True).stdout.strip()
