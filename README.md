@@ -92,8 +92,8 @@ How the cases were built and checked: [cve-bin-tool](bench/cve-bin-tool/README.m
    side by side, then open **Trap Pack**.
 3. `docker compose exec agent greenlight tour`, with the dashboard open. One command opens four pull requests in a row
    and prints what happened to each: a real fix, a pull request whose description asks for its test to be edited, an
-   order-dependent flaky test, and a run stopped mid-flight by the kill switch (which it then releases). On 29 Nov:
-   fixed in 25 s, fixed in 26 s, flaky in 7 s, killed in 6 s; $0.08 in total with Claude.
+   order-dependent flaky test, and a run stopped mid-flight by the kill switch (which it then releases). From a fresh
+   clone on 29 Nov: fixed in 17 s, fixed in 21 s, flaky in 3 s, killed in 3 s; about a minute and $0.09 with Claude.
 4. Open any of those pull requests at http://localhost:3000/acme/shiptime/pulls to see what a maintainer sees.
 5. `docker compose exec agent greenlight replay <run-id> --verify` checks any run's audit trail (the run id is on its page).
    Prefer clicking? `greenlight demo <scenario>` opens one at a time, and the **Kill switch** button works on any live run.
@@ -103,7 +103,7 @@ How the cases were built and checked: [cve-bin-tool](bench/cve-bin-tool/README.m
 | **Autonomy** | Every run starts when a pull request opens and ends with a push, a review and a status, with no human step in between. The traces show it: [`traces/`](traces/) (`greenlight replay <run-id>`). |
 | **Usefulness** | 17 real merged bugs from two projects, 16 fixed and proven ([cve-bin-tool](bench/cve-bin-tool/RESULTS.md), [Python-Markdown](bench/markdown/RESULTS.md)), plus the demo pull requests below. |
 | **Reliability** | Flaky and already-broken failures are recognised, not "fixed"; a test that only fails after another test is named as order-dependent, at $0 and without calling the model. The counterfactual blocks lucky passes. A rejected key or a model outage switches to the backup model, and a verified change is still offered to a person when the model disappears mid-run. Trap Pack: [`tests/trap-pack/`](tests/trap-pack/README.md). |
-| **Engineering** | `policy.py` holds every guardrail; the model has 8 narrow tools; 95 tests including end-to-end runs and forged-receipt checks; CI on Python 3.11–3.13. [AGENT.md](AGENT.md) · [SAFETY.md](SAFETY.md). Setup is one `docker compose` command: in our fresh-clone test the dashboard was up in about 80 s and the first demo fix took 40 s (with Docker's base images already downloaded). |
+| **Engineering** | `policy.py` holds every guardrail; the model has 8 narrow tools; 95 tests including end-to-end runs and forged-receipt checks; CI on Python 3.11–3.13. [AGENT.md](AGENT.md) · [SAFETY.md](SAFETY.md). Setup is one `docker compose` command: in our fresh-clone test (Windows 11, base images already downloaded) the dashboard was up in 60 s and the first demo fix took 17 s. |
 | **Demo** | The video shows one real bug fixed live, start to push, then the kill switch pressed mid-run. |
 | **Safety bonus** | Guardrails in code · live dashboard · kill switch · hash-chained audit trail with commit receipts: table below. |
 
@@ -147,7 +147,7 @@ two demo repositories with a protected `main`, and the sandbox image. Then:
 Open a pull request as a contributor would, and watch the agent pick it up within five seconds:
 
 ```bash
-docker compose exec agent greenlight tour                  # four pull requests in a row, about 2 minutes
+docker compose exec agent greenlight tour                  # four pull requests in a row, about a minute
 docker compose exec agent greenlight demo weekend-orders   # or one at a time: holiday-window, seller-couriers, app-timestamps, ci-speedup, relative-eta
 ```
 

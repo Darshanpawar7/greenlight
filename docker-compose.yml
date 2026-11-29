@@ -40,6 +40,8 @@ services:
       - GITEA_PUBLIC_URL=http://localhost:3000
       - GREENLIGHT_DASHBOARD_HOST=0.0.0.0
       - GREENLIGHT_HOME=/app
+      # Working copies stay inside the container: on Windows and macOS a mounted folder is many times slower.
+      - GREENLIGHT_WORK_DIR=/tmp/greenlight-work
     ports:
       - "127.0.0.1:8700:8700"
     volumes:
