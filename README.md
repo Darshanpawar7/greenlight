@@ -55,6 +55,10 @@ We replayed **nine real bugs** that were fixed and merged in [ossf/cve-bin-tool]
 in November 2026. For each, Greenlight got the project exactly as it was just before the fix, plus **only the upstream
 regression test**, and had to write the fix itself. The fix the maintainers merged was kept aside and compared afterwards.
 
+To be upfront: these nine are the author's own bug-fix pull requests to cve-bin-tool, each reviewed and merged by its
+maintainers. Greenlight never saw those fixes, but to rule out any cherry-picking, a second set comes from a project the
+author has never contributed to, chosen by a rule fixed before any replay ran.
+
 | | |
 | --- | --- |
 | Fixed and verified, unattended | **9 of 9** |
