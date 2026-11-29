@@ -170,12 +170,13 @@ class ClaudeProvider:
 class GeminiProvider:
     name = "gemini"
 
-    def __init__(self, api_key: str, model: str):
+    def __init__(self, api_key: str, model: str, attempts: int = 5):
         from google import genai
         from google.genai import errors, types
 
         self.types, self.errors = types, errors
         self.model = model
+        self.attempts = attempts  # fewer when a backup model follows, so an overloaded model is left sooner
         self.client = genai.Client(api_key=api_key)
 
     def _contents(self, history: list[Message]) -> list:
@@ -208,7 +209,7 @@ class GeminiProvider:
             automatic_function_calling=t.AutomaticFunctionCallingConfig(disable=True),
         )
         last: Exception | None = None
-        for attempt in range(5):
+        for attempt in range(self.attempts):
             try:
                 resp = await asyncio.wait_for(
                     self.client.aio.models.generate_content(model=self.model, contents=self._contents(history), config=cfg),
@@ -286,13 +287,20 @@ class Router:
                 if self.active + 1 >= len(self.providers):
                     raise
                 self.active += 1
-                self.on_event("llm.failover", {"from": prov.name, "to": self.providers[self.active].name, "reason": str(e)[:300]})
+                nxt = self.providers[self.active]
+                self.on_event("llm.failover", {"from": f"{prov.name} {prov.model}", "to": f"{nxt.name} {nxt.model}", "reason": str(e)[:300]})
 
 
 def build_router(settings, on_event=None) -> Router:
     claude = ClaudeProvider(settings.anthropic_api_key, settings.anthropic_model, settings.anthropic_effort) if settings.anthropic_api_key else None
     gemini = GeminiProvider(settings.gemini_api_key, settings.gemini_model) if settings.gemini_api_key else None
-    order = {"anthropic": [claude, gemini], "gemini": [gemini, claude]}.get(settings.provider, [claude, gemini])
+    fb_model = getattr(settings, "gemini_fallback_model", "")
+    # A lighter Gemini model as the last resort: on the free tier the main model is often overloaded.
+    lite = (GeminiProvider(settings.gemini_api_key, fb_model)
+            if settings.gemini_api_key and fb_model and fb_model != settings.gemini_model else None)
+    if gemini and lite:
+        gemini.attempts = 2  # two tries (an overloaded reply can itself take ~30 s), then the lighter model
+    order = {"anthropic": [claude, gemini, lite], "gemini": [gemini, lite, claude]}.get(settings.provider, [claude, gemini, lite])
     return Router([p for p in order if p], on_event)
 
 

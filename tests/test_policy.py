@@ -154,3 +154,14 @@ def test_the_checked_diff_includes_new_files(tmp_path):
     # and nothing is left staged afterwards
     staged = subprocess.run(["git", "-C", str(tmp_path), "diff", "--cached", "--name-only"], capture_output=True, text=True).stdout
     assert staged.strip() == ""
+
+
+def test_a_gemini_only_setup_falls_back_to_the_lighter_model():
+    from greenlight.config import Settings
+    from greenlight.llm import build_router
+
+    s = Settings(gemini_api_key="x" * 39, anthropic_api_key="", provider="auto")
+    r = build_router(s)
+    assert [p.model for p in r.providers] == ["gemini-3.5-flash", "gemini-3.5-flash-lite"]
+    s2 = Settings(gemini_api_key="x" * 39, anthropic_api_key="", provider="auto", gemini_fallback_model="")
+    assert [p.model for p in build_router(s2).providers] == ["gemini-3.5-flash"]

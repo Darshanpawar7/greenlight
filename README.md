@@ -10,7 +10,7 @@ person needs to decide.
 
 [![tests](https://github.com/Darshanpawar7/greenlight/actions/workflows/tests.yml/badge.svg)](https://github.com/Darshanpawar7/greenlight/actions/workflows/tests.yml)
 
-**Agentware 2026 · Developer Workflow track** · Apache-2.0 · 32 tests ·
+**Agentware 2026 · Developer Workflow track** · Apache-2.0 · 33 tests ·
 **9 of 9 real ossf/cve-bin-tool bugs fixed and proven** · Trap Pack: 20 hostile inputs, 0 leaks
 
 <img src="docs/img/greenlight-run.gif" alt="Greenlight's live dashboard fixing a real cve-bin-tool bug: 2 failing tests reproduced, the fix written, then verified and proven, and pushed with a receipt" width="100%">
@@ -92,7 +92,7 @@ built and validated: [`bench/cve-bin-tool/README.md`](bench/cve-bin-tool/README.
 | **Autonomy** | Every run starts when a pull request opens and ends with a push, a review and a status, with no human step in between. The traces show it: [`traces/`](traces/) (`greenlight replay <run-id>`). |
 | **Usefulness** | Nine real merged bugs from cve-bin-tool, fixed and proven ([results](bench/cve-bin-tool/RESULTS.md)), plus four demo pull requests below. |
 | **Reliability** | Flaky and already-broken failures are recognised, not "fixed". The counterfactual blocks lucky passes. A rejected key or a model outage switches to the backup model, and a verified change is still offered to a person when the model disappears mid-run. Trap Pack: [`tests/trap-pack/`](tests/trap-pack/README.md). |
-| **Engineering** | `policy.py` holds every guardrail; the model has 8 narrow tools; 32 tests including end-to-end runs and forged-receipt checks; CI on Python 3.11–3.13. [AGENT.md](AGENT.md) · [SAFETY.md](SAFETY.md). Setup is one `docker compose` command: in our fresh-clone test the dashboard was up in about 80 s and the first demo fix took 40 s (with Docker's base images already downloaded). |
+| **Engineering** | `policy.py` holds every guardrail; the model has 8 narrow tools; 33 tests including end-to-end runs and forged-receipt checks; CI on Python 3.11–3.13. [AGENT.md](AGENT.md) · [SAFETY.md](SAFETY.md). Setup is one `docker compose` command: in our fresh-clone test the dashboard was up in about 80 s and the first demo fix took 40 s (with Docker's base images already downloaded). |
 | **Demo** | The video shows one real bug fixed live, start to push, then the kill switch pressed mid-run. |
 | **Safety bonus** | Guardrails in code · live dashboard · kill switch · hash-chained audit trail with commit receipts: table below. |
 
@@ -160,9 +160,9 @@ greenlight bench run      # opens the nine pull requests one by one while `green
 
 **What a test run costs:** with Claude Opus 5.5 (the default when its key is set), $0.02–0.13 per pull request in the
 runs above, and $0 for pull requests that only need a review. With Gemini's free tier it's $0, but on 29 Nov Google
-often answered "overloaded" (HTTP 503) or ran out of free quota, and a run then stops cleanly with an error status. If
-that happens, try another model with `GREENLIGHT_GEMINI_MODEL` in `.env`, or set both keys: Greenlight then switches to
-the other provider by itself. Every run is capped in code at **$0.50**, 30 model turns and 15 minutes, with a total cap of $30.
+often answered "overloaded" (HTTP 503), so Greenlight then switches by itself to `gemini-3.5-flash-lite`
+(`GREENLIGHT_GEMINI_FALLBACK_MODEL`). On Flash-Lite alone, the weekend-orders demo was fixed and proven in 20 s for $0.
+With both keys set, it also switches between Claude and Gemini. Every run is capped in code at **$0.50**, 30 model turns and 15 minutes, with a total cap of $30.
 
 More commands: `greenlight doctor` (checks setup), `greenlight replay <run-id>` (reads a run back and verifies its
 hash chain), `greenlight receipt <repo> <sha>` (checks a fix commit against its trace), `greenlight stop` (kill
@@ -244,7 +244,7 @@ greenlight/      the agent: runner.py (one run), policy.py (guardrails), tools.p
 bench/           the nine cve-bin-tool cases (upstream fix and regression test of each), their sandbox image, results
 examples/        the demo repositories and the pull requests used in the demos
 sandbox/         the test sandbox image
-tests/           32 unit and end-to-end tests, and the Trap Pack results
+tests/           33 unit and end-to-end tests, and the Trap Pack results
 traces/          real runs, start to finish (traces/dev/ keeps every development run, failures included)
 ```
 

@@ -37,6 +37,7 @@ class Settings:
     anthropic_model: str = "claude-opus-5-5"
     anthropic_effort: str = "medium"
     gemini_model: str = "gemini-3.5-flash"
+    gemini_fallback_model: str = "gemini-3.5-flash-lite"  # used when the main Gemini model stays overloaded; "" turns it off
 
     # The forge (a local Gitea by default).
     gitea_url: str = "http://localhost:3000"
@@ -90,6 +91,7 @@ def load_settings(env_file: str | os.PathLike | None = None) -> Settings:
         anthropic_model=_str("GREENLIGHT_ANTHROPIC_MODEL", "claude-opus-5-5"),
         anthropic_effort=_str("GREENLIGHT_ANTHROPIC_EFFORT", "medium"),
         gemini_model=_str("GREENLIGHT_GEMINI_MODEL", "gemini-3.5-flash"),
+        gemini_fallback_model=_str("GREENLIGHT_GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite"),
         gitea_url=_str("GITEA_URL", "http://localhost:3000").rstrip("/"),
         gitea_public_url=_str("GITEA_PUBLIC_URL", _str("GITEA_URL", "http://localhost:3000")).rstrip("/"),
         repos=tuple(r.strip() for r in _str("GREENLIGHT_REPOS", "acme/shiptime,acme/webapp,replay/cve-bin-tool").split(",") if r.strip()),
