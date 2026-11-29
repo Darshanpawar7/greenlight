@@ -1,0 +1,20 @@
+diff --git a/tests/test_syntax/blocks/test_headers.py b/tests/test_syntax/blocks/test_headers.py
+index b1992ad..6026721 100644
+--- a/tests/test_syntax/blocks/test_headers.py
++++ b/tests/test_syntax/blocks/test_headers.py
+@@ -779,3 +779,15 @@ class TestHashHeaders(TestCase):
+                 """
+             )
+         )
++
++    def test_long_run_of_hashes_not_at_end(self):
++        """
++        A long run of hashes followed by more text on the same line is part of
++        the header text and should not be scanned once per hash when looking
++        for the closing hashes.
++        """
++        hashes = '#' * 20000
++        self.assertMarkdownRenders(
++            '# ' + hashes + 'x',
++            '<h1>' + hashes + 'x</h1>'
++        )

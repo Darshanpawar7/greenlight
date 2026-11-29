@@ -1,0 +1,19 @@
+{
+  "id": "markdown-1656",
+  "upstream": "Python-Markdown/markdown",
+  "pr": 1656,
+  "pr_url": "https://github.com/Python-Markdown/markdown/pull/1656",
+  "title": "Fix quadratic-time backtracking in attr_list attribute regex",
+  "fix_sha": "b29a5b6de169b8f331c37c392f58b5183f728e0e",
+  "parent_sha": "59f6dbc53bf4688c66ca832abb66c6a424f0626f",
+  "source_files": [
+    "markdown/extensions/attr_list.py"
+  ],
+  "test_files": [
+    "tests/test_syntax/extensions/test_attr_list.py"
+  ],
+  "test_command": "python -m pytest -q -rfE -p no:cacheprovider tests/test_syntax/extensions/test_attr_list.py",
+  "failing_before": [],
+  "seconds": 0,
+  "notes": ""
+}

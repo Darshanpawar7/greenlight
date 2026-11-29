@@ -1,0 +1,19 @@
+{
+  "id": "markdown-1621",
+  "upstream": "Python-Markdown/markdown",
+  "pr": 1621,
+  "pr_url": "https://github.com/Python-Markdown/markdown/pull/1621",
+  "title": "Fix quadratic rendering time for many inline links",
+  "fix_sha": "152a16fb1a926eabbfc5ab1af83f2b6cf9979314",
+  "parent_sha": "7be0cff7318f9e0abf8a9481a4238a86e626530a",
+  "source_files": [
+    "markdown/treeprocessors.py"
+  ],
+  "test_files": [
+    "tests/test_apis.py"
+  ],
+  "test_command": "python -m pytest -q -rfE -p no:cacheprovider tests/test_apis.py",
+  "failing_before": [],
+  "seconds": 0,
+  "notes": ""
+}

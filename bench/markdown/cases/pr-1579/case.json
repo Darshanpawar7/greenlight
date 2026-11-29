@@ -1,0 +1,19 @@
+{
+  "id": "markdown-1579",
+  "upstream": "Python-Markdown/markdown",
+  "pr": 1579,
+  "pr_url": "https://github.com/Python-Markdown/markdown/pull/1579",
+  "title": "Fix infinite loop when text contains multiple unclosed comments",
+  "fix_sha": "fb6b27a6ff90980b5bcb0cd51528a7c9dc3a93ca",
+  "parent_sha": "89112c293f7b399ae8808f3a06306f46601e9684",
+  "source_files": [
+    "markdown/htmlparser.py"
+  ],
+  "test_files": [
+    "tests/test_syntax/blocks/test_html_blocks.py"
+  ],
+  "test_command": "python -m pytest -q -rfE -p no:cacheprovider tests/test_syntax/blocks/test_html_blocks.py",
+  "failing_before": [],
+  "seconds": 0,
+  "notes": ""
+}

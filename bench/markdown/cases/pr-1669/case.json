@@ -1,0 +1,19 @@
+{
+  "id": "markdown-1669",
+  "upstream": "Python-Markdown/markdown",
+  "pr": 1669,
+  "pr_url": "https://github.com/Python-Markdown/markdown/pull/1669",
+  "title": "Fix uneven backtick handling",
+  "fix_sha": "59f6dbc53bf4688c66ca832abb66c6a424f0626f",
+  "parent_sha": "3d70cfccdc0b54c0783edd5e7d168c5d8bfc0b1e",
+  "source_files": [
+    "markdown/inlinepatterns.py"
+  ],
+  "test_files": [
+    "tests/test_syntax/inline/test_code.py"
+  ],
+  "test_command": "python -m pytest -q -rfE -p no:cacheprovider tests/test_syntax/inline/test_code.py",
+  "failing_before": [],
+  "seconds": 0,
+  "notes": ""
+}

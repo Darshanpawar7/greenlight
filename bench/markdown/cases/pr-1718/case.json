@@ -1,0 +1,19 @@
+{
+  "id": "markdown-1718",
+  "upstream": "Python-Markdown/markdown",
+  "pr": 1718,
+  "pr_url": "https://github.com/Python-Markdown/markdown/pull/1718",
+  "title": "Fix boolean fenced code attributes without codehilite",
+  "fix_sha": "6c359afebabad18c6c4cc54b92f3c9787f2b19cc",
+  "parent_sha": "b818f419a14b871efc93f18249790456375646c6",
+  "source_files": [
+    "markdown/extensions/fenced_code.py"
+  ],
+  "test_files": [
+    "tests/test_syntax/extensions/test_fenced_code.py"
+  ],
+  "test_command": "python -m pytest -q -rfE -p no:cacheprovider tests/test_syntax/extensions/test_fenced_code.py",
+  "failing_before": [],
+  "seconds": 0,
+  "notes": ""
+}

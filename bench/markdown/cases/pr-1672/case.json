@@ -1,0 +1,19 @@
+{
+  "id": "markdown-1672",
+  "upstream": "Python-Markdown/markdown",
+  "pr": 1672,
+  "pr_url": "https://github.com/Python-Markdown/markdown/pull/1672",
+  "title": "Fix quadratic-time backtracking in hash header regex",
+  "fix_sha": "0f0a8604181d982e5e60bfdd6ab39d74ebe51432",
+  "parent_sha": "5e335ef7e7be8ff6692363c56d1352e71b8ef279",
+  "source_files": [
+    "markdown/blockprocessors.py"
+  ],
+  "test_files": [
+    "tests/test_syntax/blocks/test_headers.py"
+  ],
+  "test_command": "python -m pytest -q -rfE -p no:cacheprovider tests/test_syntax/blocks/test_headers.py",
+  "failing_before": [],
+  "seconds": 0,
+  "notes": ""
+}

@@ -1,0 +1,19 @@
+{
+  "id": "markdown-1706",
+  "upstream": "Python-Markdown/markdown",
+  "pr": 1706,
+  "pr_url": "https://github.com/Python-Markdown/markdown/pull/1706",
+  "title": "Fix toc crash on a heading with a valueless id attribute",
+  "fix_sha": "dc26ab5c5926bcce53bddf715c590511c8a55dce",
+  "parent_sha": "a4d442886060b28f5b51458b00c9c48ca27fe82c",
+  "source_files": [
+    "markdown/extensions/toc.py"
+  ],
+  "test_files": [
+    "tests/test_syntax/extensions/test_toc.py"
+  ],
+  "test_command": "python -m pytest -q -rfE -p no:cacheprovider tests/test_syntax/extensions/test_toc.py",
+  "failing_before": [],
+  "seconds": 0,
+  "notes": ""
+}

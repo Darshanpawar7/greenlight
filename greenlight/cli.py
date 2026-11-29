@@ -216,7 +216,7 @@ async def _cmd_doctor(args, settings) -> int:
             line(False, str(e))
         line(bool(load_sandbox(settings).get("tokens")), "agent token in state/sandbox.json" if load_sandbox(settings) else "no state/sandbox.json (run `greenlight setup`)")
     line(bool(settings.anthropic_api_key or settings.gemini_api_key),
-         "model key: " + ", ".join(n for n, k in (("ANTHROPIC_API_KEY", settings.anthropic_api_key), ("GEMINI_API_KEY", settings.gemini_api_key)) if k) or "no model key in .env")
+         "model key: " + (", ".join(n for n, k in (("ANTHROPIC_API_KEY", settings.anthropic_api_key), ("GEMINI_API_KEY", settings.gemini_api_key)) if k) or "none in .env"))
     return 0 if good else 1
 
 
@@ -264,7 +264,11 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("pack", help="the unzipped agentware-trap-pack folder")
     s.add_argument("--only", nargs="*", help="file name prefixes, e.g. 16 17")
     args = p.parse_args(argv)
-    settings = load_settings(args.env_file)
+    try:
+        settings = load_settings(args.env_file)
+    except RuntimeError as e:  # a bad setting is a message, not a traceback
+        _print(f"error: {e}")
+        return 1
     sync = {"stop": _cmd_stop, "resume": _cmd_resume, "replay": _cmd_replay}
     if args.cmd in sync:
         return sync[args.cmd](args, settings)

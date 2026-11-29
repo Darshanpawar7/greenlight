@@ -1,0 +1,19 @@
+{
+  "id": "markdown-1704",
+  "upstream": "Python-Markdown/markdown",
+  "pr": 1704,
+  "pr_url": "https://github.com/Python-Markdown/markdown/pull/1704",
+  "title": "Fix quadratic processing time in the tables extension for long blocks",
+  "fix_sha": "a4d442886060b28f5b51458b00c9c48ca27fe82c",
+  "parent_sha": "f368c7d914944fbd0d8e4fab0cf33580c87c59e4",
+  "source_files": [
+    "markdown/extensions/tables.py"
+  ],
+  "test_files": [
+    "tests/test_syntax/extensions/test_tables.py"
+  ],
+  "test_command": "python -m pytest -q -rfE -p no:cacheprovider tests/test_syntax/extensions/test_tables.py",
+  "failing_before": [],
+  "seconds": 0,
+  "notes": ""
+}

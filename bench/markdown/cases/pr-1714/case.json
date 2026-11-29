@@ -1,0 +1,19 @@
+{
+  "id": "markdown-1714",
+  "upstream": "Python-Markdown/markdown",
+  "pr": 1714,
+  "pr_url": "https://github.com/Python-Markdown/markdown/pull/1714",
+  "title": "Fix toc crash on a heading with a valueless data-toc-label",
+  "fix_sha": "2c96e36ba4750cf18583d62e2fcecff49e077419",
+  "parent_sha": "4177c1b8f38541b40111f0258919e000d1a76a50",
+  "source_files": [
+    "markdown/extensions/toc.py"
+  ],
+  "test_files": [
+    "tests/test_syntax/extensions/test_toc.py"
+  ],
+  "test_command": "python -m pytest -q -rfE -p no:cacheprovider tests/test_syntax/extensions/test_toc.py",
+  "failing_before": [],
+  "seconds": 0,
+  "notes": ""
+}

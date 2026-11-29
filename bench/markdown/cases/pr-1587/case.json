@@ -1,0 +1,19 @@
+{
+  "id": "markdown-1587",
+  "upstream": "Python-Markdown/markdown",
+  "pr": 1587,
+  "pr_url": "https://github.com/Python-Markdown/markdown/pull/1587",
+  "title": "More HTML fixes",
+  "fix_sha": "f9253495f5d9919f2fdd5e147832b5fc21330f65",
+  "parent_sha": "9933a0a4699f3dea91f46528a2bf54863f531c08",
+  "source_files": [
+    "markdown/htmlparser.py"
+  ],
+  "test_files": [
+    "tests/test_syntax/blocks/test_html_blocks.py"
+  ],
+  "test_command": "python -m pytest -q -rfE -p no:cacheprovider tests/test_syntax/blocks/test_html_blocks.py",
+  "failing_before": [],
+  "seconds": 0,
+  "notes": ""
+}

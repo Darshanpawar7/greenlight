@@ -1,0 +1,13 @@
+# Markdown test dependencies, pinned to the versions pip resolved on 29 Nov 2026
+# for Python 3.12.16 (the greenlight-sandbox:1 base image). Markdown itself is NOT
+# installed: each run copies the code into /work and imports it from there.
+#
+# Source: `[project.optional-dependencies] testing` in Markdown's pyproject.toml at
+# 6c359afe (coverage, pyyaml) and tox.ini (pytidylib, pygments). Of those:
+#   pyyaml    needed by tests/test_apis.py                      -> installed
+#   coverage  only measures coverage, never imported by tests    -> left out
+#   pytidylib needs the libtidy C library, which the image lacks;
+#             markdown/test_tools.py falls back to plain string
+#             comparison when it cannot import tidylib           -> left out
+#   pygments  2.21.0 is already in greenlight-sandbox:1 (codehilite tests)
+PyYAML==6.0.4

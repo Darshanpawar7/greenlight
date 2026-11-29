@@ -1,0 +1,15 @@
+diff --git a/tests/test_syntax/inline/test_raw_html.py b/tests/test_syntax/inline/test_raw_html.py
+index 79d49a5..83bb9f4 100644
+--- a/tests/test_syntax/inline/test_raw_html.py
++++ b/tests/test_syntax/inline/test_raw_html.py
+@@ -40,3 +40,10 @@ class TestRawHtml(TestCase):
+             'Example: <!-- [**Bold link**](http://example.com) -->',
+             '<p>Example: <!-- <a href="http://example.com"><strong>Bold link</strong></a> --></p>'
+         )
++
++    def test_angle_brackets_in_attributes(self):
++        # https://github.com/Python-Markdown/markdown/issues/1647
++        self.assertMarkdownRenders(
++            '<span data-tip-txt="<kbd>Ctrl</kbd>">Anything</span>',
++            '<p><span data-tip-txt="<kbd>Ctrl</kbd>">Anything</span></p>'
++        )

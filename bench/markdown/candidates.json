@@ -1,0 +1,5152 @@
+{
+  "candidates": [
+    {
+      "keep": true,
+      "labels": [
+        "requires-changes"
+      ],
+      "merge_sha": "6c359afebabad18c6c4cc54b92f3c9787f2b19cc",
+      "mergedAt": "2026-11-27T21:30:09Z",
+      "number": 1718,
+      "other_files": [],
+      "reason": "filter 2-3 pass: title, 1 source file(s), 1 test file(s)",
+      "source_files": [
+        "markdown/extensions/fenced_code.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_fenced_code.py"
+      ],
+      "title": "Fix boolean fenced code attributes without codehilite"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "requires-changes"
+      ],
+      "merge_sha": "b818f419a14b871efc93f18249790456375646c6",
+      "mergedAt": "2026-11-26T22:48:46Z",
+      "number": 1711,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/extensions/footnotes.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_reference_links.py",
+        "tests/test_syntax/extensions/test_footnotes.py"
+      ],
+      "title": "Do not recognize footnote definitions within a footnote"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "release"
+      ],
+      "merge_sha": "27c014198021f71442301319981a3ed366ae2ad1",
+      "mergedAt": "2026-11-25T16:24:29Z",
+      "number": 1729,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.11.4"
+    },
+    {
+      "keep": true,
+      "labels": [
+        "needs-review"
+      ],
+      "merge_sha": "6eb4e3eaa86ae29196e034425c449b2f89cf90d6",
+      "mergedAt": "2026-11-25T15:07:08Z",
+      "number": 1664,
+      "other_files": [],
+      "reason": "filter 2-3 pass: title, 1 source file(s), 1 test file(s)",
+      "source_files": [
+        "markdown/inlinepatterns.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/inline/test_links.py"
+      ],
+      "title": "Fix quadratic time for unclosed brackets in link text"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "df8b658c5fef18241bb443888e0af3ecdb8cec8f",
+      "mergedAt": "2026-11-25T13:49:43Z",
+      "number": 1727,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/core.py",
+        "markdown/treeprocessors.py"
+      ],
+      "test_files": [
+        "tests/test_apis.py"
+      ],
+      "title": "Release parsed tree and source lines after convert() (#1725)"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "4533285c3da10015f1d99c51f29352096d7e533f",
+      "mergedAt": "2026-11-24T16:24:42Z",
+      "number": 1726,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/extensions/footnotes.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_footnotes.py"
+      ],
+      "title": "Avoid quadratic time for duplicate footnote references"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "8d20c3b4fef8098272aab06960623ce4201aeef2",
+      "mergedAt": "2026-11-24T15:32:02Z",
+      "number": 1728,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/extensions/abbr.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_abbr.py"
+      ],
+      "title": "Limit abbreviation definitions to one line"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "5a9c1ae993458784b6fa7aced2a3457dfd7ac9f3",
+      "mergedAt": "2026-11-24T15:27:14Z",
+      "number": 1724,
+      "other_files": [],
+      "reason": "filter 3: no package source .py file",
+      "source_files": [],
+      "test_files": [],
+      "title": "docs: fix possessive in contributing guide"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "618441a6d6082af74c14e068701dd4b80bb27d9b",
+      "mergedAt": "2026-11-24T15:21:22Z",
+      "number": 1722,
+      "other_files": [],
+      "reason": "filter 3: no package source .py file",
+      "source_files": [],
+      "test_files": [
+        "tests/test_apis.py"
+      ],
+      "title": "tests: fix typo in extension name (non_existant \u2192 non_existent)"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "5609061bd3359e882b745de184ebfe5ef1c08011",
+      "mergedAt": "2026-11-19T20:10:32Z",
+      "number": 1720,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/inlinepatterns.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/inline/test_emphasis.py"
+      ],
+      "title": "Avoid rescanning delimiter stacks for the rule of 3"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "e3c7f60cc294f1ef62239a3d1da591e0f5cbc98f",
+      "mergedAt": "2026-11-19T20:03:31Z",
+      "number": 1717,
+      "other_files": [],
+      "reason": "filter 3: no package source .py file",
+      "source_files": [],
+      "test_files": [],
+      "title": "Fix dead Babelmark FAQ link in docs index"
+    },
+    {
+      "keep": true,
+      "labels": [],
+      "merge_sha": "2c96e36ba4750cf18583d62e2fcecff49e077419",
+      "mergedAt": "2026-11-17T18:32:38Z",
+      "number": 1714,
+      "other_files": [],
+      "reason": "filter 2-3 pass: title, 1 source file(s), 1 test file(s)",
+      "source_files": [
+        "markdown/extensions/toc.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_toc.py"
+      ],
+      "title": "Fix toc crash on a heading with a valueless data-toc-label"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "4177c1b8f38541b40111f0258919e000d1a76a50",
+      "mergedAt": "2026-11-16T16:39:03Z",
+      "number": 1709,
+      "other_files": [],
+      "reason": "filter 3: 2 package source .py files (limit 1)",
+      "source_files": [
+        "markdown/blockprocessors.py",
+        "markdown/extensions/footnotes.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_code_hilite.py"
+      ],
+      "title": "docs: fix typos in comments and documentation"
+    },
+    {
+      "keep": true,
+      "labels": [
+        "more-info-needed"
+      ],
+      "merge_sha": "dc26ab5c5926bcce53bddf715c590511c8a55dce",
+      "mergedAt": "2026-11-14T21:31:51Z",
+      "number": 1706,
+      "other_files": [],
+      "reason": "filter 2-3 pass: title, 1 source file(s), 1 test file(s)",
+      "source_files": [
+        "markdown/extensions/toc.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_toc.py"
+      ],
+      "title": "Fix toc crash on a heading with a valueless id attribute"
+    },
+    {
+      "keep": true,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "a4d442886060b28f5b51458b00c9c48ca27fe82c",
+      "mergedAt": "2026-11-12T20:04:19Z",
+      "number": 1704,
+      "other_files": [],
+      "reason": "filter 2-3 pass: title, 1 source file(s), 1 test file(s)",
+      "source_files": [
+        "markdown/extensions/tables.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_tables.py"
+      ],
+      "title": "Fix quadratic processing time in the tables extension for long blocks"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "f368c7d914944fbd0d8e4fab0cf33580c87c59e4",
+      "mergedAt": "2026-11-10T14:26:31Z",
+      "number": 1703,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/blockprocessors.py",
+        "markdown/extensions/admonition.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_headers.py",
+        "tests/test_syntax/extensions/test_admonition.py"
+      ],
+      "title": "Avoid rescanning long blocks for hash headers and admonitions"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "requires-changes"
+      ],
+      "merge_sha": "7d0d95ab1aab67c2a944b63debabff10e2dcdade",
+      "mergedAt": "2026-11-10T14:06:13Z",
+      "number": 1685,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/blockprocessors.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_list_nesting.py"
+      ],
+      "title": "Stop list nesting short of the recursion limit"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "26e43de464fb2d682df917d4fcaf4d376f767564",
+      "mergedAt": "2026-11-10T13:58:56Z",
+      "number": 1701,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/extensions/def_list.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_def_list.py"
+      ],
+      "title": "Stop definition list nesting short of the recursion limit"
+    },
+    {
+      "keep": true,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "86d1e46b40673a85b68b75bb88a96d553647d07c",
+      "mergedAt": "2026-11-09T19:26:31Z",
+      "number": 1660,
+      "other_files": [],
+      "reason": "filter 2-3 pass: title, 1 source file(s), 1 test file(s)",
+      "source_files": [
+        "markdown/extensions/fenced_code.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_fenced_code.py"
+      ],
+      "title": "Fix quadratic processing time in fenced_code preprocessor (up to ~10x faster)"
+    },
+    {
+      "keep": true,
+      "labels": [],
+      "merge_sha": "6f69248cc23651727b168b62bf0f12fd0bf2b8a0",
+      "mergedAt": "2026-11-09T14:16:16Z",
+      "number": 1696,
+      "other_files": [],
+      "reason": "filter 2-3 pass: title, 1 source file(s), 1 test file(s)",
+      "source_files": [
+        "markdown/inlinepatterns.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/inline/test_emphasis.py"
+      ],
+      "title": "Fix dropped text in emphasis handling"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "release"
+      ],
+      "merge_sha": "40eca048f57456d855a491e7f94ba215594f3f57",
+      "mergedAt": "2026-11-05T20:29:33Z",
+      "number": 1692,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.11.3"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "a198bb39b2cfd0c6a976bc5498a31224fe3f05a0",
+      "mergedAt": "2026-11-05T19:53:05Z",
+      "number": 1691,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/inlinepatterns.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/inline/test_emphasis.py"
+      ],
+      "title": "Apply the CommonMark rule of 3 which we missed."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "0bfd8c3efb728fd47e910a7564d80503f6dac9b8",
+      "mergedAt": "2026-10-29T14:22:20Z",
+      "number": 1678,
+      "other_files": [],
+      "reason": "filter 3: 2 package source .py files (limit 1)",
+      "source_files": [
+        "markdown/blockprocessors.py",
+        "markdown/extensions/footnotes.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_reference_links.py",
+        "tests/test_syntax/extensions/test_footnotes.py"
+      ],
+      "title": "Fix quadratic-time parsing of consecutive reference definitions"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "work-in-progress"
+      ],
+      "merge_sha": "3f2c5510bd8d64a73ec18342f740371bcde9b20c",
+      "mergedAt": "2026-10-27T14:45:14Z",
+      "number": 1676,
+      "other_files": [
+        ".spell-dict"
+      ],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/htmlparser.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_html_blocks.py"
+      ],
+      "title": "Avoid rescanning for a comment close after unclosed comments"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "8bfb9aaa49399b3c5104bc85402097f6cd11b67d",
+      "mergedAt": "2026-10-26T19:50:20Z",
+      "number": 1677,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/extensions/abbr.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_abbr.py"
+      ],
+      "title": "Ignore empty abbreviation definitions in element tails"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "527b81ee8add2782e97db5c27e35ba46c1779b71",
+      "mergedAt": "2026-10-26T19:40:55Z",
+      "number": 1675,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/inlinepatterns.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/inline/test_autolinks.py"
+      ],
+      "title": "Recognize additional URL schemes in automatic links"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "b97b56cb3d65b46eb976ef69c8718fc8de431b69",
+      "mergedAt": "2026-10-26T19:29:50Z",
+      "number": 1674,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/extensions/attr_list.py",
+        "markdown/extensions/fenced_code.py",
+        "markdown/serializers.py",
+        "markdown/treeprocessors.py"
+      ],
+      "test_files": [
+        "tests/extensions/attr_list.html",
+        "tests/extensions/attr_list.txt",
+        "tests/test_syntax/extensions/test_attr_list.py"
+      ],
+      "title": "attr_list: preserve valueless attributes as provided"
+    },
+    {
+      "keep": true,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "e76f0b739b5c081f5b6da56a0a5b647c07e4252c",
+      "mergedAt": "2026-10-26T14:22:27Z",
+      "number": 1673,
+      "other_files": [],
+      "reason": "filter 2-3 pass: title, 1 source file(s), 1 test file(s)",
+      "source_files": [
+        "markdown/extensions/toc.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_toc.py"
+      ],
+      "title": "Fix quadratic-time id generation in toc extension"
+    },
+    {
+      "keep": true,
+      "labels": [],
+      "merge_sha": "0f0a8604181d982e5e60bfdd6ab39d74ebe51432",
+      "mergedAt": "2026-10-23T13:18:11Z",
+      "number": 1672,
+      "other_files": [],
+      "reason": "filter 2-3 pass: title, 1 source file(s), 1 test file(s)",
+      "source_files": [
+        "markdown/blockprocessors.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_headers.py"
+      ],
+      "title": "Fix quadratic-time backtracking in hash header regex"
+    },
+    {
+      "keep": true,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "5e335ef7e7be8ff6692363c56d1352e71b8ef279",
+      "mergedAt": "2026-10-22T18:47:38Z",
+      "number": 1671,
+      "other_files": [],
+      "reason": "filter 2-3 pass: title, 1 source file(s), 1 test file(s)",
+      "source_files": [
+        "markdown/extensions/toc.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_toc.py"
+      ],
+      "title": "Fix TOC labels for quoted HTML angle brackets"
+    },
+    {
+      "keep": true,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "b29a5b6de169b8f331c37c392f58b5183f728e0e",
+      "mergedAt": "2026-10-21T14:00:51Z",
+      "number": 1656,
+      "other_files": [],
+      "reason": "filter 2-3 pass: title, 1 source file(s), 1 test file(s)",
+      "source_files": [
+        "markdown/extensions/attr_list.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_attr_list.py"
+      ],
+      "title": "Fix quadratic-time backtracking in attr_list attribute regex"
+    },
+    {
+      "keep": true,
+      "labels": [],
+      "merge_sha": "59f6dbc53bf4688c66ca832abb66c6a424f0626f",
+      "mergedAt": "2026-10-21T13:31:31Z",
+      "number": 1669,
+      "other_files": [],
+      "reason": "filter 2-3 pass: title, 1 source file(s), 1 test file(s)",
+      "source_files": [
+        "markdown/inlinepatterns.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/inline/test_code.py"
+      ],
+      "title": "Fix uneven backtick handling"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "3d70cfccdc0b54c0783edd5e7d168c5d8bfc0b1e",
+      "mergedAt": "2026-10-21T13:15:49Z",
+      "number": 1667,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/extensions/codehilite.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_code_hilite.py"
+      ],
+      "title": "Escape language name in codehilite non-Pygments output"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "release"
+      ],
+      "merge_sha": "b41e0aaf1181f1a8cb200cf5a815aad7c0020d23",
+      "mergedAt": "2026-10-19T19:39:48Z",
+      "number": 1665,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.11.2"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "934c53e43774af0a24c566f4b484e4f46d2d2f0d",
+      "mergedAt": "2026-10-19T14:29:45Z",
+      "number": 1658,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [],
+      "test_files": [],
+      "title": "Update AI Policy"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "a27428b6f6cc74662fdd471293438eedcdf0079f",
+      "mergedAt": "2026-10-19T14:07:05Z",
+      "number": 1663,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/extensions/attr_list.py",
+        "markdown/extensions/fenced_code.py",
+        "markdown/extensions/legacy_attrs.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_fenced_code.py",
+        "tests/test_syntax/extensions/test_legacy_attrs.py"
+      ],
+      "title": "Sanitize attribute names in fenced_code and legacy_attrs"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "90cdcf5f5388ceb1d58c5e22dd81cab93983d938",
+      "mergedAt": "2026-10-16T01:37:11Z",
+      "number": 1659,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/inlinepatterns.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/inline/test_emphasis.py"
+      ],
+      "title": "Revert enforcement of CommonMark punctuation rules"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "release"
+      ],
+      "merge_sha": "2258b48e551d0df7b149ea9c33969bea7c7a0a2b",
+      "mergedAt": "2026-10-13T19:27:36Z",
+      "number": 1655,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.11.1"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "6f825aa753d672ec2d8ec5bc7b70d14b919d2fe1",
+      "mergedAt": "2026-10-13T18:17:06Z",
+      "number": 1632,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/core.py",
+        "markdown/extensions/legacy_em.py",
+        "markdown/inlinepatterns.py"
+      ],
+      "test_files": [
+        "tests/basic/strong-and-em-together.html",
+        "tests/basic/strong-and-em-together.txt",
+        "tests/misc/em_strong_complex.html",
+        "tests/misc/em_strong_complex.txt",
+        "tests/misc/nested-patterns.html",
+        "tests/misc/nested-patterns.txt",
+        "tests/misc/underscores.html",
+        "tests/misc/underscores.txt",
+        "tests/test_syntax/inline/test_emphasis.py"
+      ],
+      "title": "Rewrite emphasis handling"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "0bf535bc406c95dad66050f07c8402af03fe07d5",
+      "mergedAt": "2026-10-08T17:03:34Z",
+      "number": 1648,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/extensions/md_in_html.py",
+        "markdown/htmlparser.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_html_blocks.py"
+      ],
+      "title": "Keep a comment inside raw inline HTML in the same paragraph"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "3ade80d7c2cad90c8961c80d9640d80a09afd33f",
+      "mergedAt": "2026-10-08T13:57:19Z",
+      "number": 1653,
+      "other_files": [
+        "mkdocs.yml"
+      ],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [],
+      "test_files": [],
+      "title": "Add playground to docs"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "ee57673228fdab926f596e45c01e0dee0b754221",
+      "mergedAt": "2026-10-05T14:26:20Z",
+      "number": 1650,
+      "other_files": [],
+      "reason": "filter 3: no package source .py file",
+      "source_files": [],
+      "test_files": [],
+      "title": "docs/extensions/tables.md: Fix header formatting"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "7c265bc79d8946ac42bb61a39f9052c8e261340f",
+      "mergedAt": "2026-10-05T14:23:36Z",
+      "number": 1652,
+      "other_files": [
+        ".spell-dict"
+      ],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/htmlparser.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_html_blocks.py"
+      ],
+      "title": "Ensure that unterminated HTML tags do not cause text to be dropped"
+    },
+    {
+      "keep": true,
+      "labels": [],
+      "merge_sha": "7a29324e03725fe279790c2f59d13ebda0eecbe1",
+      "mergedAt": "2026-10-03T20:52:56Z",
+      "number": 1649,
+      "other_files": [],
+      "reason": "filter 2-3 pass: title, 1 source file(s), 1 test file(s)",
+      "source_files": [
+        "markdown/inlinepatterns.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/inline/test_raw_html.py"
+      ],
+      "title": "Fix inline HTML case"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "30025751dcb06d348ed046c47b84cb26c72be0f6",
+      "mergedAt": "2026-09-30T17:38:07Z",
+      "number": 1646,
+      "other_files": [],
+      "reason": "filter 3: no file under tests/",
+      "source_files": [
+        "markdown/treeprocessors.py"
+      ],
+      "test_files": [],
+      "title": "Fix ancestor handling"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "b2125dae9ab769618df76944e122c17c96cc7591",
+      "mergedAt": "2026-09-30T12:55:02Z",
+      "number": 1644,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/inlinepatterns.py",
+        "markdown/serializers.py"
+      ],
+      "test_files": [],
+      "title": "Serialize HTML non-recursively"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "release"
+      ],
+      "merge_sha": "0ffbf00cf667971d46f43aafba825e8d25098bc5",
+      "mergedAt": "2026-09-25T13:39:29Z",
+      "number": 1642,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.11.0"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "547a9349d4e86d0c905c24378db37576659b7e14",
+      "mergedAt": "2026-09-22T20:20:28Z",
+      "number": 1641,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [],
+      "test_files": [],
+      "title": "Cleanup archived changelog"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "a5176b06f289482679079bc0611581ae96fda33b",
+      "mergedAt": "2026-09-18T12:36:10Z",
+      "number": 1640,
+      "other_files": [
+        "tools/superfences_formaters.py"
+      ],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [],
+      "test_files": [],
+      "title": "Ensure py-render codeblock title in properly escaped."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "819fff96b0f146a75cfe39628c9502cc9a007047",
+      "mergedAt": "2026-09-16T19:42:12Z",
+      "number": 1639,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [],
+      "test_files": [],
+      "title": "Document the use of attr_list with def_list."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "36cdbd3c7e047566292bb5c645ebcbb9c757e979",
+      "mergedAt": "2026-09-16T17:45:26Z",
+      "number": 1638,
+      "other_files": [
+        "mkdocs.yml",
+        "pyproject.toml",
+        "uv.lock"
+      ],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [],
+      "test_files": [],
+      "title": "Final cleanup for Zensical transition"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "8a96db59e3aa31f99a5486f7748778befb4a929f",
+      "mergedAt": "2026-09-16T12:53:53Z",
+      "number": 1637,
+      "other_files": [
+        "mkdocs.yml",
+        "pyproject.toml",
+        "tools/superfences_formaters.py",
+        "uv.lock"
+      ],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [],
+      "test_files": [],
+      "title": "Add py-render custom code block formater"
+    },
+    {
+      "keep": true,
+      "labels": [
+        "needs-review",
+        "requires-changes"
+      ],
+      "merge_sha": "5d1363ce4b86ea91c204b6215bb038df40e7119d",
+      "mergedAt": "2026-09-16T12:36:27Z",
+      "number": 1631,
+      "other_files": [],
+      "reason": "filter 2-3 pass: title, 1 source file(s), 1 test file(s)",
+      "source_files": [
+        "markdown/blockprocessors.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_reference_links.py"
+      ],
+      "title": "Fix quadratic-time backtracking when a reference link has no URL"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "0d6afd131223dc5f1d0c68d60ebb9513221d5c43",
+      "mergedAt": "2026-09-11T12:59:50Z",
+      "number": 1635,
+      "other_files": [
+        "MANIFEST.in",
+        "mkdocs.yml",
+        "pyproject.toml",
+        "tools/__init__.py",
+        "tools/superfences_formaters.py"
+      ],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [],
+      "test_files": [],
+      "title": "Add Markdown renderer as superfences formatter"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "bug",
+        "extension"
+      ],
+      "merge_sha": "175fb5aeccf658adc5d96761277bb4b925666799",
+      "mergedAt": "2026-09-10T15:10:45Z",
+      "number": 1634,
+      "other_files": [
+        "uv.lock"
+      ],
+      "reason": "filter 3: touches other files: uv.lock",
+      "source_files": [
+        "markdown/extensions/abbr.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_abbr.py"
+      ],
+      "title": "Ensure removing Abbreviations does not raise an error."
+    },
+    {
+      "keep": false,
+      "labels": [
+        "extension",
+        "approved"
+      ],
+      "merge_sha": "c74b8d84aee380847dd28d16f6b827d027623908",
+      "mergedAt": "2026-09-06T23:13:41Z",
+      "number": 1629,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/extensions/md_in_html.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_md_in_html.py"
+      ],
+      "title": "Honor tags added to block_level_elements after md_in_html loads"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "4c8a8d6dba941046f9d43e67ab02e628419bbac1",
+      "mergedAt": "2026-09-04T15:13:52Z",
+      "number": 1627,
+      "other_files": [
+        ".github/workflows/deploy.yml",
+        ".github/workflows/manual_deploy.yml",
+        ".zensical/mkdocstring_templates/python/material/attribute.html.jinja",
+        ".zensical/mkdocstring_templates/python/material/class.html.jinja",
+        ".zensical/mkdocstring_templates/python/material/docstring/admonition.html.jinja",
+        ".zensical/mkdocstring_templates/python/material/function.html.jinja",
+        ".zensical/mkdocstring_templates/python/material/module.html.jinja",
+        ".zensical/scripts/griffe_extensions.py",
+        ".zensical/theme/assets/images/favicon.ico",
+        ".zensical/theme/assets/images/py.png",
+        ".zensical/theme/assets/images/pyMd_icon.ico",
+        ".zensical/theme/assets/images/pyMd_icon.png",
+        ".zensical/theme/assets/images/pyMd_icon.svg",
+        ".zensical/theme/assets/images/pyMd_icon2.ico",
+        ".zensical/theme/assets/images/pyMd_icon2.png",
+        ".zensical/theme/assets/images/pyMd_icon2.svg",
+        ".zensical/theme/assets/stylesheets/mkdocstrings.css",
+        ".zensical/theme/partials/copyright.html",
+        "mkdocs.yml",
+        "pyproject.toml",
+        "scripts/gen_ref_nav.py",
+        "tox.ini",
+        "uv.lock"
+      ],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [],
+      "test_files": [],
+      "title": "Switch docs to Zensical"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "8a9ae23fd33bf1d810b81d801f2f7530c6c98212",
+      "mergedAt": "2026-08-30T19:20:23Z",
+      "number": 1625,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/inlinepatterns.py"
+      ],
+      "test_files": [],
+      "title": "Walk backtick spans instead of matching them with a regex"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "136df23a5ae798347c1edc5f5c023e663254ca26",
+      "mergedAt": "2026-08-24T18:11:36Z",
+      "number": 1623,
+      "other_files": [
+        ".github/workflows/tox.yml",
+        "pyproject.toml",
+        "tox.ini"
+      ],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/util.py"
+      ],
+      "test_files": [],
+      "title": "Add support for Python 3.15"
+    },
+    {
+      "keep": true,
+      "labels": [],
+      "merge_sha": "152a16fb1a926eabbfc5ab1af83f2b6cf9979314",
+      "mergedAt": "2026-08-24T13:13:39Z",
+      "number": 1621,
+      "other_files": [],
+      "reason": "filter 2-3 pass: title, 1 source file(s), 1 test file(s)",
+      "source_files": [
+        "markdown/treeprocessors.py"
+      ],
+      "test_files": [
+        "tests/test_apis.py"
+      ],
+      "title": "Fix quadratic rendering time for many inline links"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "7be0cff7318f9e0abf8a9481a4238a86e626530a",
+      "mergedAt": "2026-08-08T22:18:06Z",
+      "number": 1618,
+      "other_files": [],
+      "reason": "filter 3: no file under tests/",
+      "source_files": [
+        "markdown/inlinepatterns.py"
+      ],
+      "test_files": [],
+      "title": "Fix excessive backtracking when matching inline code blocks"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "release"
+      ],
+      "merge_sha": "bb50627dc07fde6ee5ed7478464062c537ebad2c",
+      "mergedAt": "2026-07-30T19:03:41Z",
+      "number": 1616,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.10.3"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "8453df010daf9547efcc20a05bb12c0e2fd2016a",
+      "mergedAt": "2026-07-08T18:19:24Z",
+      "number": 1614,
+      "other_files": [
+        ".spell-dict"
+      ],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/extensions/abbr.py",
+        "markdown/extensions/admonition.py",
+        "markdown/extensions/attr_list.py",
+        "markdown/extensions/codehilite.py",
+        "markdown/extensions/def_list.py",
+        "markdown/extensions/fenced_code.py",
+        "markdown/extensions/footnotes.py",
+        "markdown/extensions/legacy_attrs.py",
+        "markdown/extensions/legacy_em.py",
+        "markdown/extensions/md_in_html.py",
+        "markdown/extensions/meta.py",
+        "markdown/extensions/nl2br.py",
+        "markdown/extensions/sane_lists.py",
+        "markdown/extensions/smarty.py",
+        "markdown/extensions/tables.py",
+        "markdown/extensions/toc.py",
+        "markdown/extensions/wikilinks.py",
+        "markdown/util.py"
+      ],
+      "test_files": [],
+      "title": "Update Extension API documentation"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "93ac448b161deb5a4578c7f56bd5f5c39dc280c3",
+      "mergedAt": "2026-07-02T12:49:55Z",
+      "number": 1613,
+      "other_files": [
+        ".spell-dict"
+      ],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [],
+      "test_files": [],
+      "title": "Document all extensions are in maintenance mode"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "d38fd4a6ee4ef897812bc481855a7f9d8a4ad4f1",
+      "mergedAt": "2026-06-29T19:05:47Z",
+      "number": 1611,
+      "other_files": [
+        ".spell-dict"
+      ],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [],
+      "test_files": [],
+      "title": "Create AI Policy"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "release"
+      ],
+      "merge_sha": "e7a0efb3a7c36d6b8005403122705662bc17c904",
+      "mergedAt": "2026-02-09T14:54:42Z",
+      "number": 1596,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.10.2"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "630183336bda57c258becc3ed229105481876a7e",
+      "mergedAt": "2026-02-06T14:36:30Z",
+      "number": 1543,
+      "other_files": [
+        ".spell-dict",
+        "mkdocs.yml"
+      ],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/__main__.py",
+        "markdown/core.py"
+      ],
+      "test_files": [],
+      "title": "Document HTML sanitation policy"
+    },
+    {
+      "keep": true,
+      "labels": [],
+      "merge_sha": "7f29f1a69d236f5bb11645c2fa03fcf701487c8c",
+      "mergedAt": "2026-02-03T16:20:10Z",
+      "number": 1593,
+      "other_files": [],
+      "reason": "filter 2-3 pass: title, 1 source file(s), 1 test file(s)",
+      "source_files": [
+        "markdown/htmlparser.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_html_blocks.py"
+      ],
+      "title": "More reliable fix for `</`"
+    },
+    {
+      "keep": true,
+      "labels": [],
+      "merge_sha": "c4386475a6b6daea43b7d7717add4271adc9a3c1",
+      "mergedAt": "2026-02-02T18:12:43Z",
+      "number": 1592,
+      "other_files": [],
+      "reason": "filter 2-3 pass: title, 1 source file(s), 1 test file(s)",
+      "source_files": [
+        "markdown/htmlparser.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_html_blocks.py"
+      ],
+      "title": "Fix regression of special comments"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "release"
+      ],
+      "merge_sha": "e5fa5b86e8ec380cbc520cfc637d72c779e5c601",
+      "mergedAt": "2026-01-21T18:03:44Z",
+      "number": 1588,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.10.1"
+    },
+    {
+      "keep": true,
+      "labels": [],
+      "merge_sha": "f9253495f5d9919f2fdd5e147832b5fc21330f65",
+      "mergedAt": "2026-01-21T16:35:34Z",
+      "number": 1587,
+      "other_files": [],
+      "reason": "filter 2-3 pass: title, 1 source file(s), 1 test file(s)",
+      "source_files": [
+        "markdown/htmlparser.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_html_blocks.py"
+      ],
+      "title": "More HTML fixes"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "9933a0a4699f3dea91f46528a2bf54863f531c08",
+      "mergedAt": "2025-12-30T15:31:15Z",
+      "number": 1581,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/inlinepatterns.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/inline/test_links.py"
+      ],
+      "title": "Revert \"Allow reference links with backticks\""
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "07dfa4eb43f7a2ab3181b4f842a960a03a6c1221",
+      "mergedAt": "2025-12-29T14:55:34Z",
+      "number": 1580,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/inlinepatterns.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/inline/test_links.py"
+      ],
+      "title": "Allow reference links with backticks"
+    },
+    {
+      "keep": true,
+      "labels": [],
+      "merge_sha": "fb6b27a6ff90980b5bcb0cd51528a7c9dc3a93ca",
+      "mergedAt": "2025-12-29T14:38:14Z",
+      "number": 1579,
+      "other_files": [],
+      "reason": "filter 2-3 pass: title, 1 source file(s), 1 test file(s)",
+      "source_files": [
+        "markdown/htmlparser.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_html_blocks.py"
+      ],
+      "title": "Fix infinite loop when text contains multiple unclosed comments"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "89112c293f7b399ae8808f3a06306f46601e9684",
+      "mergedAt": "2025-12-11T15:40:17Z",
+      "number": 1575,
+      "other_files": [
+        "mkdocs.yml",
+        "pyproject.toml"
+      ],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [],
+      "test_files": [],
+      "title": "Make the docs build successfully with mkdocstrings-python 2.0"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "961856ceb30623b929d8b7abdf5ed7074db7184c",
+      "mergedAt": "2025-12-10T20:43:18Z",
+      "number": 1574,
+      "other_files": [],
+      "reason": "filter 3: 9 package source .py files (limit 1)",
+      "source_files": [
+        "markdown/extensions/abbr.py",
+        "markdown/extensions/attr_list.py",
+        "markdown/extensions/codehilite.py",
+        "markdown/extensions/def_list.py",
+        "markdown/extensions/fenced_code.py",
+        "markdown/extensions/meta.py",
+        "markdown/extensions/sane_lists.py",
+        "markdown/extensions/tables.py",
+        "markdown/extensions/wikilinks.py"
+      ],
+      "test_files": [],
+      "title": "chore(license): fix legacy link of Waylan"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "2b49115b1002142afbd84b3002f13c0e98a0f487",
+      "mergedAt": "2025-12-03T14:02:03Z",
+      "number": 1572,
+      "other_files": [],
+      "reason": "filter 2: title has no fix/fixes/fixed and no bug label",
+      "source_files": [
+        "markdown/inlinepatterns.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/inline/test_raw_html.py"
+      ],
+      "title": "Ensure nested elements inside inline comments are properly unescaped."
+    },
+    {
+      "keep": false,
+      "labels": [
+        "release"
+      ],
+      "merge_sha": "22e89c1fc346f72218a10e392a0c3b4731912522",
+      "mergedAt": "2025-11-03T19:19:18Z",
+      "number": 1566,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.10"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "c138aea5139a6aceae05bb957e866d9ce7577b94",
+      "mergedAt": "2025-11-03T19:10:03Z",
+      "number": 1565,
+      "other_files": [
+        ".github/workflows/tox.yml",
+        "pyproject.toml",
+        "tox.ini"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "+ PY314 - PY39"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "746f7f527b15f63845253e3b86947b806ef1b98f",
+      "mergedAt": "2025-11-03T18:19:20Z",
+      "number": 1564,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/footnotes.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_footnotes.py"
+      ],
+      "title": "Revert the default behavior of `USE_DEFINITION_ORDER`"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "5354daf618149f92580a1407c036115753c5df73",
+      "mergedAt": "2025-09-26T14:52:22Z",
+      "number": 1555,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/htmlparser.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_html_blocks.py"
+      ],
+      "title": "Fix an HTML comment parsing case that can cause an infinite loop"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "release"
+      ],
+      "merge_sha": "f39cf84a24124526c1a0efbe52219fa9950774f6",
+      "mergedAt": "2025-09-04T19:49:47Z",
+      "number": 1552,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.9"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "07bf2076623be5de9952e1f35bfb8c218b699300",
+      "mergedAt": "2025-08-01T18:38:41Z",
+      "number": 1546,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/footnotes.py",
+        "markdown/treeprocessors.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_footnotes.py"
+      ],
+      "title": "Fix footnote ordering"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "23c301de28e12426408656efdfa153b11d4ff558",
+      "mergedAt": "2025-07-21T17:39:25Z",
+      "number": 1548,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/htmlparser.py"
+      ],
+      "test_files": [],
+      "title": "Fix failing cases for Python 3.14"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "release"
+      ],
+      "merge_sha": "d9c8431e404d614812e39a11109afbe9981bba13",
+      "mergedAt": "2025-06-19T17:11:14Z",
+      "number": 1540,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.8.2"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "9980cb5b27b07ff48283178d98213e41543701ec",
+      "mergedAt": "2025-06-19T15:46:13Z",
+      "number": 1539,
+      "other_files": [
+        ".github/workflows/tox.yml",
+        "tox.ini"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__main__.py",
+        "markdown/core.py",
+        "markdown/extensions/md_in_html.py",
+        "markdown/htmlparser.py"
+      ],
+      "test_files": [],
+      "title": "Fixes for Python 3.14 and fixes for deprecations"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "3561310d30dac10c47f0b9fc404b167fc65331b0",
+      "mergedAt": "2025-06-18T19:57:46Z",
+      "number": 1538,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Update contributing guide"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "release"
+      ],
+      "merge_sha": "3870f20ba1dd214609b380e921dffc5f115730f5",
+      "mergedAt": "2025-06-18T14:47:34Z",
+      "number": 1536,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.8.1"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "820721485c928c6f97f3d74f37afb6d2450aef9e",
+      "mergedAt": "2025-06-18T14:29:03Z",
+      "number": 1535,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/md_in_html.py",
+        "markdown/htmlparser.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_html_blocks.py"
+      ],
+      "title": "Ensure incomplete markup declaration in raw HTML doesn't crash parser."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "64a3c0fbc00327fbfee1fd6b44da0e5453287fe4",
+      "mergedAt": "2025-04-26T22:20:56Z",
+      "number": 1529,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/htmlparser.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_html_blocks.py",
+        "tests/test_syntax/extensions/test_md_in_html.py",
+        "tests/test_syntax/inline/test_code.py",
+        "tests/test_syntax/inline/test_raw_html.py"
+      ],
+      "title": "Fix HTML handling of `</>`"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "f2b9fd10f1fc7b0683f226e6a82da8e8375bccf5",
+      "mergedAt": "2025-04-21T19:57:02Z",
+      "number": 1527,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/md_in_html.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_md_in_html.py"
+      ],
+      "title": "Ensure `md_in_html` does not drop content"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "513de8a0db81c840f917488af7078a45f74542bf",
+      "mergedAt": "2025-04-11T14:18:07Z",
+      "number": 1525,
+      "other_files": [
+        ".github/workflows/deploy.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Update pypa/gh-action-pypi-publish to v1.12.4"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "release"
+      ],
+      "merge_sha": "b34e1d03387be771aa626241fe56f8f0c34243f2",
+      "mergedAt": "2025-04-09T17:36:08Z",
+      "number": 1524,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.8"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "e6b71632726c049ab9a7a1b42e816a67f422064b",
+      "mergedAt": "2025-04-09T17:23:40Z",
+      "number": 1523,
+      "other_files": [
+        ".github/workflows/deploy.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Update deploy workflow to normalize version"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "bd67d4862b388c7c2dd1ae90635c633472c2c77c",
+      "mergedAt": "2025-04-09T16:22:38Z",
+      "number": 1519,
+      "other_files": [
+        ".github/workflows/changelog-validator.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Better validate changelog"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "e912575a903215ebafaeb0fecbdad079d998b9ba",
+      "mergedAt": "2025-04-02T15:51:20Z",
+      "number": 1521,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Fix incorrect TOC list structure in docs"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "42d4b4336e97485b96c1e4e9fcdb4e8df2501217",
+      "mergedAt": "2025-04-02T14:09:18Z",
+      "number": 1520,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Fix CI badge in README"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "1caf02892487cead069cb0c4bcdd1e876ca6b590",
+      "mergedAt": "2025-03-27T12:44:02Z",
+      "number": 1510,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/postprocessors.py"
+      ],
+      "test_files": [],
+      "title": "Optimize raw HTML post-processor"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "confirmed",
+        "approved",
+        "process"
+      ],
+      "merge_sha": "f6cfc5cca3dd2c313d2fa547b7c88dac656ae506",
+      "mergedAt": "2025-03-25T17:12:34Z",
+      "number": 1516,
+      "other_files": [
+        "pyproject.toml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Use PEP 639 license expressions in project metadata"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "9c6e39ace5e928f37854b3bf1010b209a79e2d63",
+      "mergedAt": "2025-03-25T17:03:22Z",
+      "number": 1487,
+      "other_files": [
+        ".github/workflows/tox.yml",
+        "pyproject.toml",
+        "tox.ini"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Add Python 3.13 and drop Python 3.8"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "7aae61bea185a4a5c0c48be2619ccc1d294aa381",
+      "mergedAt": "2025-03-20T14:40:09Z",
+      "number": 1515,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/smarty.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_smarty.py"
+      ],
+      "title": "Add special case for closing nested quotes; fixes #1514"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "0ad5b0abf9560255cf9d24234f7de64c0411ab98",
+      "mergedAt": "2025-03-12T14:36:59Z",
+      "number": 1513,
+      "other_files": [
+        ".pyspelling.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/abbr.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_abbr.py"
+      ],
+      "title": "Abbr should respect AtomicStrings"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "6347c57c8f309dcb0aaaa67b60d0f0039ff44484",
+      "mergedAt": "2025-01-31T14:07:20Z",
+      "number": 1506,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/util.py"
+      ],
+      "test_files": [],
+      "title": "Treat center like a block-level element"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "900e85d4ae8fc60a965034a7a652587222a50916",
+      "mergedAt": "2025-01-30T21:32:14Z",
+      "number": 1505,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [
+        "tests/php/Auto Links.text",
+        "tests/php/Auto Links.xhtml",
+        "tests/php/Backslash escapes.text",
+        "tests/php/Backslash escapes.xhtml",
+        "tests/php/Code Spans.text",
+        "tests/php/Code Spans.xhtml",
+        "tests/php/Code block in a list item.text",
+        "tests/php/Code block in a list item.xhtml",
+        "tests/php/Code block on second line.text",
+        "tests/php/Code block on second line.xhtml",
+        "tests/php/Email auto links.text",
+        "tests/php/Email auto links.xhtml",
+        "tests/php/Emphasis.text",
+        "tests/php/Emphasis.xhtml",
+        "tests/php/Empty List Item.text",
+        "tests/php/Empty List Item.xhtml",
+        "tests/php/Headers.text",
+        "tests/php/Headers.xhtml",
+        "tests/php/Horizontal Rules.text",
+        "tests/php/Horizontal Rules.xhtml",
+        "tests/php/Inline HTML (Simple).text",
+        "tests/php/Inline HTML (Simple).xhtml",
+        "tests/php/Inline HTML (Span).text",
+        "tests/php/Inline HTML (Span).xhtml",
+        "tests/php/Inline HTML comments.text",
+        "tests/php/Inline HTML comments.xhtml",
+        "tests/php/Ins & del.text",
+        "tests/php/Ins & del.xhtml",
+        "tests/php/License",
+        "tests/php/Links, inline style.text",
+        "tests/php/Links, inline style.xhtml",
+        "tests/php/MD5 Hashes.text",
+        "tests/php/MD5 Hashes.xhtml",
+        "tests/php/Mixed OLs and ULs.text",
+        "tests/php/Mixed OLs and ULs.xhtml",
+        "tests/php/Nesting.text",
+        "tests/php/Nesting.xhtml",
+        "tests/php/PHP-Specific Bugs.text",
+        "tests/php/PHP-Specific Bugs.xhtml",
+        "tests/php/Parens in URL.text",
+        "tests/php/Parens in URL.xhtml",
+        "tests/php/Quotes in attributes.text",
+        "tests/php/Quotes in attributes.xhtml",
+        "tests/php/Tight blocks.text",
+        "tests/php/Tight blocks.xhtml",
+        "tests/php/extra/Abbr.text",
+        "tests/php/extra/Abbr.xhtml",
+        "tests/php/extra/Definition Lists.text",
+        "tests/php/extra/Definition Lists.xhtml",
+        "tests/php/extra/Emphasis.text",
+        "tests/php/extra/Emphasis.xhtml",
+        "tests/php/extra/Fenced Code Blocks.text",
+        "tests/php/extra/Fenced Code Blocks.xhtml",
+        "tests/php/extra/Footnotes.text",
+        "tests/php/extra/Footnotes.xhtml",
+        "tests/php/extra/Inline HTML with Markdown content.text",
+        "tests/php/extra/Inline HTML with Markdown content.xhtml",
+        "tests/php/extra/Tables.text",
+        "tests/php/extra/Tables.xhtml",
+        "tests/test_syntax/blocks/test_code_blocks.py",
+        "tests/test_syntax/blocks/test_html_blocks.py",
+        "tests/test_syntax/blocks/test_paragraphs.py",
+        "tests/test_syntax/inline/test_code.py",
+        "tests/test_syntax/inline/test_emphasis.py",
+        "tests/test_syntax/inline/test_links.py"
+      ],
+      "title": "Remove PHP tests and create tests for cases that are useful to keep"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "f2ae4e4a453ba621a141ace7f1603c3a057fade2",
+      "mergedAt": "2025-01-28T20:03:58Z",
+      "number": 1503,
+      "other_files": [
+        ".spell-dict",
+        "tox.ini"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/md_in_html.py",
+        "markdown/inlinepatterns.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_md_in_html.py"
+      ],
+      "title": "Adjust `md_in_html` \"markdown\" blocks to process content consistently"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "4260e7b4e68385ea084fd68fe8b20eb332ddd793",
+      "mergedAt": "2024-12-24T18:28:06Z",
+      "number": 1499,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/admonition.py",
+        "markdown/extensions/attr_list.py",
+        "markdown/extensions/md_in_html.py",
+        "markdown/extensions/nl2br.py",
+        "markdown/extensions/smarty.py",
+        "markdown/extensions/tables.py"
+      ],
+      "test_files": [],
+      "title": "Remove link from doc summary"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "7aace29bd33bc1734082b677c6f06aac0dcc6ac2",
+      "mergedAt": "2024-12-13T14:59:12Z",
+      "number": 1494,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/toc.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_attr_list.py",
+        "tests/test_syntax/extensions/test_toc.py"
+      ],
+      "title": "Backslash Unescape IDs set via `attr_list` on `toc`"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "0b5e80efbb83f119e0e38801bf5b5b5864c67cd0",
+      "mergedAt": "2024-10-01T17:06:59Z",
+      "number": 1486,
+      "other_files": [
+        ".github/workflows/docs.yml",
+        ".github/workflows/tox.yml",
+        "mkdocs.yml",
+        "pyproject.toml",
+        "tox.ini"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Clean up documentation build warnings"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "requires-changes"
+      ],
+      "merge_sha": "eeb509d6c09b4841a20127babb26bacc3af09433",
+      "mergedAt": "2024-09-30T17:33:45Z",
+      "number": 1483,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/abbr.py"
+      ],
+      "test_files": [],
+      "title": "Fix DRY by adding create_element method in abbr extension"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "d312609bc3b2222f387b0c55c7522748a797d40f",
+      "mergedAt": "2024-09-30T15:58:30Z",
+      "number": 1484,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "\u270f\ufe0f Fix small typos in `api.md`"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "fc74d69758ff288e26ff616c703b22ce5a02a68a",
+      "mergedAt": "2024-08-22T19:11:16Z",
+      "number": 1476,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/abbr.py"
+      ],
+      "test_files": [],
+      "title": "Use correct import path in `abbr.py`"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "da03cd646d00a77786ae1e0bc79b01a5539852bc",
+      "mergedAt": "2024-08-16T15:53:38Z",
+      "number": 1475,
+      "other_files": [
+        "scripts/griffe_extensions.py"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.7"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "33359faa385f59b84cd87df5f4b0996055a482e2",
+      "mergedAt": "2024-06-11T15:06:56Z",
+      "number": 1467,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/abbr.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_abbr.py"
+      ],
+      "title": "Abbr Extension: Definition Sorting and Glossary storage"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "ec8c305fb14eb081bb874c917d8b91d3c5122334",
+      "mergedAt": "2024-04-25T13:46:45Z",
+      "number": 1461,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/abbr.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_abbr.py"
+      ],
+      "title": "Refactor `abbr` Extension"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "993b57b8ea577f2120f7d0c81b45ee5ed74a0f57",
+      "mergedAt": "2024-03-18T14:21:13Z",
+      "number": 1453,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Fixed links to source code on GitHub from the documentation"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "e524b8fe938738cb4492411a34cce89051cb9695",
+      "mergedAt": "2024-03-14T15:35:50Z",
+      "number": 1451,
+      "other_files": [
+        ".spell-dict"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.6"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "3d8afc6f89e169522f44c1bbec15f66dc359eccb",
+      "mergedAt": "2024-03-12T15:54:39Z",
+      "number": 1414,
+      "other_files": [
+        ".spell-dict"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/attr_list.py",
+        "markdown/extensions/fenced_code.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_attr_list.py",
+        "tests/test_syntax/extensions/test_fenced_code.py"
+      ],
+      "title": "Allow attr_list quoted values to contain curly braces"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "9edba85fc14f034b7109534220702bf60178ff15",
+      "mergedAt": "2024-03-08T14:44:39Z",
+      "number": 1449,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/abbr.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_abbr.py"
+      ],
+      "title": "Refactor abbr escaping"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "e4ab4a610edc6332ce81a53aa4ae6f97516ce461",
+      "mergedAt": "2024-03-08T14:05:34Z",
+      "number": 1441,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/toc.py"
+      ],
+      "test_files": [
+        "tests/test_extensions.py",
+        "tests/test_syntax/extensions/test_smarty.py",
+        "tests/test_syntax/extensions/test_toc.py"
+      ],
+      "title": "Refactor TOC sanitation"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "a18765c25cccab23f400edeac94d20f4be00492b",
+      "mergedAt": "2024-03-06T20:47:07Z",
+      "number": 1448,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/abbr.py"
+      ],
+      "test_files": [
+        "tests/test_extensions.py",
+        "tests/test_syntax/extensions/test_abbr.py"
+      ],
+      "title": "Explicitly omit carot and backslash from abbr"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "421f1e88ff4661b4433b97ec57b040a2a74e5aed",
+      "mergedAt": "2024-02-05T13:43:49Z",
+      "number": 1440,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/smarty.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_smarty.py"
+      ],
+      "title": "Give smarty treeprocessor higher priority than toc"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "c334a3e47e6565469344154f966cf0eb9aca0de3",
+      "mergedAt": "2024-01-29T18:42:51Z",
+      "number": 1436,
+      "other_files": [
+        ".spell-dict"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/blockprocessors.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_ul.py"
+      ],
+      "title": "Heading in list"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "ea92856855a6314488acb121f21f8fa02860e008",
+      "mergedAt": "2024-01-29T18:05:29Z",
+      "number": 1437,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Update the license template so GitHub can detect it"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "a2effd6d5191808c8b2e347965f6fcf4aa709e78",
+      "mergedAt": "2024-01-22T14:44:49Z",
+      "number": 1434,
+      "other_files": [
+        "mkdocs.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Mkdocstrings doc updates"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "6425ffcbe9d4ae87373cedddbbc36ce0025a9d84",
+      "mergedAt": "2024-01-14T22:33:35Z",
+      "number": 1430,
+      "other_files": [
+        "MANIFEST.in"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "MANIFEST.in: Include scripts/*.py in the generated source tarball"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "08dacae618775831243f6bbab47d9be590d511f2",
+      "mergedAt": "2024-01-10T15:17:31Z",
+      "number": 1428,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.5.2"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "e466f381d09692f484f8ff022273e2ac8cea0b16",
+      "mergedAt": "2024-01-03T18:24:33Z",
+      "number": 1426,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/htmlparser.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_html_blocks.py"
+      ],
+      "title": "Fix handling of bogus comments."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "a2a9c53ea262ea0d39e76aa18430ce071fbe68d5",
+      "mergedAt": "2023-12-05T18:44:05Z",
+      "number": 1421,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Update change log link in README.md"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "cef5afeb959d11e1ad5566fefa1f9a71136c1050",
+      "mergedAt": "2023-11-20T18:25:15Z",
+      "number": 1418,
+      "other_files": [
+        "pyproject.toml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Update Changelog URL"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "5d7f2559c31844f788ea41132f40ace7555518e6",
+      "mergedAt": "2023-11-13T19:42:35Z",
+      "number": 1417,
+      "other_files": [
+        "mkdocs.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Fix missing search in docs"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "bc14d5917b2943b438af930ae61fe27c31581375",
+      "mergedAt": "2023-11-06T16:42:24Z",
+      "number": 1410,
+      "other_files": [
+        ".github/workflows/changelog-enforcer.yml",
+        ".github/workflows/changelog-validator.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Split changelog workflows to separate logic on when each gets run"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "9b06df2cff3602c98a77601d95d639ceacedb07d",
+      "mergedAt": "2023-11-06T03:07:56Z",
+      "number": 1409,
+      "other_files": [
+        ".github/workflows/deploy.yml",
+        ".github/workflows/manual_deploy.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "ghp-import it not a command module"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "dac7977458eb1f2ca27107e65bfa41aad3ac74bb",
+      "mergedAt": "2023-11-06T02:34:24Z",
+      "number": 1408,
+      "other_files": [
+        ".github/workflows/deploy.yml",
+        ".github/workflows/manual_deploy.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Publish2"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "dcd69b154b74a7818be433491896391058ea7e04",
+      "mergedAt": "2023-11-06T01:30:01Z",
+      "number": 1407,
+      "other_files": [
+        ".github/workflows/deploy.yml",
+        ".github/workflows/manual_deploy.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Update docs deploy scripts"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "a63e6f3416f2e4fc7c2d5edb2768ceed9218df20",
+      "mergedAt": "2023-11-03T14:20:01Z",
+      "number": 1406,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/treeprocessors.py"
+      ],
+      "test_files": [
+        "tests/test_apis.py"
+      ],
+      "title": "Fix edge-case crash in InlineProcessor"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "f5b151ac899dd0e71bc689ecfce17ac6018789eb",
+      "mergedAt": "2023-11-03T13:53:48Z",
+      "number": 1405,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/codehilite.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_code_hilite.py"
+      ],
+      "title": "Fix edge-case crash in codehilite"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "87249beb5257e7c8c2b84ccbedb3f126ab6840d2",
+      "mergedAt": "2023-11-02T17:31:39Z",
+      "number": 1404,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/admonition.py"
+      ],
+      "test_files": [],
+      "title": "Fix typo in attribute name"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "040b617a0dfed0f647582fffee5b0f3f64447184",
+      "mergedAt": "2023-11-02T17:03:43Z",
+      "number": 1403,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/inlinepatterns.py"
+      ],
+      "test_files": [],
+      "title": "Remove legacy import needed only in Python 2"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "needs-decision"
+      ],
+      "merge_sha": "85d0c18dc925c8e2758fe72145f0aeefd56a7fdb",
+      "mergedAt": "2023-11-02T14:44:21Z",
+      "number": 1401,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/blockprocessors.py",
+        "markdown/core.py",
+        "markdown/extensions/__init__.py",
+        "markdown/extensions/abbr.py",
+        "markdown/extensions/admonition.py",
+        "markdown/extensions/attr_list.py",
+        "markdown/extensions/codehilite.py",
+        "markdown/extensions/def_list.py",
+        "markdown/extensions/fenced_code.py",
+        "markdown/extensions/footnotes.py",
+        "markdown/extensions/legacy_attrs.py",
+        "markdown/extensions/md_in_html.py",
+        "markdown/extensions/meta.py",
+        "markdown/extensions/sane_lists.py",
+        "markdown/extensions/smarty.py",
+        "markdown/extensions/tables.py",
+        "markdown/extensions/toc.py",
+        "markdown/extensions/wikilinks.py",
+        "markdown/htmlparser.py",
+        "markdown/inlinepatterns.py",
+        "markdown/postprocessors.py",
+        "markdown/serializers.py",
+        "markdown/treeprocessors.py",
+        "markdown/util.py"
+      ],
+      "test_files": [],
+      "title": "Add and improve type annotations"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "5cbabe1cc774d1e743d11ebc05d5c5c126ee8a7a",
+      "mergedAt": "2023-11-02T14:36:53Z",
+      "number": 1398,
+      "other_files": [
+        ".github/workflows/changelog.yml",
+        ".github/workflows/deploy.yml",
+        ".github/workflows/docs.yml",
+        ".github/workflows/manual_deploy.yml",
+        ".github/workflows/tox.yml",
+        ".github/workflows/version_check.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "update manual_deploy workflow"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "8e517de89015e6469e6829d98b6d7c55bd9fedf8",
+      "mergedAt": "2023-11-01T15:18:08Z",
+      "number": 1400,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/core.py"
+      ],
+      "test_files": [
+        "tests/test_apis.py"
+      ],
+      "title": "Correct the declarations of I/O buffers as bytes-based"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "2932f183921943687ca3d72b3908a937bd495d24",
+      "mergedAt": "2023-10-31T19:57:16Z",
+      "number": 1397,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.5.1"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "76af499a6771f0a120d5068119bd4af192ad8d79",
+      "mergedAt": "2023-10-31T18:46:02Z",
+      "number": 1388,
+      "other_files": [
+        ".github/workflows/changelog.yml",
+        ".github/workflows/deploy.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Update changelog validation"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "99425b47bc5b5cf5cda570c1ae5f739082370d8d",
+      "mergedAt": "2023-10-30T17:03:23Z",
+      "number": 1394,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/blockparser.py",
+        "markdown/blockprocessors.py",
+        "markdown/core.py",
+        "markdown/extensions/__init__.py",
+        "markdown/extensions/attr_list.py",
+        "markdown/extensions/footnotes.py",
+        "markdown/extensions/meta.py",
+        "markdown/extensions/smarty.py",
+        "markdown/extensions/toc.py",
+        "markdown/htmlparser.py",
+        "markdown/inlinepatterns.py",
+        "markdown/postprocessors.py",
+        "markdown/preprocessors.py",
+        "markdown/treeprocessors.py",
+        "markdown/util.py"
+      ],
+      "test_files": [],
+      "title": "Improve type annotations (add more and fix wrong ones)"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "c53d5d7e56062619d6805ecd117c1067227ae788",
+      "mergedAt": "2023-10-27T15:28:28Z",
+      "number": 1396,
+      "other_files": [
+        "mkdocs.yml",
+        "scripts/gen_ref_nav.py"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Properly resolve relative paths in scripts/gen_ref_nav.py"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "needs-review"
+      ],
+      "merge_sha": "524e4daa56ead7e551f2c9c0d5ea9460884ad521",
+      "mergedAt": "2023-10-26T18:54:38Z",
+      "number": 1392,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/htmlparser.py"
+      ],
+      "test_files": [],
+      "title": "Speedup line_offset property"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "4f0b91abe1a954a72ab3c99c3e2b880ab36631fa",
+      "mergedAt": "2023-10-06T19:02:35Z",
+      "number": 1387,
+      "other_files": [
+        ".github/workflows/tox.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.5"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "07cbf0a0538bf24d32ab9b2f91cec7fe3d22c689",
+      "mergedAt": "2023-10-06T18:28:22Z",
+      "number": 1379,
+      "other_files": [
+        ".gitignore",
+        ".spell-dict",
+        "mkdocs.yml",
+        "pyproject.toml",
+        "scripts/gen_ref_nav.py",
+        "scripts/griffe_extensions.py"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__init__.py",
+        "markdown/__main__.py",
+        "markdown/__meta__.py",
+        "markdown/blockparser.py",
+        "markdown/blockprocessors.py",
+        "markdown/core.py",
+        "markdown/extensions/__init__.py",
+        "markdown/extensions/abbr.py",
+        "markdown/extensions/admonition.py",
+        "markdown/extensions/attr_list.py",
+        "markdown/extensions/codehilite.py",
+        "markdown/extensions/def_list.py",
+        "markdown/extensions/extra.py",
+        "markdown/extensions/fenced_code.py",
+        "markdown/extensions/footnotes.py",
+        "markdown/extensions/legacy_attrs.py",
+        "markdown/extensions/legacy_em.py",
+        "markdown/extensions/md_in_html.py",
+        "markdown/extensions/meta.py",
+        "markdown/extensions/nl2br.py",
+        "markdown/extensions/sane_lists.py",
+        "markdown/extensions/smarty.py",
+        "markdown/extensions/tables.py",
+        "markdown/extensions/toc.py",
+        "markdown/extensions/wikilinks.py",
+        "markdown/htmlparser.py",
+        "markdown/inlinepatterns.py",
+        "markdown/postprocessors.py",
+        "markdown/preprocessors.py",
+        "markdown/serializers.py",
+        "markdown/test_tools.py",
+        "markdown/treeprocessors.py",
+        "markdown/util.py"
+      ],
+      "test_files": [
+        "tests/__init__.py",
+        "tests/test_apis.py",
+        "tests/test_extensions.py",
+        "tests/test_legacy.py",
+        "tests/test_syntax/__init__.py",
+        "tests/test_syntax/blocks/__init__.py",
+        "tests/test_syntax/blocks/test_blockquotes.py",
+        "tests/test_syntax/blocks/test_code_blocks.py",
+        "tests/test_syntax/blocks/test_headers.py",
+        "tests/test_syntax/blocks/test_hr.py",
+        "tests/test_syntax/blocks/test_html_blocks.py",
+        "tests/test_syntax/blocks/test_paragraphs.py",
+        "tests/test_syntax/extensions/__init__.py",
+        "tests/test_syntax/extensions/test_abbr.py",
+        "tests/test_syntax/extensions/test_attr_list.py",
+        "tests/test_syntax/extensions/test_footnotes.py",
+        "tests/test_syntax/extensions/test_legacy_attrs.py",
+        "tests/test_syntax/extensions/test_legacy_em.py",
+        "tests/test_syntax/extensions/test_md_in_html.py",
+        "tests/test_syntax/extensions/test_tables.py",
+        "tests/test_syntax/inline/__init__.py",
+        "tests/test_syntax/inline/test_entities.py",
+        "tests/test_syntax/inline/test_images.py",
+        "tests/test_syntax/inline/test_links.py",
+        "tests/test_syntax/inline/test_raw_html.py"
+      ],
+      "title": "Add API docs"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "5a2fee340845ee5a70f6570c35b53fd4a37ade1c",
+      "mergedAt": "2023-09-05T14:01:38Z",
+      "number": 1380,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/admonition.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_admonition.py"
+      ],
+      "title": "Fix admonition corner case with indented code blocks"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "25b64df6a9066b8eef7e68101567de938e38ea0e",
+      "mergedAt": "2023-08-11T17:59:03Z",
+      "number": 1294,
+      "other_files": [
+        ".spell-dict"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/toc.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_toc.py"
+      ],
+      "title": "Fix #1293 Add customizable TOC title class"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "acdbdc19959f5c02c13f741413d76e23366b4aa5",
+      "mergedAt": "2023-08-11T17:29:30Z",
+      "number": 1354,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/serializers.py"
+      ],
+      "test_files": [],
+      "title": "Fix #1353: Update list of empty HTML tags."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "f50ac4702108e90448919d228d465cc192a58936",
+      "mergedAt": "2023-08-11T17:13:49Z",
+      "number": 1373,
+      "other_files": [
+        ".github/workflows/changelog.yml",
+        ".github/workflows/deploy.yml",
+        ".github/workflows/docs.yml",
+        ".github/workflows/process.yml",
+        ".spell-dict",
+        "mkdocs.yml",
+        "pyproject.toml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Refactor changelog"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "8ae73a0580129dfa86e253f337e3da43537104c1",
+      "mergedAt": "2023-08-08T17:50:29Z",
+      "number": 1371,
+      "other_files": [
+        ".github/workflows/process.yml",
+        ".github/workflows/tox.yml",
+        ".github/workflows/version_check.yml",
+        "pyproject.toml",
+        "tox.ini"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [
+        "tests/test_meta.py"
+      ],
+      "title": "Add PY3.12 & PYPY3.10 and drop 3.7"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "fbb34ea825b5c29faf9490ed3bbd3aab0ad22dbe",
+      "mergedAt": "2023-08-07T18:53:50Z",
+      "number": 1370,
+      "other_files": [
+        ".github/workflows/deploy.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Add GitHub Releases action to deploy workflow"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "feature",
+        "extension",
+        "approved"
+      ],
+      "merge_sha": "6662053f15cb94a31bab1ad425d1505b09899e60",
+      "mergedAt": "2023-08-07T15:04:27Z",
+      "number": 1339,
+      "other_files": [
+        "mkdocs.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/toc.py"
+      ],
+      "test_files": [
+        "tests/test_extensions.py"
+      ],
+      "title": "TOC extension: Add new boolean option permalink_prepend"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "47c978d8c18d0cd216bbd67c706a4f7c7cc4e8db",
+      "mergedAt": "2023-08-01T13:57:36Z",
+      "number": 1366,
+      "other_files": [
+        "pyproject.toml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Remove redundant wheel dep from pyproject.toml"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "f99f176d248d0e472b0960d06a7aaf649bb1da25",
+      "mergedAt": "2023-07-25T15:09:31Z",
+      "number": 1363,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.4.4"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "process"
+      ],
+      "merge_sha": "d54b17262b8350ad2107cc859f09393c48f2e608",
+      "mergedAt": "2023-07-25T14:49:21Z",
+      "number": 1362,
+      "other_files": [
+        ".github/workflows/deploy.yml",
+        ".github/workflows/manual_deploy.yml",
+        ".spell-dict",
+        "doc-requirements.txt",
+        "mkdocs.yml",
+        "pyproject.toml",
+        "tox.ini"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Make various documentation related updates."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "ff882617662b522961a1373241409a7fafba926e",
+      "mergedAt": "2023-07-20T18:32:30Z",
+      "number": 1361,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/toc.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_toc.py"
+      ],
+      "title": "Unescape backslash escaped TOC token names"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "d60c16f712e5caf806e3c0ed40eac385a9d2e18a",
+      "mergedAt": "2023-07-19T15:30:57Z",
+      "number": 1359,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/inlinepatterns.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/inline/test_raw_html.py"
+      ],
+      "title": "Unescape any backslash escaped inline raw HTML"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "93054dd9f7e6e2f555537873a3ec76d99e82326a",
+      "mergedAt": "2023-07-17T17:47:25Z",
+      "number": 1356,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/admonition.py"
+      ],
+      "test_files": [],
+      "title": "Fix XML deprecations"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "1337d0891757e192165668d2606db36cf08e65a9",
+      "mergedAt": "2023-06-05T12:58:21Z",
+      "number": 1350,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/admonition.py"
+      ],
+      "test_files": [],
+      "title": "Fixed Python 3.12 DeprecationWarning"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "dba80252f122da11b1d520a2aaee1ba8f553e3bc",
+      "mergedAt": "2023-05-22T15:27:30Z",
+      "number": 1348,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/smarty.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_smarty.py"
+      ],
+      "title": "smarty: Add a special case for 's at the beginning of the token"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "965c06c398a394b1da06651bb4ed62be7609a946",
+      "mergedAt": "2023-05-16T15:42:56Z",
+      "number": 1344,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [
+        "tests/extensions/smarty.html",
+        "tests/extensions/smarty.txt",
+        "tests/test_extensions.py",
+        "tests/test_legacy.py",
+        "tests/test_syntax/extensions/test_smarty.py"
+      ],
+      "title": "Port all smarty tests to the new framework"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "1aa4c3d385a8456397c5189079c90e818fc34a06",
+      "mergedAt": "2023-05-03T19:32:52Z",
+      "number": 1340,
+      "other_files": [
+        "MANIFEST.in"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Include tox.ini in sdist"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "07b8b2c90a92c20fb0740d5527c6a219d2afb7ae",
+      "mergedAt": "2023-04-06T23:21:46Z",
+      "number": 1330,
+      "other_files": [
+        ".pyspelling.yml",
+        ".spell-dict",
+        "checkspelling.sh",
+        "tox.ini"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__main__.py",
+        "markdown/__meta__.py",
+        "markdown/blockparser.py",
+        "markdown/blockprocessors.py",
+        "markdown/core.py",
+        "markdown/extensions/__init__.py",
+        "markdown/extensions/abbr.py",
+        "markdown/extensions/admonition.py",
+        "markdown/extensions/attr_list.py",
+        "markdown/extensions/codehilite.py",
+        "markdown/extensions/def_list.py",
+        "markdown/extensions/extra.py",
+        "markdown/extensions/fenced_code.py",
+        "markdown/extensions/footnotes.py",
+        "markdown/extensions/legacy_attrs.py",
+        "markdown/extensions/legacy_em.py",
+        "markdown/extensions/md_in_html.py",
+        "markdown/extensions/meta.py",
+        "markdown/extensions/nl2br.py",
+        "markdown/extensions/smarty.py",
+        "markdown/extensions/tables.py",
+        "markdown/extensions/toc.py",
+        "markdown/extensions/wikilinks.py",
+        "markdown/htmlparser.py",
+        "markdown/inlinepatterns.py",
+        "markdown/postprocessors.py",
+        "markdown/serializers.py",
+        "markdown/test_tools.py",
+        "markdown/treeprocessors.py",
+        "markdown/util.py"
+      ],
+      "test_files": [
+        "tests/test_apis.py",
+        "tests/test_extensions.py",
+        "tests/test_legacy.py",
+        "tests/test_syntax/blocks/test_html_blocks.py",
+        "tests/test_syntax/extensions/test_attr_list.py",
+        "tests/test_syntax/extensions/test_code_hilite.py",
+        "tests/test_syntax/extensions/test_fenced_code.py",
+        "tests/test_syntax/extensions/test_footnotes.py",
+        "tests/test_syntax/extensions/test_md_in_html.py",
+        "tests/test_syntax/extensions/test_tables.py"
+      ],
+      "title": "Use pyspelling to check spelling."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "be1c2839dd587a858f91c710e56667cba9f5329d",
+      "mergedAt": "2023-03-23T13:13:34Z",
+      "number": 1328,
+      "other_files": [
+        "makefile",
+        "pyproject.toml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Restore console script and bump version to 2.4.3"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "6a85e4d4e28e105d4e772a6c2ab8188ddeba1644",
+      "mergedAt": "2023-03-22T17:04:00Z",
+      "number": 1326,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.4.2"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "process"
+      ],
+      "merge_sha": "b81bf17ef4928039bebd43c4d5426c6ba87e1076",
+      "mergedAt": "2023-03-22T15:42:59Z",
+      "number": 1324,
+      "other_files": [
+        ".github/workflows/deploy.yml",
+        "MANIFEST.in",
+        "makefile",
+        "pyproject.toml",
+        "setup.cfg",
+        "setup.py",
+        "tox.ini"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Switch from setup.py to pyproject.toml"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "4a7b9352d677ae89d4dc89c243148dafac130957",
+      "mergedAt": "2023-01-09T14:21:54Z",
+      "number": 1314,
+      "other_files": [
+        "mkdocs.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Update the year in copyright \u2014 It's 2023!"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "4dab9a7436357173fad08a0f4e67a63daaaa15a6",
+      "mergedAt": "2022-12-09T16:51:34Z",
+      "number": 1313,
+      "other_files": [
+        ".github/workflows/tox.yml",
+        "setup.py",
+        "tox.ini"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Officially support Python 3.11"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "a8ad6fc8ba687736145b5dff3b0c53839d07ef1e",
+      "mergedAt": "2022-12-02T13:41:22Z",
+      "number": 1309,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/core.py",
+        "markdown/util.py"
+      ],
+      "test_files": [],
+      "title": "Consider <html> a block-level HTML element"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "e3604b473f01787e5df0a3fed6c50e3a494c6362",
+      "mergedAt": "2022-11-28T15:29:57Z",
+      "number": 1307,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/codehilite.py"
+      ],
+      "test_files": [],
+      "title": "codehilite: Update Pygments URL"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "4226c1e5fac1d7f627910c6afea36028b20ba5de",
+      "mergedAt": "2022-11-28T15:24:59Z",
+      "number": 1306,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Update documentation in file `toc.md` in `slugify` part."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "939a2fe70580c8e6b7e10af82ebdd6c8c72e019a",
+      "mergedAt": "2022-11-15T16:55:37Z",
+      "number": 1303,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/inlinepatterns.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/inline/test_emphasis.py"
+      ],
+      "title": "Improve standalone * and _ parsing."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "e97ffebc9d22f6dc84087caaf11978d4548c617c",
+      "mergedAt": "2022-08-31T18:04:39Z",
+      "number": 1291,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "fixed docs for output_format"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "eff6c3a0415cb63bc0b38c29b5a7f584619e3c1c",
+      "mergedAt": "2022-07-25T14:08:37Z",
+      "number": 1280,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/codehilite.py",
+        "markdown/extensions/footnotes.py"
+      ],
+      "test_files": [
+        "tests/test_legacy.py"
+      ],
+      "title": "docs: Fix a few typos"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "f588d8b0f2877c6aa5ac352d27c6f37bdbd41869",
+      "mergedAt": "2022-07-15T19:10:52Z",
+      "number": 1276,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.4.1"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "3c5812649fb53ad1e97fb3ef71a79e130b2e0f88",
+      "mergedAt": "2022-07-15T19:00:52Z",
+      "number": 1275,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/htmlparser.py"
+      ],
+      "test_files": [],
+      "title": "Fix import issue with importlib.util"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "a884a99173e44b76d28ffb34f27995aa70e5b938",
+      "mergedAt": "2022-07-15T14:08:12Z",
+      "number": 1273,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.4"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "c0f6e5a31ea8e7fe98910a0523144c2a96fa9bf1",
+      "mergedAt": "2022-07-15T12:38:34Z",
+      "number": 1272,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/toc.py",
+        "markdown/postprocessors.py",
+        "markdown/treeprocessors.py"
+      ],
+      "test_files": [
+        "tests/basic/backlash-escapes.html",
+        "tests/test_syntax/extensions/test_smarty.py"
+      ],
+      "title": "Move backslash unescaping to treeprocessor"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "77fb7f1b51076becff488a9b42ef2883153262a0",
+      "mergedAt": "2022-06-17T12:46:45Z",
+      "number": 1270,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/codehilite.py"
+      ],
+      "test_files": [
+        "tests/basic/markdown-documentation-basics.html",
+        "tests/basic/markdown-documentation-basics.txt"
+      ],
+      "title": "fixed some spelling mistakes,"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "97359a4a93c0158e39f80ba82e8c99db1ffea4d9",
+      "mergedAt": "2022-06-13T14:50:13Z",
+      "number": 1269,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/treeprocessors.py"
+      ],
+      "test_files": [],
+      "title": "Remove redundant lines from PrettifyTreeprocessor"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "a767b2daaad78ba32d45a4f1dabb7c5e218f030a",
+      "mergedAt": "2022-05-27T13:13:09Z",
+      "number": 1260,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__init__.py",
+        "markdown/blockparser.py",
+        "markdown/core.py",
+        "markdown/extensions/__init__.py",
+        "markdown/extensions/smarty.py",
+        "markdown/inlinepatterns.py",
+        "markdown/treeprocessors.py",
+        "markdown/util.py"
+      ],
+      "test_files": [
+        "tests/test_apis.py"
+      ],
+      "title": "Remove previously deprecated objects."
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "dc434df776fe9af36fe07c4e782e51035ce30e1f",
+      "mergedAt": "2022-05-27T13:01:58Z",
+      "number": 1264,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/treeprocessors.py"
+      ],
+      "test_files": [
+        "tests/test_apis.py"
+      ],
+      "title": "Update PrettifyTreeprocessor `<pre><code>` handling (attempt 2)"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "96d27f191bf31e76fca8c4294a3238519d13a631",
+      "mergedAt": "2022-05-25T18:58:04Z",
+      "number": 1262,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/treeprocessors.py"
+      ],
+      "test_files": [],
+      "title": "Add None check to PrettifyTreeprocessor"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "requires-changes",
+        "process"
+      ],
+      "merge_sha": "cebe1de23631a300167445bbb152c31615de9faf",
+      "mergedAt": "2022-05-24T17:12:25Z",
+      "number": 1259,
+      "other_files": [
+        ".coveragerc",
+        ".github/workflows/tox.yml",
+        "setup.py",
+        "tox.ini"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__init__.py",
+        "markdown/__meta__.py",
+        "markdown/pep562.py",
+        "markdown/util.py"
+      ],
+      "test_files": [],
+      "title": "Drop support for PY36"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "e958ec4141be98c7d04622f5f2cad5e60e765e53",
+      "mergedAt": "2022-05-24T13:43:57Z",
+      "number": 1216,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/core.py",
+        "markdown/util.py"
+      ],
+      "test_files": [],
+      "title": "Only enumerate extension entry points when required"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "12c3378ab9a46fae416a7bb5549e3f123a11d22a",
+      "mergedAt": "2022-05-18T18:08:55Z",
+      "number": 1258,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/codehilite.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_code_hilite.py",
+        "tests/test_syntax/extensions/test_fenced_code.py"
+      ],
+      "title": "Pass code block's language to the specified Pygments formatter in CodeHilite"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "7334ecd4c747f9a36351a5073b55c2a606917ef9",
+      "mergedAt": "2022-05-16T18:23:39Z",
+      "number": 1256,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/util.py"
+      ],
+      "test_files": [
+        "tests/test_apis.py"
+      ],
+      "title": "Use `@deprecated` for __setitem__ and __delitem__ of Registry."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "0394b26c61014feea4d5be4f543f2caa7f058b0b",
+      "mergedAt": "2022-05-16T18:23:02Z",
+      "number": 1254,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/util.py"
+      ],
+      "test_files": [
+        "tests/test_apis.py"
+      ],
+      "title": "Use `@deprecated` for Registry.add()"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "feature",
+        "extension",
+        "approved"
+      ],
+      "merge_sha": "9d90d47157f4348ad70f1a070571de87efbc6cbc",
+      "mergedAt": "2022-05-09T12:56:11Z",
+      "number": 1187,
+      "other_files": [
+        ".spell-dict"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/codehilite.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_fenced_code.py"
+      ],
+      "title": "Support for custom Pygments formatter"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "93d17b9cc4a3f53dc2059e44a691a28797422d21",
+      "mergedAt": "2022-05-05T19:53:38Z",
+      "number": 1225,
+      "other_files": [
+        "mkdocs.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/toc.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_toc.py"
+      ],
+      "title": "Support custom CSS class on TOC element"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "feature",
+        "extension",
+        "approved"
+      ],
+      "merge_sha": "efec51ac92059fc5b72f08832b481919a3ded6f3",
+      "mergedAt": "2022-05-05T19:47:59Z",
+      "number": 1218,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/footnotes.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_footnotes.py"
+      ],
+      "title": "Footnotes improvements"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "0f5f8af08b415af7647cbc484f0408695e019d3a",
+      "mergedAt": "2022-05-05T19:35:28Z",
+      "number": 1155,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "fixed link #1154"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "feature",
+        "extension",
+        "confirmed",
+        "approved"
+      ],
+      "merge_sha": "659a43659c6012df8d8ceb4a3681d2ddb1cb7540",
+      "mergedAt": "2022-05-05T19:32:07Z",
+      "number": 1097,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/tables.py"
+      ],
+      "test_files": [
+        "tests/extensions/extra/tables.html",
+        "tests/extensions/extra/tables.txt",
+        "tests/test_legacy.py",
+        "tests/test_syntax/extensions/test_tables.py"
+      ],
+      "title": "Update th/td to use style attribute"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "db98a2632447387cd5c965b324904ee780809b81",
+      "mergedAt": "2022-05-05T19:06:45Z",
+      "number": 1251,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.3.7"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "21ba00c230e41a1de90b4f7608e5133e254ba109",
+      "mergedAt": "2022-05-05T18:01:49Z",
+      "number": 1250,
+      "other_files": [
+        ".github/workflows/process.yml",
+        ".github/workflows/tox.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Add markdown-link-check guthub action."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "ce73b2754fb754c29d719c9980ae2f4aa4912f4d",
+      "mergedAt": "2022-05-04T18:13:57Z",
+      "number": 1248,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/fenced_code.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_fenced_code.py"
+      ],
+      "title": "Ensure fenced code attributes are properly escaped."
+    },
+    {
+      "keep": false,
+      "labels": [
+        "extension",
+        "approved"
+      ],
+      "merge_sha": "ed417a1a555bf2206ceea84ba29ce37322ca8261",
+      "mergedAt": "2022-04-18T13:10:02Z",
+      "number": 1241,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/codehilite.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_code_hilite.py",
+        "tests/test_syntax/extensions/test_fenced_code.py"
+      ],
+      "title": "extensions: copy config dict on each highlighted block"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "f6ca75429562cfa7df333b3529838679e4bfd443",
+      "mergedAt": "2022-04-10T19:13:22Z",
+      "number": 1242,
+      "other_files": [
+        "setup.py"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/blockprocessors.py",
+        "markdown/extensions/__init__.py",
+        "markdown/extensions/extra.py",
+        "markdown/extensions/md_in_html.py",
+        "markdown/test_tools.py",
+        "markdown/treeprocessors.py"
+      ],
+      "test_files": [
+        "tests/test_apis.py",
+        "tests/test_legacy.py"
+      ],
+      "title": "Fix typos and remove trailing spaces"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "383de86c64101b8d14768d9a247c9efc97d703bd",
+      "mergedAt": "2022-03-18T13:41:43Z",
+      "number": 1236,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/blockprocessors.py",
+        "markdown/extensions/__init__.py",
+        "markdown/extensions/codehilite.py",
+        "markdown/extensions/def_list.py",
+        "markdown/extensions/footnotes.py",
+        "markdown/extensions/legacy_attrs.py",
+        "markdown/extensions/legacy_em.py",
+        "markdown/extensions/md_in_html.py",
+        "markdown/extensions/tables.py",
+        "markdown/extensions/toc.py",
+        "markdown/htmlparser.py",
+        "markdown/inlinepatterns.py",
+        "markdown/test_tools.py",
+        "markdown/util.py"
+      ],
+      "test_files": [
+        "tests/test_extensions.py",
+        "tests/test_syntax/blocks/test_blockquotes.py",
+        "tests/test_syntax/blocks/test_headers.py",
+        "tests/test_syntax/blocks/test_html_blocks.py",
+        "tests/test_syntax/extensions/test_code_hilite.py",
+        "tests/test_syntax/extensions/test_def_list.py",
+        "tests/test_syntax/extensions/test_fenced_code.py",
+        "tests/test_syntax/extensions/test_md_in_html.py"
+      ],
+      "title": "[style]: fix various typos in docstrings and comments"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "af38c42706f8dff93694d4a7572003dbd8b0ddc0",
+      "mergedAt": "2022-01-10T18:57:57Z",
+      "number": 1210,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/blockprocessors.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/inline/test_links.py"
+      ],
+      "title": "Disallow square brackets in reference link ids."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "1d41f13c774696d651921601c827ed500e2aa285",
+      "mergedAt": "2021-11-17T15:56:04Z",
+      "number": 1198,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.3.6"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "ff35692c58c3143d3e1ccb7b76b9e3aa1de4ef9a",
+      "mergedAt": "2021-11-17T14:07:10Z",
+      "number": 1197,
+      "other_files": [
+        "setup.py"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "update install requires to drop quotes"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "aab33ac8a27d1d768949db9c1734931e442e0157",
+      "mergedAt": "2021-11-16T15:30:32Z",
+      "number": 1194,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.3.5"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "7919bfd8cf44e4fb50a3ccbd82b725db34b66a08",
+      "mergedAt": "2021-11-16T14:55:59Z",
+      "number": 1193,
+      "other_files": [
+        ".github/workflows/tox.yml",
+        "setup.py",
+        "tox.ini"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/util.py"
+      ],
+      "test_files": [],
+      "title": "Support Python 3.10"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "d1ed480d474e84895749bca1f9c15ea9a0f3ad6a",
+      "mergedAt": "2021-11-03T15:28:06Z",
+      "number": 1188,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/core.py",
+        "markdown/extensions/md_in_html.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_md_in_html.py"
+      ],
+      "title": "Ensure `<summary>` tags are parsed correctly."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "7cff3bd5af4a3ebea608b9fc7c48327d67147db0",
+      "mergedAt": "2021-08-11T17:17:53Z",
+      "number": 1173,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Fix one more misplaced changelog entry"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "9aa4586d92181a07d3c054d81ada9b100c879d68",
+      "mergedAt": "2021-08-11T13:37:44Z",
+      "number": 1165,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/inlinepatterns.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/inline/test_autolinks.py"
+      ],
+      "title": "Require a local-part to be a valid email address in AUTOMAIL_RE."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "850b8a5dba76dc8af4e72f471a6bc4430cc16f89",
+      "mergedAt": "2021-08-09T19:47:30Z",
+      "number": 1171,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Fix changelog entry in wrong place"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "663a64789c18f4c1a4cbfa9c3a8e11043025eab9",
+      "mergedAt": "2021-08-09T14:17:52Z",
+      "number": 1169,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/postprocessors.py"
+      ],
+      "test_files": [],
+      "title": "Re-use compiled regex for block level checks"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "e11cd255cae5fd3c5ef5fdd6352cd28e212fd328",
+      "mergedAt": "2021-08-04T19:47:40Z",
+      "number": 1166,
+      "other_files": [
+        ".gitignore"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/codehilite.py",
+        "markdown/extensions/fenced_code.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_fenced_code.py"
+      ],
+      "title": "Don't process shebangs in codehilite when processing fenced code"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "f0b7f98e62703c7387eb39e02ba2b7fc18615d91",
+      "mergedAt": "2021-08-04T18:26:19Z",
+      "number": 1167,
+      "other_files": [
+        ".github/workflows/tox.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Fix cache error in CI"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "c1724406ae518a4b295406cdb076a5804fee3ef3",
+      "mergedAt": "2021-07-30T13:40:58Z",
+      "number": 1164,
+      "other_files": [
+        "setup.py"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Remove download_url from setup.py"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "4b20c168bc4afa0a3775080d803e38694fac17b3",
+      "mergedAt": "2021-07-27T20:14:58Z",
+      "number": 1161,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/toc.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_toc.py"
+      ],
+      "title": "Better toc detection "
+    },
+    {
+      "keep": false,
+      "labels": [
+        "requires-changes"
+      ],
+      "merge_sha": "6f024f5be53d348b17a5da2c3e9c32c37013efd7",
+      "mergedAt": "2021-07-06T17:40:09Z",
+      "number": 1152,
+      "other_files": [
+        ".github/workflows/tox.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "ci(workflow): add cache to workflows using actions/setup-node"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "docs",
+        "extension"
+      ],
+      "merge_sha": "d0d821ad85a07ca48ba2e03b39493ac92b36e30f",
+      "mergedAt": "2021-07-06T13:29:01Z",
+      "number": 1151,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "document footnote's need for reset() between multiple runs"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "68bba4aa4196c11dea3eb6e794e4da1a64fa0ea9",
+      "mergedAt": "2021-07-01T13:48:56Z",
+      "number": 1149,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/util.py"
+      ],
+      "test_files": [],
+      "title": "Remove SO attributions to sidestep licensing greyness"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "faf73b08bb984669fcba044259f8d67fbfed69ab",
+      "mergedAt": "2021-06-15T15:46:54Z",
+      "number": 1143,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "an enter in the end"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "605c2091603e8cb80580684581796a27fbe35d9c",
+      "mergedAt": "2021-06-01T18:31:33Z",
+      "number": 1139,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__main__.py"
+      ],
+      "test_files": [],
+      "title": "Fix missing space in CLI option help"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "3ea29f9d9b7d201269444dccedc0383065532b7e",
+      "mergedAt": "2021-05-26T21:48:42Z",
+      "number": 1136,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Fix link to extensions tutorial"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "eacff473a2600902c200af8c88446af6c183203f",
+      "mergedAt": "2021-05-07T17:09:21Z",
+      "number": 1130,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/blockprocessors.py",
+        "markdown/extensions/fenced_code.py"
+      ],
+      "test_files": [],
+      "title": "Fix cubic ReDoS in fenced code and references"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "4acb949256adc535d6e6cd84c4fb47db8dda2f46",
+      "mergedAt": "2021-05-02T23:57:44Z",
+      "number": 1128,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/admonition.py"
+      ],
+      "test_files": [],
+      "title": "Fix minor typos for Admonition"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "a11431539d08e14b0bd821ceb101fa59d6a74c8a",
+      "mergedAt": "2021-03-24T18:35:59Z",
+      "number": 1121,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/toc.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_toc.py"
+      ],
+      "title": "toc: Do not remove diacritical marks when `slugify_unicode` is used"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "14c2fa92302084e4850e5323ed56721e43fbbdb9",
+      "mergedAt": "2021-02-24T19:52:47Z",
+      "number": 1109,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.3.4"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "613ad502a4cf2293901e8f67690c198fc22c8f88",
+      "mergedAt": "2021-02-24T19:20:29Z",
+      "number": 1108,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/toc.py",
+        "markdown/test_tools.py"
+      ],
+      "test_files": [
+        "tests/test_extensions.py",
+        "tests/test_syntax/extensions/test_toc.py"
+      ],
+      "title": "Ensure permalinks and ankorlinks are not restricted by toc_depth"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "1858c1b601ead62ed49646ae0d99298f41b1a271",
+      "mergedAt": "2021-02-15T16:17:51Z",
+      "number": 1105,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/inlinepatterns.py"
+      ],
+      "test_files": [],
+      "title": "Fix minor grammatical error"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "79e86a9c6ee163d219a029f71eb95d209117c564",
+      "mergedAt": "2021-02-06T23:40:31Z",
+      "number": 1104,
+      "other_files": [
+        "setup.py"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Replace links to freewisdom.org"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "0e6dc4c4f5dc8d6691eb95549657034f6d9abcb6",
+      "mergedAt": "2021-02-05T20:25:45Z",
+      "number": 1102,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/blockprocessors.py",
+        "markdown/extensions/admonition.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_admonition.py"
+      ],
+      "title": "Fix a case where content under admonitions weren't dettabbed properly"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "49e1d29d791926229e2bbafd8132666d74d14883",
+      "mergedAt": "2021-01-28T19:12:07Z",
+      "number": 1099,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Add a small HtmlStash example to docs"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "12be7c9a30247b1df9a211a4cc90dfb9aa136fae",
+      "mergedAt": "2020-12-30T14:09:46Z",
+      "number": 1092,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/admonition.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_admonition.py"
+      ],
+      "title": "Don't wrongly discard text immediately before an admonition"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "4b836201f0dbf1ce763dae3688dee38f1a39a558",
+      "mergedAt": "2020-12-21T19:19:16Z",
+      "number": 1090,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/treeprocessors.py"
+      ],
+      "test_files": [],
+      "title": "Optimize away a `len` call in InlineProcessor"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "docs"
+      ],
+      "merge_sha": "ca43456f901abc3706f29f12c3c67ab5c5c4d264",
+      "mergedAt": "2020-12-08T18:27:17Z",
+      "number": 1087,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Replace effbot.org links"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "5a7bbaf4c00224a393ddc818b7fc1917c8064840",
+      "mergedAt": "2020-12-08T16:30:46Z",
+      "number": 1086,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/postprocessors.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_html_blocks.py"
+      ],
+      "title": "Use simplified regex for html placeholders"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "docs"
+      ],
+      "merge_sha": "8e7528fa5c98bf4652deb13206d6e6241d61630b",
+      "mergedAt": "2020-12-01T00:00:40Z",
+      "number": 1078,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Add quick start documentation"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "1279074ea97807c0131a2b82893189bc07bf2dd8",
+      "mergedAt": "2020-11-23T18:11:22Z",
+      "number": 1072,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/md_in_html.py",
+        "markdown/htmlparser.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_html_blocks.py"
+      ],
+      "title": "Properly parse unclosed tags in code spans"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "82ac9056350e67411cdb1da34363950b1e18a271",
+      "mergedAt": "2020-11-19T19:51:58Z",
+      "number": 1071,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/md_in_html.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_md_in_html.py"
+      ],
+      "title": "Properly parse processing instructions in md_in_html"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "work-in-progress"
+      ],
+      "merge_sha": "81cc5b8bf1ad2a44b0a042d059caab3ed802ed33",
+      "mergedAt": "2020-11-18T18:33:21Z",
+      "number": 1069,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/md_in_html.py",
+        "markdown/htmlparser.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_md_in_html.py"
+      ],
+      "title": "Properly parse code spans in md_in_html"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "447da662b0c9548941a44a911e45c7cf6ad32861",
+      "mergedAt": "2020-10-25T20:19:55Z",
+      "number": 1057,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.3.3"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "11c9e179390ba4e3fbc5ed35b9af16ea93f7d5ca",
+      "mergedAt": "2020-10-25T01:34:52Z",
+      "number": 1054,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/md_in_html.py",
+        "markdown/htmlparser.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_html_blocks.py",
+        "tests/test_syntax/extensions/test_md_in_html.py"
+      ],
+      "title": "Fix issues related to hr tags"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "18b17e1bf5efa22ed06f09df14cc4c3ff8d7b5f8",
+      "mergedAt": "2020-10-24T21:36:54Z",
+      "number": 1056,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/blockprocessors.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_hr.py"
+      ],
+      "title": "Avoid catastrophic backtracking in `hr` regex"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "897c8541998cdbd0499b04942244f7fdf1191a6c",
+      "mergedAt": "2020-10-23T15:58:20Z",
+      "number": 1051,
+      "other_files": [
+        ".github/workflows/process.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Add require_changelog workflow action"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "2a883a2931fd9cec63ec245c080760a15460a72c",
+      "mergedAt": "2020-10-21T17:09:15Z",
+      "number": 1050,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/md_in_html.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_md_in_html.py"
+      ],
+      "title": "Ensure when tag text is None that it is converted to empty string"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "6b6cd8bc2f0a870ed309f8b8036492af535e75a1",
+      "mergedAt": "2020-10-20T18:06:49Z",
+      "number": 1048,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/core.py",
+        "markdown/extensions/md_in_html.py",
+        "markdown/util.py"
+      ],
+      "test_files": [],
+      "title": "Unify all block-level tags."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "56b03b21f50d2b28b7ab87df7d8015e1f1b62184",
+      "mergedAt": "2020-10-19T18:40:46Z",
+      "number": 1046,
+      "other_files": [
+        ".github/workflows/manual_deploy.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.3.2"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "2766698ac88ae9218d41b3ca1d9fbd4b4bd105e5",
+      "mergedAt": "2020-10-19T18:07:46Z",
+      "number": 1044,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/md_in_html.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_md_in_html.py"
+      ],
+      "title": "Completes pull #1043 which fixes #1040"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "607a091918004c4ca10fb621e53a09a00b8d299b",
+      "mergedAt": "2020-10-14T19:21:45Z",
+      "number": 1042,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/md_in_html.py",
+        "markdown/postprocessors.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_md_in_html.py"
+      ],
+      "title": "Account for Etree Elements in HTML Stash"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "b4a399ca1a39244a84a2dda0ee3fa2d8f17916fa",
+      "mergedAt": "2020-10-12T19:57:08Z",
+      "number": 1039,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.3.1"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "5fdf7d47aa90a0983fa356b577a2ff5e16e68147",
+      "mergedAt": "2020-10-12T18:17:04Z",
+      "number": 1038,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/htmlparser.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_html_blocks.py"
+      ],
+      "title": "Correctly parse raw `script` and `style` tags."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "e02ed390666930ce8640d4cebcac51059e9a34d8",
+      "mergedAt": "2020-10-08T20:08:14Z",
+      "number": 1035,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [
+        "tests/test_syntax/extensions/test_code_hilite.py",
+        "tests/test_syntax/extensions/test_fenced_code.py"
+      ],
+      "title": "Skip tests with pygments version mismatch."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "6525e21c7f4fc7533e7135bd880d9ddeaf6bd817",
+      "mergedAt": "2020-10-08T18:38:17Z",
+      "number": 1034,
+      "other_files": [
+        "tox.ini"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/test_tools.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_fenced_code.py"
+      ],
+      "title": "Some test tweaks."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "c0b1dc5d315624799ac1ba380eced9838e7f4bca",
+      "mergedAt": "2020-10-08T17:18:28Z",
+      "number": 1033,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/fenced_code.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_fenced_code.py"
+      ],
+      "title": "Ensure consistent handling of classes by fenced_code and codehilite"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "c2904eac1a6daf8a3aaef6af0791b101e1971544",
+      "mergedAt": "2020-10-07T14:06:56Z",
+      "number": 1031,
+      "other_files": [
+        "tox.ini"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [
+        "tests/test_syntax/extensions/test_code_hilite.py",
+        "tests/test_syntax/extensions/test_fenced_code.py"
+      ],
+      "title": "Update tests for pygments-2.7.1"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "b8c6a76a97c46ae8b7b64236acfa420d7ea03344",
+      "mergedAt": "2020-10-06T18:17:24Z",
+      "number": 1027,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.3."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "f4b936b4125719a6bcc7c7859e08b2da720892de",
+      "mergedAt": "2020-10-06T17:23:33Z",
+      "number": 1026,
+      "other_files": [
+        ".github/workflows/tox.yml",
+        "setup.py",
+        "tox.ini"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Add PY39 support and drop PY35"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "feature",
+        "extension",
+        "requires-changes"
+      ],
+      "merge_sha": "2e0962ef1412b0cd566331954aff82711ce93acf",
+      "mergedAt": "2020-10-01T18:54:38Z",
+      "number": 970,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/toc.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_toc.py"
+      ],
+      "title": "Support unicode ids in toc"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "90e750b1f4fa8d150d7b5a4709858c786f2794dd",
+      "mergedAt": "2020-09-17T13:59:47Z",
+      "number": 1023,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Document passing configuration options to Extra."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "c99de368726023adba2725d9d0dffff16dec9350",
+      "mergedAt": "2020-09-11T00:22:19Z",
+      "number": 1021,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Update information about richleland/pygments-css. "
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "f6c2fe9a218ecf2bcf39a89e7f91d847228ea0ae",
+      "mergedAt": "2020-08-24T17:53:00Z",
+      "number": 1016,
+      "other_files": [
+        "setup.py"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Add Markdown text processing classifier to setup"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "370e17b3923d7d8f4709652bc24b695271a0210d",
+      "mergedAt": "2020-07-27T12:52:58Z",
+      "number": 1007,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/def_list.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_def_list.py"
+      ],
+      "title": "Fix complex scenarios with definition, ordered, and unordered lists"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "work-in-progress"
+      ],
+      "merge_sha": "611cf6d98297f8cb79c06d2c785c885b88a12cf0",
+      "mergedAt": "2020-07-26T13:10:46Z",
+      "number": 1006,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/admonition.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_admonition.py"
+      ],
+      "title": "Fix complex scenarios with lists and admonitions"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "be7ba7bfa17e7cb0c795e101662d1e490334ec84",
+      "mergedAt": "2020-07-01T14:18:29Z",
+      "number": 995,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/blockprocessors.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_hr.py"
+      ],
+      "title": "Fix HR which follows stromg em."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "a4b6ec9fcea353dd6f1c509ad6834aa6fd10564d",
+      "mergedAt": "2020-07-01T13:48:52Z",
+      "number": 994,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/inlinepatterns.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/inline/test_images.py"
+      ],
+      "title": "Support short reference image links."
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "2164c4b4752b9061c742326ea0413719333058fc",
+      "mergedAt": "2020-06-30T18:36:02Z",
+      "number": 989,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/attr_list.py"
+      ],
+      "test_files": [
+        "tests/extensions/extra/tables_and_attr_list.html",
+        "tests/extensions/extra/tables_and_attr_list.txt",
+        "tests/test_legacy.py",
+        "tests/test_syntax/extensions/test_attr_list.py"
+      ],
+      "title": "Tune attr list regex"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "071c4f1420ac3c80ad621522b9996bcc1cd94bcf",
+      "mergedAt": "2020-06-29T17:35:18Z",
+      "number": 990,
+      "other_files": [
+        ".spell-dict"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/codehilite.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_code_hilite.py"
+      ],
+      "title": "Fix unescaping of HTML characters <> in CodeHilite."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "570625884328ea3c71000391de77776691074033",
+      "mergedAt": "2020-06-29T17:32:46Z",
+      "number": 991,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/blockprocessors.py",
+        "markdown/test_tools.py",
+        "markdown/util.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/blocks/test_blockquotes.py"
+      ],
+      "title": "Limit depth of blockquotes using Python's recursion limit."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "ee85eb58d092758a32892b8db3c3e3b06bf4e576",
+      "mergedAt": "2020-06-25T15:28:23Z",
+      "number": 987,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Clarify attr_list docs"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "dbb9b3d766e847f1909fa0c92c6b997f0e7c868d",
+      "mergedAt": "2020-06-22T14:35:16Z",
+      "number": 984,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/legacy_em.py",
+        "markdown/inlinepatterns.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_legacy_em.py",
+        "tests/test_syntax/inline/test_emphasis.py"
+      ],
+      "title": "Fix issues with complex emphasis"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "a06659b62209de98cbc23715addb2b768a245788",
+      "mergedAt": "2020-06-17T18:14:54Z",
+      "number": 981,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.3.dev0."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "5891418956d08ea3ddcbf65281e6882c7e3d9662",
+      "mergedAt": "2020-06-12T22:36:16Z",
+      "number": 978,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/core.py"
+      ],
+      "test_files": [],
+      "title": "Fix exception cause in core.py"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "142842c55b63224682d0d8442b15a1825d86d7c4",
+      "mergedAt": "2020-05-22T13:40:19Z",
+      "number": 973,
+      "other_files": [
+        ".github/workflows/tox.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Allow checklinks check to fail."
+    },
+    {
+      "keep": false,
+      "labels": [
+        "process"
+      ],
+      "merge_sha": "b7d64294c45104436d305b6c70a6c879928e73cd",
+      "mergedAt": "2020-05-21T17:54:39Z",
+      "number": 971,
+      "other_files": [
+        ".github/workflows/deploy.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Add deploy workflow"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "92ac78ba3261b1b3d61351ec8a999f5e5aa96ee4",
+      "mergedAt": "2020-05-21T17:52:21Z",
+      "number": 972,
+      "other_files": [
+        "setup.py"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Add project urls"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "dc8583916a4c78feebdca4e93509dbfc439751c0",
+      "mergedAt": "2020-05-18T20:11:58Z",
+      "number": 969,
+      "other_files": [
+        "setup.py"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Use README.md for long_description."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "7d978e13c3762bb58005e7f36c0514b64a1c5005",
+      "mergedAt": "2020-05-18T18:39:23Z",
+      "number": 968,
+      "other_files": [
+        ".github/workflows/tox.yml"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Add push trigger to tox workflow."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "05fdf31de983e8b939ad2e47a705f5bdb8244183",
+      "mergedAt": "2020-05-14T23:39:13Z",
+      "number": 967,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/def_list.py",
+        "markdown/extensions/footnotes.py",
+        "markdown/treeprocessors.py"
+      ],
+      "test_files": [],
+      "title": "Document limitations of attr_list extension."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "3011be524248dc354c8c4209f8b539cfcff7e8bc",
+      "mergedAt": "2020-05-11T21:03:37Z",
+      "number": 962,
+      "other_files": [
+        "setup.py"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Fix importlib-metadata requirement name for Python < 3.8"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "714d47e8a0cab29545c88354dc8abedbd98fa962",
+      "mergedAt": "2020-05-09T04:09:14Z",
+      "number": 958,
+      "other_files": [
+        ".github/workflows/tox.yml",
+        ".travis.yml",
+        "tox.ini"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Switch to GitHub Action from Travis"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "7df1ed30d98cdc1316ec8da150644d957f1c6303",
+      "mergedAt": "2020-05-08T17:22:48Z",
+      "number": 957,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.2.2"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "3e69f18d426295f513b935fb89d22770014cea45",
+      "mergedAt": "2020-05-08T17:09:37Z",
+      "number": 956,
+      "other_files": [
+        ".spell-dict"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Documentation cleanup."
+    },
+    {
+      "keep": false,
+      "labels": [
+        "work-in-progress"
+      ],
+      "merge_sha": "a6052658fbad43b7636f97685cace2adc736b7fa",
+      "mergedAt": "2020-05-08T01:19:47Z",
+      "number": 955,
+      "other_files": [
+        ".travis.yml",
+        "checklinks.sh",
+        "tox.ini"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Add checklinks tox env and shell script."
+    },
+    {
+      "keep": false,
+      "labels": [
+        "docs",
+        "approved"
+      ],
+      "merge_sha": "375db8ce0764864db6c7f76268592bc726ace33c",
+      "mergedAt": "2020-05-07T18:46:20Z",
+      "number": 946,
+      "other_files": [
+        ".spell-dict"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Extension Api doc"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "requires-changes"
+      ],
+      "merge_sha": "82d2b253ca0943102a332e476f2b49a5139918fd",
+      "mergedAt": "2020-04-27T17:31:15Z",
+      "number": 948,
+      "other_files": [
+        "setup.py"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [
+        "tests/test_meta.py"
+      ],
+      "title": "Avoid importing packaging or pkg_resources for version validation"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "requires-changes"
+      ],
+      "merge_sha": "7daa6740e143aea914bf81f5f843eb8c5562f2ba",
+      "mergedAt": "2020-04-19T22:29:29Z",
+      "number": 939,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/__init__.py",
+        "markdown/util.py"
+      ],
+      "test_files": [
+        "tests/test_apis.py"
+      ],
+      "title": "extend_markdown() TypeErrors swallowed because of deprecation test."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "bbfdd5548d7930a281dc4f70a2ed6d80ed266bf9",
+      "mergedAt": "2020-04-19T18:30:57Z",
+      "number": 945,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [
+        "tests/basic/markdown-documentation-basics.html",
+        "tests/basic/markdown-documentation-basics.txt",
+        "tests/basic/markdown-syntax.html",
+        "tests/basic/markdown-syntax.txt",
+        "tests/extensions/extra/markdown-syntax.html",
+        "tests/extensions/extra/markdown-syntax.txt",
+        "tests/extensions/toc.html",
+        "tests/extensions/toc.txt",
+        "tests/pl/Tests_2004/Markdown Documentation - Basics.html",
+        "tests/pl/Tests_2004/Markdown Documentation - Basics.text",
+        "tests/pl/Tests_2004/Markdown Documentation - Syntax.html",
+        "tests/pl/Tests_2004/Markdown Documentation - Syntax.text",
+        "tests/pl/Tests_2007/Markdown Documentation - Basics.html",
+        "tests/pl/Tests_2007/Markdown Documentation - Basics.text",
+        "tests/pl/Tests_2007/Markdown Documentation - Syntax.html",
+        "tests/pl/Tests_2007/Markdown Documentation - Syntax.text"
+      ],
+      "title": "Typo"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "102e01c2462f20fdd29073bc0b1fe2252b517add",
+      "mergedAt": "2020-04-18T22:41:21Z",
+      "number": 943,
+      "other_files": [
+        "setup.py"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/core.py",
+        "markdown/util.py"
+      ],
+      "test_files": [],
+      "title": "Load entry_points once using importlib.metadata."
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "ada40c6619fd0be740af646b043937e560716c95",
+      "mergedAt": "2020-04-06T15:40:57Z",
+      "number": 934,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/toc.py"
+      ],
+      "test_files": [
+        "tests/test_syntax/extensions/test_toc.py"
+      ],
+      "title": "TOC fix for AtomicString handling"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "7c595e28491d3cca28bc9901bb099bca8bcf4626",
+      "mergedAt": "2020-04-06T00:57:31Z",
+      "number": 933,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/postprocessors.py"
+      ],
+      "test_files": [],
+      "title": "Revert: Use simplified regex for html placeholders"
+    },
+    {
+      "keep": false,
+      "labels": [
+        "approved"
+      ],
+      "merge_sha": "c5f1395a944e76e95250740452706f6b16830cae",
+      "mergedAt": "2020-03-30T17:15:32Z",
+      "number": 928,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/postprocessors.py"
+      ],
+      "test_files": [],
+      "title": "Use simplified regex for html placeholders"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "c116cfcca8bf610b643cbc7eafe9228f7a832fc3",
+      "mergedAt": "2020-03-23T00:29:27Z",
+      "number": 924,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/codehilite.py"
+      ],
+      "test_files": [],
+      "title": "Fixed typos in extensions/codehilite.py"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "4e91681a75d084f019bd26f0c01b7282570e0f20",
+      "mergedAt": "2020-03-11T12:49:34Z",
+      "number": 919,
+      "other_files": [
+        "setup.cfg"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Ensure bdist_wheel no longer creates a universal wheel"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "890314909ad21547f14f298e159fd61bed757d50",
+      "mergedAt": "2020-02-22T00:09:18Z",
+      "number": 914,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/test_tools.py"
+      ],
+      "test_files": [],
+      "title": "Fix simple typo: wihtout -> without"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "c282d46a65996f38cfc66f01c2cfced0cddd9e57",
+      "mergedAt": "2020-02-12T20:40:17Z",
+      "number": 911,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.2.1"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "74c0166c6903b07b3b2b9cbba36705d1414cbaf7",
+      "mergedAt": "2020-02-12T20:28:52Z",
+      "number": 907,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/toc.py"
+      ],
+      "test_files": [
+        "tests/test_extensions.py"
+      ],
+      "title": "Fix escaping of HTML special chars (<, >, &) in `.toc_tokens`"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "1de3083d82a5245015f0f0b9471a965916134d6d",
+      "mergedAt": "2020-02-08T20:59:49Z",
+      "number": 908,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.2.1.dev0."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "fac5b9531416890a0d1d951d18fd30333bb2f7c1",
+      "mergedAt": "2020-02-07T00:10:50Z",
+      "number": 904,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/__meta__.py"
+      ],
+      "test_files": [],
+      "title": "Bump version to 3.2.0."
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "2a1963b019ab3a35f93a26be53210b3bf194dbe0",
+      "mergedAt": "2020-02-06T16:41:17Z",
+      "number": 903,
+      "other_files": [
+        ".spell-dict"
+      ],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [],
+      "test_files": [],
+      "title": "Link test tools and development env documentation."
+    },
+    {
+      "keep": false,
+      "labels": [
+        "core",
+        "requires-changes"
+      ],
+      "merge_sha": "a2e4788f8d1850f59699ce0ab500688031ea1571",
+      "mergedAt": "2020-02-03T19:38:23Z",
+      "number": 902,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/blockparser.py",
+        "markdown/blockprocessors.py",
+        "markdown/extensions/abbr.py",
+        "markdown/extensions/admonition.py",
+        "markdown/extensions/def_list.py",
+        "markdown/extensions/footnotes.py",
+        "markdown/extensions/md_in_html.py",
+        "markdown/extensions/tables.py",
+        "markdown/extensions/toc.py",
+        "markdown/extensions/wikilinks.py",
+        "markdown/inlinepatterns.py",
+        "markdown/serializers.py",
+        "markdown/treeprocessors.py",
+        "markdown/util.py"
+      ],
+      "test_files": [
+        "tests/test_apis.py"
+      ],
+      "title": "Simplify xml.etree.ElementTree loading"
+    },
+    {
+      "keep": false,
+      "labels": [],
+      "merge_sha": "ccf56edd1404c828c8c2f4e5492ae854e3b06dd7",
+      "mergedAt": "2020-01-31T16:08:50Z",
+      "number": 901,
+      "other_files": [],
+      "reason": "filter 2: merged outside the window",
+      "source_files": [
+        "markdown/extensions/toc.py"
+      ],
+      "test_files": [
+        "tests/test_extensions.py"
+      ],
+      "title": "Don't emit stashed HTML tag placeholders in `.toc_tokens`"
+    }
+  ],
+  "kept": 19,
+  "rule": {
+    "default_branch": "master",
+    "max_source_files": 1,
+    "source_prefix": "markdown/",
+    "title_regex": "(?i)\\bfix(e[sd])?\\b",
+    "window": [
+      "2025-11-29T00:00:00Z",
+      "2026-11-29T06:30:00Z"
+    ]
+  },
+  "total_prs_surveyed": 300
+}

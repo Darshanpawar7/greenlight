@@ -1,0 +1,19 @@
+{
+  "id": "markdown-1649",
+  "upstream": "Python-Markdown/markdown",
+  "pr": 1649,
+  "pr_url": "https://github.com/Python-Markdown/markdown/pull/1649",
+  "title": "Fix inline HTML case",
+  "fix_sha": "7a29324e03725fe279790c2f59d13ebda0eecbe1",
+  "parent_sha": "30025751dcb06d348ed046c47b84cb26c72be0f6",
+  "source_files": [
+    "markdown/inlinepatterns.py"
+  ],
+  "test_files": [
+    "tests/test_syntax/inline/test_raw_html.py"
+  ],
+  "test_command": "python -m pytest -q -rfE -p no:cacheprovider tests/test_syntax/inline/test_raw_html.py",
+  "failing_before": [],
+  "seconds": 0,
+  "notes": ""
+}
