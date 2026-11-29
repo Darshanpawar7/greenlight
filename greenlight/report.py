@@ -60,7 +60,16 @@ def green_report(run: "Run", risks) -> str:
 
 
 def diagnosis_report(run: "Run", verdict: str, head: "TestRun", risks) -> str:
-    if verdict == "flaky":
+    if verdict == "flaky" and run.flake_kind == "order_dependent":
+        text = (f"### 🔗 Greenlight: the test depends on other tests, not this change\n\nThe build failed ({_tests(head)}). "
+                "Greenlight ran that test on its own and it passed. It then ran the whole suite a second time and the "
+                "same test failed again. So the test passes or fails depending on what ran before it: "
+                "another test leaves some shared state behind (a registry, a global, a file) that this test does not expect. "
+                "That is a problem in the tests, not in the code under review, so Greenlight did not change anything "
+                "(it fixes code, not tests). The usual fix is to make the test independent: reset the shared state "
+                "in a fixture, so every test starts clean. Until then it can fail whenever the test order changes "
+                "or the suite is split across CI machines.")
+    elif verdict == "flaky":
         text = (f"### 🔁 Greenlight: flaky test, not this change\n\nThe build failed ({_tests(head)}), "
                 "but the same tests passed when run again on the same code. Greenlight did not change anything. "
                 "Re-run the build; if it keeps happening, the test needs fixing.")
