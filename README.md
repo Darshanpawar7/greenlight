@@ -285,7 +285,8 @@ together with `GITEA_PUBLIC_URL` and `GREENLIGHT_DASHBOARD_PORT` in `.env`.
 - **Forks:** when it can't push to a fork's branch, it posts the verified fix as a suggested diff instead.
 - **Flaky detection is a small check, not a statistical one.** It re-runs the failing tests once (and the whole suite
   once more for a single failing test). A test that fails rarely can still look like a real failure, and an
-  order-dependent test among several failing tests is reported as an ordinary flake.
+  order-dependent test among several failing tests is reported as an ordinary flake. (The order-dependent demo was
+  named correctly in 10 of 10 repeat runs on 29 Nov; their traces are in `traces/dev/`.)
 
 ## Inside
 
