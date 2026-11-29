@@ -159,8 +159,10 @@ greenlight bench run      # opens the nine pull requests one by one while `green
 </details>
 
 **What a test run costs:** with Claude Opus 5.5 (the default when its key is set), $0.02–0.13 per pull request in the
-runs above, and $0 for pull requests that only need a review. With Gemini's free tier it's $0, within Google's rate
-limits. Every run is capped in code at **$0.50**, 30 model turns and 15 minutes, with a total cap of $30.
+runs above, and $0 for pull requests that only need a review. With Gemini's free tier it's $0, but on 29 Nov Google
+often answered "overloaded" (HTTP 503) or ran out of free quota, and a run then stops cleanly with an error status. If
+that happens, try another model with `GREENLIGHT_GEMINI_MODEL` in `.env`, or set both keys: Greenlight then switches to
+the other provider by itself. Every run is capped in code at **$0.50**, 30 model turns and 15 minutes, with a total cap of $30.
 
 More commands: `greenlight doctor` (checks setup), `greenlight replay <run-id>` (reads a run back and verifies its
 hash chain), `greenlight receipt <repo> <sha>` (checks a fix commit against its trace), `greenlight stop` (kill
