@@ -35,6 +35,7 @@ Nothing below depends on the model following instructions. The model can ask for
 | Fixed risk rules | `review.assess` | High-risk diffs (CI changes, install scripts, `env` exfiltration, `curl \| sh`, hidden Unicode) get a warning status and line notes, so a person looks before merging. |
 | Budgets | `runner.Run.check_budget` | Per run: $0.50, 30 model turns, 15 minutes. In total: $30 (`state/runs.json`). When a limit is hit, the run stops cleanly and says so in the commit status. |
 | Rate limits | `runner.Run.post_comment` | At most 6 comments per PR per hour. Each head commit is handled once, and the agent never reviews its own commits. |
+| No fallback to a stored login | `gitops.Repo` | git always runs with every credential helper switched off and `GCM_INTERACTIVE=never`, so a refused token makes git fail instead of quietly using a login saved on the machine. |
 | Crash safety | `runner.Run.execute` | Any error ends the run with an `error` status that names the problem, without crashing the watcher. |
 
 ## The sandbox
