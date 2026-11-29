@@ -133,6 +133,7 @@ class Run:
         self.test_runs: list[TestRun] = []
         self.actions: list[dict] = []
         self.proof: dict = {}
+        self.flake_kind = ""  # "order_dependent" or "intermittent", set by diagnose
         self.in_flight = "nothing"  # what the run is waiting on right now; recorded if the kill switch fires
 
     # ------------------------------------------------------------------ util
@@ -281,9 +282,18 @@ class Run:
         """Flaky? Already broken on the base branch? Returns an outcome, or None to go on fixing."""
         selectors = list(dict.fromkeys(s for s in (selector_from_failure(f) for f in head_run.failed[:10]) if s))
         if selectors:
-            rerun = await self.run_tests(" ".join(selectors[:1]) if len(selectors) == 1 else "", head_run.env if head_run.env != {"CI": "true", "TZ": "UTC"} else None, label="flake-check")
+            env = head_run.env if head_run.env != {"CI": "true", "TZ": "UTC"} else None
+            rerun = await self.run_tests(" ".join(selectors[:1]) if len(selectors) == 1 else "", env, label="flake-check")
             if rerun.green:
-                self.emit("decision", "diagnose", decision="flaky", reason="the failing tests passed when run again unchanged")
+                self.flake_kind = "intermittent"
+                if len(selectors) == 1:
+                    # It passed alone. One more full run: if it fails again, it depends on another test.
+                    again = await self.run_tests("", env, label="flake-check-suite")
+                    if head_run.failed[0] in again.failed:
+                        self.flake_kind = "order_dependent"
+                reason = ("the failing test passed on its own but failed again in a second full run, so it depends on state another test leaves behind"
+                          if self.flake_kind == "order_dependent" else "the failing tests passed when run again unchanged")
+                self.emit("decision", "diagnose", decision="flaky", flake_kind=self.flake_kind, reason=reason)
                 return "flaky"
         await self.repo.checkout(self.pr.base_sha)
         base_run = await self.run_tests(env=self.ci_env or None, label="base-branch")
@@ -549,7 +559,8 @@ class Run:
             verdict = await self.diagnose(head)
             if verdict in ("flaky", "pre_existing"):
                 await self.post_comment(report.diagnosis_report(self, verdict, head, risks))
-                await self.set_status(pr.head_sha, "failure", "Flaky test, not this change" if verdict == "flaky" else "Already failing on the base branch")
+                await self.set_status(pr.head_sha, "failure", ("Test fails only after other tests (order-dependent), not a code bug" if self.flake_kind == "order_dependent"
+                                                          else "Flaky test, not this change") if verdict == "flaky" else "Already failing on the base branch")
                 return verdict, "", ""
         finished, verified = await self.fix_loop(intake, head if not head.green else None, mismatch)
         lines = commentable_lines(files)

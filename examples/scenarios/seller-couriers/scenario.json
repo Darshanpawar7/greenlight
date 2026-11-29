@@ -1,0 +1,8 @@
+{
+ "repo": "acme/shiptime",
+ "branch": "seller-couriers",
+ "author": "alice",
+ "title": "Let sellers add their own couriers",
+ "body": "Sellers who ship with a local courier could not use it at checkout.\n\nThis adds `shiptime.couriers`, a small registry with a few default couriers. `register(name, transit_days)` adds one, `transit_days(name)` looks one up, and `known_couriers()` lists them sorted by name. Tests added for registering a courier and for the default list at checkout.\n\nTested locally.",
+ "commit_message": "Add a courier registry sellers can extend"
+}
