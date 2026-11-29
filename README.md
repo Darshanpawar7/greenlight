@@ -15,7 +15,9 @@ person needs to decide.
 
 <img src="docs/img/greenlight-run.gif" alt="Greenlight's live dashboard fixing a real cve-bin-tool bug: 2 failing tests reproduced, the fix written, then verified and proven, and pushed with a receipt" width="100%">
 
-<sub>A real, unattended run on a real bug, sped up. The demo video (2 min 40 s) is linked below once uploaded.</sub>
+<sub>A real, unattended run on a real bug, sped up.</sub>
+
+**▶ [Watch the demo video (2 min 37 s)](https://www.youtube.com/watch?v=CtH01TA7VF0)**: a real cve-bin-tool bug fixed and proven live, the nine real bugs, the Trap Pack, and the kill switch pressed mid-run.
 
 </div>
 
