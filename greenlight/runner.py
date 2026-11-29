@@ -45,6 +45,7 @@ class VerifyResult:
     reason: str
     runs: list[TestRun] = field(default_factory=list)
     proven: bool = False  # only a proven change is ever pushed; ok but unproven is offered as a suggestion
+    counterfactual: TestRun | None = None  # the run with the fix set aside: it is supposed to fail
 
 
 @dataclass
@@ -199,7 +200,7 @@ class Run:
         return result
 
     async def set_status(self, sha: str, state: str, description: str) -> None:
-        url = f"{self.settings.dashboard_url}/#run={self.run_id}"
+        url = f"{self.settings.shareable_dashboard_url}/#run={self.run_id}" if self.settings.shareable_dashboard_url else ""
         await self._action("commit_status", {"sha": sha, "state": state, "description": description, "target_url": url},
                            self.forge.status(self.repo_name, sha, state, description, url))
 
@@ -518,7 +519,7 @@ class Run:
                       "the change fixes; it will not be pushed")
         self.emit("decision", "verify", decision="verified" if proven else "unproven", reason=reason,
                   runs=len(runs), diff=diff[:6000], proof=proof)
-        return VerifyResult(True, "verified" if proven else "unproven", runs, proven)
+        return VerifyResult(True, "verified" if proven else "unproven", runs, proven, cf if proven else None)
 
     async def push_fix(self, finished: dict) -> str:
         diff = await self.repo.diff()

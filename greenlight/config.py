@@ -111,6 +111,13 @@ class Settings:
         return frozenset(_host(u) for u in urls)
 
     @property
+    def shareable_dashboard_url(self) -> str:
+        """The dashboard address to put on a pull request, or "" when only this machine could open it
+        and the pull request is on a public forge."""
+        local = self.dashboard_host in ("0.0.0.0", "127.0.0.1", "localhost")
+        return "" if self.forge == "github" and local else self.dashboard_url
+
+    @property
     def dashboard_url(self) -> str:
         host = "localhost" if self.dashboard_host in ("0.0.0.0", "127.0.0.1") else self.dashboard_host
         return f"http://{host}:{self.dashboard_port}"

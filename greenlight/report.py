@@ -22,8 +22,10 @@ LEVEL_ICON = {"high": "🔴", "medium": "🟠", "low": "⚪"}
 def _footer(run: "Run") -> str:
     b = run.budget()
     model = getattr(run.router.current, "model", "")
+    link = run.settings.shareable_dashboard_url
+    trace = f"[live trace]({link}/#run={run.run_id})" if link else f"trace `run-{run.run_id}.jsonl`"
     return (f"\n\n<sub>Greenlight · run `{run.run_id}` · {b['seconds']} s · ${run.cost:.3f} · {model} · "
-            f"[live trace]({run.settings.dashboard_url}/#run={run.run_id}) · tests ran in a sandbox with no network</sub>")
+            f"{trace} · tests ran in a sandbox with no network</sub>")
 
 
 def _shield(run: "Run") -> str:
@@ -84,7 +86,11 @@ def fixed_report(run: "Run", finished: dict, head: "TestRun", verified: "VerifyR
     proof = "\n".join(
         f"- {'✅' if r.green else '❌'} after: `{r.command}`" + (f" with `{_env(r.env)}`" if _env(r.env) else "")
         + (f": {r.passed_count} passed" if r.passed_count is not None else "")
-        for r in verified.runs)
+        for r in verified.runs if r is not verified.counterfactual)
+    if verified.counterfactual is not None:
+        n = run.proof.get("fail_without_fix", 0)
+        same = "the same test fails" if n == 1 else f"the same {n} tests fail"
+        proof += f"\n- ✅ with the fix set aside: {same} again, so the change is what fixed {'it' if n == 1 else 'them'}"
     before = f"- ❌ before: {head.failed_count if head.failed_count is not None else len(head.failed)} failed" + (
         f", {head.passed_count} passed" if head.passed_count is not None else "")
     diff = (finished.get("diff") or "").strip()
