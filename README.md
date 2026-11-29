@@ -162,8 +162,8 @@ commits every few seconds; there are no webhooks. Protect your main branch there
 | **Demo** | The [video](https://www.youtube.com/watch?v=CtH01TA7VF0): one real bug fixed live, then the kill switch pressed mid-run. |
 | **Safety bonus** | [Guardrails, monitoring, kill switch, audit trail](#safe-to-hand-the-keys-to) and the [attack table](#we-tried-to-cheat-it). |
 
-From a fresh clone (Windows 11, base images already downloaded) the dashboard was up in 60 s and the first demo fix took
-17 s.
+In three fresh clones (Windows 11, base images already downloaded) the dashboard was up in 43 to 77 s, and the first
+demo fix took about 20 s.
 
 ## How it behaves
 
