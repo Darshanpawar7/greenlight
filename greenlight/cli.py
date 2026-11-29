@@ -112,15 +112,22 @@ def _cmd_replay(args, settings) -> int:
 async def _cmd_bench(args, settings) -> int:
     from . import bench
 
-    if args.action == "setup":
-        await bench.setup_replay(settings, Path(args.upstream) if args.upstream else None, reset=args.reset, log=_print)
-    elif args.action == "run":
-        results = await bench.run_bench(settings, only=args.only, log=_print)
-        fixed = sum(1 for r in results if r["outcome"] == "fixed")
-        _print(f"{fixed} of {len(results)} fixed and verified; results in {bench.project_dir() / 'RESULTS.md'}")
-    else:
-        for c in bench.load_cases():
-            _print(f"{c.id}: {c.title} ({c.base_branch}, tests {', '.join(c.test_files)})")
+    projects = bench.load_projects() if args.project == "all" else [bench.get_project(args.project)]
+    if not projects:
+        raise RuntimeError("no bench projects found (each lives in bench/<name>/project.json)")
+    if args.upstream and len(projects) > 1:
+        raise RuntimeError("--upstream is a clone of one project: add --project NAME")
+    for p in projects:
+        if args.action == "setup":
+            await bench.setup_replay(settings, p, Path(args.upstream) if args.upstream else None, reset=args.reset, log=_print)
+        elif args.action == "run":
+            results = await bench.run_bench(settings, p, only=args.only, log=_print)
+            fixed = sum(1 for r in results if r["outcome"] == "fixed")
+            _print((f"{p.name}: " if len(projects) > 1 else "")
+                   + f"{fixed} of {len(results)} fixed and verified; results in {p.folder / 'RESULTS.md'}")
+        else:
+            for c in bench.load_cases(p):
+                _print(f"{c.id}: {c.title} ({c.base_branch}, tests {', '.join(c.test_files)})")
     return 0
 
 
@@ -204,9 +211,10 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("trace")
     s.add_argument("--verify", action="store_true", help="only check that the trace was not changed")
     s.add_argument("--actions", action="store_true", help="only list what the agent did to the outside world")
-    s = sub.add_parser("bench", help="replay real bugs from ossf/cve-bin-tool through Greenlight")
+    s = sub.add_parser("bench", help="replay real bugs from open-source projects (bench/<name>/project.json) through Greenlight")
     s.add_argument("action", choices=["list", "setup", "run"])
-    s.add_argument("--upstream", help="an existing clone of ossf/cve-bin-tool (default: clone it once)")
+    s.add_argument("--project", default="all", help="a project name from bench/, or all (default)")
+    s.add_argument("--upstream", help="an existing clone of the project's upstream repository (default: clone it once); needs a single --project")
     s.add_argument("--reset", action="store_true", help="re-create the replay repository")
     s.add_argument("--only", nargs="*", help="case ids or upstream PR numbers, e.g. 6171")
     s = sub.add_parser("receipt", help="check a Greenlight fix commit against its audit trail")
