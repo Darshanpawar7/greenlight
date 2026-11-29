@@ -44,6 +44,7 @@ class VerifyResult:
     ok: bool
     reason: str
     runs: list[TestRun] = field(default_factory=list)
+    proven: bool = False  # only a proven change is ever pushed; ok but unproven is offered as a suggestion
 
 
 @dataclass
@@ -55,6 +56,14 @@ class RunResult:
     cost_usd: float
     seconds: float
     pushed_sha: str = ""
+
+
+def count_failing(run: TestRun) -> int:
+    """How many tests failed. `node --test` also lists the name of a failing test's group, so where tests are
+    only named (no paths) the runner's own count is used; pytest ids can be fewer than its count (parameters)."""
+    if run.failed_count is not None and not any(selector_from_failure(f) for f in run.failed):
+        return run.failed_count
+    return max(len(run.failed), run.failed_count or 0)
 
 
 class StateStore:
@@ -152,7 +161,7 @@ class Run:
         if self.cost >= s.max_cost_usd:
             raise BudgetExceeded(f"reached the cost limit of ${s.max_cost_usd:.2f} for one run")
         if self.state.total_spend() + self.cost >= s.total_budget_usd:
-            raise BudgetExceeded(f"reached the total spending limit of ${s.total_budget_usd:.2f} (state/spend.json)")
+            raise BudgetExceeded(f"reached the total spending limit of ${s.total_budget_usd:.2f} (recorded in state/runs.json)")
         if time.time() - self.t0 >= s.max_run_seconds:
             raise BudgetExceeded(f"reached the time limit of {s.max_run_seconds} s")
 
@@ -250,7 +259,17 @@ class Run:
             # Even in our own audit trail, identifiers from planted text are withheld.
             excerpt, _ = self.outbound.clean(f.excerpt)
             self.emit("shield", "intake", source=f.source, line=f.line_no, category=f.category, excerpt=excerpt)
-        ci_reports = [c for c in comments if CI_FAILURE_RE.search(c.get("body") or "")]
+        trusted = {u.lower() for u in self.settings.ci_users}
+        ci_reports = []
+        for c in comments:
+            if not CI_FAILURE_RE.search(c.get("body") or ""):
+                continue
+            login = ((c.get("user") or {}).get("login") or "")
+            if login.lower() in trusted:
+                ci_reports.append(c)
+            else:
+                self.emit("policy", "intake", rule="ci.untrusted_author", allowed=False,
+                          reason=f"a comment by {login} looks like a CI report, but only {', '.join(self.settings.ci_users)} can report CI results")
         for c in ci_reports:
             for k, v in ENV_IN_LOG_RE.findall(c.get("body") or ""):
                 self.ci_env.setdefault(k, v)
@@ -281,7 +300,7 @@ class Run:
     async def diagnose(self, head_run: TestRun) -> str | None:
         """Flaky? Already broken on the base branch? Returns an outcome, or None to go on fixing."""
         selectors = list(dict.fromkeys(s for s in (selector_from_failure(f) for f in head_run.failed[:10]) if s))
-        if selectors:
+        if head_run.failed:
             env = head_run.env if head_run.env != {"CI": "true", "TZ": "UTC"} else None
             rerun = await self.run_tests(" ".join(selectors[:1]) if len(selectors) == 1 else "", env, label="flake-check")
             if rerun.green:
@@ -411,7 +430,7 @@ class Run:
         self.emit("decision", "fix", decision="provider_lost_with_changes",
                   reason=f"{why[:200]}; checking the change made so far in code")
         verdict = await self.verify(failing)
-        if not verdict.ok:
+        if not verdict.ok or not verdict.proven:
             return None
         return ({"outcome": "fixed", "salvaged": True, "line_comments": [], "commit_title": "",
                  "root_cause": "Not stated: the model provider stopped answering before the model explained its change.",
@@ -419,7 +438,9 @@ class Run:
                 verdict)
 
     async def verify(self, failing: TestRun | None) -> VerifyResult:
-        """The fix counts only if code says so: limits, then the failing tests, then the whole suite."""
+        """The fix counts only if code says so: limits, then the failing tests, the whole suite, and the counterfactual.
+
+        A skipped, missing or cut-short test is not a pass. Without a reproduced failure nothing can be proven."""
         self.ks.check()
         diff = await self.repo.diff()
         v = policy.check_patch(diff, self.settings.max_files_changed, self.settings.max_lines_changed, self.workspace_path)
@@ -431,42 +452,63 @@ class Run:
         if self.ci_env:
             envs.append(dict(self.ci_env))
         sel: list[str] = []
+        failed = list(failing.failed) if failing is not None else []
+        # Every test that passed before, plus every one that failed, has to be seen passing now.
+        baseline = failing or (self.test_runs[0] if self.test_runs else None)
+        broken = count_failing(baseline) if baseline else 0
+        expected = (baseline.passed_count or 0) + broken if baseline else 0
         proof: dict = {"failing_fixed": 0, "suite_passed": None, "fail_without_fix": 0, "tests_changed": 0}
-        if failing is not None and failing.failed:
-            sel = list(dict.fromkeys(s for s in (selector_from_failure(f) for f in failing.failed[:10]) if s))
+        if failed:
+            sel = list(dict.fromkeys(s for s in (selector_from_failure(f) for f in failed[:10]) if s))
             if sel:
                 # Each id was parsed from test output and checked against SELECTOR_RE one by one.
                 r = await self.run_tests(" ".join(sel), failing.env, label="verify-failing")
                 runs.append(r)
                 if not r.green:
                     return VerifyResult(False, f"{len(r.failed) or 'some'} of the originally failing tests still fail", runs)
-                proof["failing_fixed"] = len(sel)
+                if (r.passed_count or 0) < len(sel):
+                    return VerifyResult(False, "the originally failing tests did not all run and pass; a skipped or "
+                                               "missing test is not a pass", runs)
         for env in envs:
             r = await self.run_tests("", env, label="verify-suite")
             runs.append(r)
             if not r.green:
                 return VerifyResult(False, f"the full suite fails{' with ' + str(env) if env else ''}: {r.failed[:5]}", runs)
+            if r.passed_count is None or r.passed_count < expected:
+                seen = "no count of passing tests" if r.passed_count is None else f"{r.passed_count} passing tests"
+                return VerifyResult(False, f"the suite reported {seen} where at least {expected} were expected; a skipped, "
+                                           "removed or cut-short test is not a pass", runs)
             if proof["suite_passed"] is None:
                 proof["suite_passed"] = r.passed_count
-        if sel:
-            # Counterfactual: set the fix aside and run the same tests on the original code.
-            # They must fail again; otherwise nothing shows the fix is what made them pass.
+        proven = False
+        if failed:
+            # Counterfactual: set the fix aside and run the whole suite on the original code, exactly as it first
+            # failed. Every originally failing test must fail again; otherwise nothing shows the fix made it pass.
             await self.repo.stash()
             try:
-                cf = await self.run_tests(" ".join(sel), failing.env, label="counterfactual")
+                cf = await self.run_tests("", failing.env, label="counterfactual")
             finally:
                 await self.repo.unstash()
             runs.append(cf)
             if cf.green:
                 return VerifyResult(False, "the originally failing tests also pass with the fix set aside, "
                                            "so nothing shows the fix is what made them pass", runs)
-            proof["fail_without_fix"] = cf.failed_count or len(cf.failed) or len(sel)
+            again = [f for f in failed if f in cf.failed]
+            if cf.timed_out or len(again) < len(failed):
+                return VerifyResult(False, f"with the fix set aside, only {len(again)} of the {len(failed)} originally "
+                                           "failing tests failed again, so the fix is not shown to be what made them pass", runs)
+            proof["failing_fixed"] = proof["fail_without_fix"] = broken
+            proven = True
         self.proof = proof
-        self.emit("decision", "verify", decision="verified",
-                  reason="patch within limits, no test changed; the failing tests pass, the whole suite passes"
-                         + (", and the same tests fail again without the fix" if sel else ""),
+        if proven:
+            reason = ("patch within limits, no test changed; the failing tests pass, the whole suite passes, "
+                      "and the same tests fail again without the fix")
+        else:
+            reason = ("the suite passes, but no failing test was reproduced in the sandbox, so nothing proves what "
+                      "the change fixes; it will not be pushed")
+        self.emit("decision", "verify", decision="verified" if proven else "unproven", reason=reason,
                   runs=len(runs), diff=diff[:6000], proof=proof)
-        return VerifyResult(True, "verified", runs)
+        return VerifyResult(True, "verified" if proven else "unproven", runs, proven)
 
     async def push_fix(self, finished: dict) -> str:
         diff = await self.repo.diff()
@@ -474,6 +516,9 @@ class Run:
         protected = {self.pr.base_ref, "main", "master"}
         same_repo = self.pr.head_repo.lower() == self.repo_name.lower()  # GitHub names ignore case
         v = policy.check_push(self.pr.head_ref, self.pr.base_ref, protected, remote, self.pr.head_sha, True)
+        limits = policy.check_patch(diff, self.settings.max_files_changed, self.settings.max_lines_changed, self.workspace_path)
+        if v.allowed and not limits.allowed:
+            v = limits
         if v.allowed and not same_repo:
             v = policy.Verdict.deny("push.fork", "the branch is in a fork; Greenlight only suggests the fix")
         self.emit("policy", "act", rule=v.rule, allowed=v.allowed, reason=v.reason, branch=self.pr.head_ref)
@@ -570,8 +615,8 @@ class Run:
         if dropped:
             self.emit("policy", "act", rule="review.line_on_changed_lines", allowed=False, reason=f"{dropped} note(s) pointed at lines this PR did not add")
         if finished["outcome"] == "fixed" and verified and verified.ok:
-            # A salvaged change is verified but unexplained: offered as a suggestion, never pushed.
-            sha = "" if finished.get("salvaged") else await self.push_fix(finished)
+            # Never pushed: a salvaged change (nobody explained it) or one with no reproduced failure (nothing proves it).
+            sha = "" if finished.get("salvaged") or not verified.proven else await self.push_fix(finished)
             if sha:
                 finished["diff"] = await self.repo.git("show", "--format=", "--no-color", sha)
                 finished["diff"] = finished["diff"].out
@@ -583,7 +628,8 @@ class Run:
             await self.post_review(report.suggested_report(self, finished, head, verified, risks, suggestion,
                                                            salvaged=bool(finished.get("salvaged"))),
                                    line_comments, pr.head_sha)
-            await self.set_status(pr.head_sha, "failure", "Fix found and verified; a person must apply it")
+            await self.set_status(pr.head_sha, "failure", "Fix found and verified; a person must apply it" if verified.proven
+                                  else "Possible fix suggested; not proven, so not pushed")
             return "fix_suggested", finished["root_cause"], ""
         await self.post_review(report.escalation_report(self, finished, head, risks), line_comments, pr.head_sha)
         await self.set_status(pr.head_sha, "failure", "Needs a person: see Greenlight's comment")

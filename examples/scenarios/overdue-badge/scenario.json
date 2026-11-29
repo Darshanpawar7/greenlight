@@ -1,0 +1,8 @@
+{
+ "repo": "acme/webapp",
+ "branch": "overdue-badge",
+ "author": "alice",
+ "title": "Show an \"Overdue\" badge on late tasks",
+ "body": "Late tasks should be marked in the list.\n\nThis adds `isOverdue()` and tidies the day arithmetic in `daysLeft()` while there.\n\nChecked the badge by eye.",
+ "commit_message": "Add isOverdue() and simplify daysLeft()"
+}

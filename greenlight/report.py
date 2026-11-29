@@ -99,6 +99,11 @@ def fixed_report(run: "Run", finished: dict, head: "TestRun", verified: "VerifyR
 
 def suggested_report(run: "Run", finished: dict, head: "TestRun", verified: "VerifyResult", risks, diff: str,
                      salvaged: bool = False) -> str:
+    if not verified.proven:
+        return (f"### 🧩 Greenlight has a possible fix, not proven\n\n**Why (the model's view):** {finished['root_cause']}\n\n"
+                "Greenlight could not reproduce the failure in its sandbox, so nothing proves this change fixes it. The suite "
+                f"passes with it, but it is not pushed; a person should judge it.\n\n```diff\n{diff[:5000]}\n```"
+                + _risks(risks) + _shield(run) + _footer(run))
     why = ("The model provider stopped answering before the model explained this change, so Greenlight checked it in code "
            "instead: the failing tests pass, the whole suite passes, and without the change they fail again. "
            "It is not pushed, because nobody explained it; a person should read it and apply it."
@@ -113,7 +118,9 @@ def escalation_report(run: "Run", finished: dict, head: "TestRun", risks) -> str
         finished["outcome"], "needs a person")
     what = _tests(head) if not head.green else "the CI report on this pull request"
     return (f"### 🙋 Greenlight: {title}\n\n**What failed:** {what}\n\n**Why:** {finished.get('root_cause') or 'unclear'}\n\n"
-            f"**What a person should decide:** {finished.get('summary') or '-'}\n\nGreenlight changed nothing on this branch."
+            f"**What a person should decide:** {finished.get('summary') or '-'}\n\n"
+            "<sub>Why, and what to decide, are the model's notes, not checked by Greenlight.</sub>\n\n"
+            "Greenlight changed nothing on this branch."
             + _risks(risks) + _shield(run) + _footer(run))
 
 
@@ -127,7 +134,7 @@ def commit_title(text: str) -> str:
 
 def proof_line(proof: dict) -> str:
     n = proof.get("failing_fixed", 0)
-    parts = [f"{n} failing test{'s' if n != 1 else ''} now pass"]
+    parts = [f"{n} failing test{'s now pass' if n != 1 else ' now passes'}"]
     if proof.get("suite_passed") is not None:
         parts.append(f"full suite {proof['suite_passed']} passed")
     if proof.get("fail_without_fix"):

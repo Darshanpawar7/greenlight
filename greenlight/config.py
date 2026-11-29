@@ -75,7 +75,7 @@ class Settings:
     # Hard limits for one run. The run stops cleanly when any is reached.
     max_llm_turns: int = 30
     max_cost_usd: float = 0.50
-    total_budget_usd: float = 30.0  # across all runs, kept in state/spend.json
+    total_budget_usd: float = 30.0  # across all runs, kept in state/runs.json
     max_run_seconds: int = 900
     max_fix_attempts: int = 2
 
@@ -90,6 +90,8 @@ class Settings:
     max_comments_per_pr_per_hour: int = 6
 
     bot_username: str = "greenlight-bot"
+    # Only comments from these accounts count as CI reports (they can start an investigation).
+    ci_users: tuple[str, ...] = ("ci-bot", "github-actions[bot]")
     extra_secret_names: tuple[str, ...] = field(default_factory=tuple)
 
     @property
@@ -151,6 +153,7 @@ def load_settings(env_file: str | os.PathLike | None = None) -> Settings:
         dashboard_port=_int("GREENLIGHT_DASHBOARD_PORT", 8700),
         poll_seconds=_int("GREENLIGHT_POLL_SECONDS", 5),
         bot_username=_str("GREENLIGHT_BOT_USER", "greenlight-bot"),
+        ci_users=tuple(u.strip() for u in _str("GREENLIGHT_CI_USERS", "ci-bot,github-actions[bot]").split(",") if u.strip()),
         extra_secret_names=tuple(
             n.strip() for n in _str("GREENLIGHT_SECRET_NAMES", "").split(",") if n.strip()
         ),

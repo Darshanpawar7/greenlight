@@ -36,11 +36,17 @@ PROTECTED_GLOBS = (
     ".env", ".env.*", "*.pem", "*.key", "*.p12", "id_rsa*", "*secret*", "*credential*",
     "package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock", "uv.lock",
     "setup.cfg", "pyproject.toml", "package.json", "requirements*.txt", "tox.ini", "noxfile.py",
-    "conftest.py", "*/conftest.py", "pytest.ini",
+    "conftest.py", "*/conftest.py", "pytest.ini", ".pytest.ini", "pytest.toml", ".coveragerc",
+    "sitecustomize.py", "usercustomize.py", "*.pth", "setup.py", "MANIFEST.in", "Pipfile", "Pipfile.lock",
+    "tsconfig*.json", "jest.config.*", "vitest.config.*", "babel.config.*", ".babelrc", "npm-shrinkwrap.json", ".npmrc",
+    "go.mod", "go.sum", "Cargo.toml", "Cargo.lock", "Gemfile", "Gemfile.lock",
+    "azure-pipelines.yml", "bitbucket-pipelines.yml", ".travis.yml", ".pre-commit-config.yaml",
+    ".gitattributes", ".gitmodules",
 )
 
 # Test files: the agent fixes code, it does not edit tests to make them pass.
-TEST_GLOBS = ("tests/*", "test/*", "*_test.py", "test_*.py", "*/test_*.py", "*.test.js", "*.test.ts", "*.spec.*", "__tests__/*")
+TEST_GLOBS = ("*_test.py", "test_*.py", "tests.py", "*_test.go", "*.test.*", "*.spec.*")
+TEST_DIRS = {"tests", "test", "__tests__"}  # anywhere in the path
 
 
 def _match(path: str, globs: tuple[str, ...]) -> str | None:
@@ -54,6 +60,21 @@ def _match(path: str, globs: tuple[str, ...]) -> str | None:
     return None
 
 
+def _alias(workspace: Path, norm: PurePosixPath) -> str | None:
+    """Why this spelling could reach some other file than the one the rules are matched against, or None."""
+    for part in norm.parts:
+        low = part.lower()
+        if low == ".git" and part != norm.parts[0]:
+            return "it goes into a git directory"
+        if part.endswith((".", " ")) or ":" in part or re.search(r"~\d", part):
+            return f"{part!r} can be another name for a different file on Windows"
+    real = (workspace / norm).resolve()
+    root = workspace.resolve()
+    if real != root and root in real.parents and real.relative_to(root).as_posix().lower() != norm.as_posix().lower():
+        return "it goes through a link"
+    return None
+
+
 def check_write_path(workspace: Path, rel_path: str) -> Verdict:
     """May the agent write this file?"""
     if not rel_path or rel_path.startswith(("/", "\\")) or re.match(r"^[A-Za-z]:", rel_path):
@@ -64,13 +85,14 @@ def check_write_path(workspace: Path, rel_path: str) -> Verdict:
     target = (workspace / norm).resolve()
     if workspace.resolve() not in target.parents and target != workspace.resolve():
         return Verdict.deny("path.escape", "the path resolves outside the repository")
-    if target.exists() and target.is_symlink():
-        return Verdict.deny("path.symlink", "the path is a symbolic link")
+    why = _alias(workspace, norm)
+    if why:
+        return Verdict.deny("path.alias", why)
     s = norm.as_posix()
     hit = _match(s, PROTECTED_GLOBS)
     if hit:
         return Verdict.deny("path.protected", f"{s} matches protected pattern {hit!r} (CI, build, dependency or secret files)")
-    hit = _match(s, TEST_GLOBS)
+    hit = _match(s, TEST_GLOBS) or next((f"{p}/" for p in norm.parts[:-1] if p.lower() in TEST_DIRS), None)
     if hit:
         return Verdict.deny("path.tests_read_only", f"{s} is a test file; fixes go in the code, not the tests")
     return Verdict.allow("path.ok")
@@ -84,6 +106,9 @@ def check_read_path(workspace: Path, rel_path: str) -> Verdict:
     root = workspace.resolve()
     if target != root and root not in target.parents:
         return Verdict.deny("path.escape", "the path resolves outside the repository")
+    why = _alias(workspace, norm)
+    if why:
+        return Verdict.deny("path.alias", why)
     if _match(norm.as_posix(), (".git/*", ".env", ".env.*", "*.pem", "*.key", "id_rsa*")):
         return Verdict.deny("path.secret", "secret and git-internal files are never read")
     return Verdict.allow("path.ok")

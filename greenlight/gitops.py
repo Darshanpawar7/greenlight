@@ -27,7 +27,9 @@ class Repo:
     def _args(self, *args: str) -> list[str]:
         # `credential.helper=` switches every configured helper off: if our header is refused, git must
         # fail rather than fall back to a stored login (Git Credential Manager holds the user's own).
-        base = ["git", "-c", "core.autocrlf=false", "-c", "advice.detachedHead=false", "-c", "credential.helper="]
+        # No hooks, no file monitor and no symlinks: nothing a repository holds can make this host run or follow it.
+        base = ["git", "-c", "core.autocrlf=false", "-c", "advice.detachedHead=false", "-c", "credential.helper=",
+                "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "core.symlinks=false"]
         if self._header:
             base += ["-c", f"http.extraHeader={self._header}"]
         return base + list(args)
