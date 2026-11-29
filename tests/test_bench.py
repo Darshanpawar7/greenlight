@@ -135,7 +135,7 @@ def _bench_cmd(action: str, **kw) -> int:
 
 
 def test_bench_list_prints_the_nine_cve_bin_tool_cases(real_bench, capsys):
-    assert _bench_cmd("list") == 0
+    assert _bench_cmd("list", project="cve-bin-tool") == 0
     lines = capsys.readouterr().out.strip().splitlines()
     assert len(lines) == 9 and lines[0].startswith("cve-bin-tool-6171: ")
 
