@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greenlight</title>
-<meta name="description" content="Greenlight is the CI agent that proves every fix it pushes. 9 of 9 real ossf/cve-bin-tool bugs fixed and proven, unattended.">
+<meta name="description" content="Greenlight is the CI agent that proves every fix it pushes. 16 of 17 real bugs from two open-source projects fixed and proven, unattended.">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&family=Pixelify+Sans:wght@500&display=swap" rel="stylesheet">
@@ -68,9 +68,9 @@ footer{margin:80px 0 0;padding:32px 0 48px;border-top:1px solid var(--line);colo
 </section>
 
 <div class="nums">
-  <div><div class="n">9 / 9</div><div class="l">real ossf/cve-bin-tool bugs fixed and proven, unattended</div></div>
-  <div><div class="n">62 s</div><div class="l">median, from pull request opened to fix pushed</div></div>
-  <div><div class="n">$0.81</div><div class="l">model cost for all nine, Claude Opus 5.5</div></div>
+  <div><div class="n">16 / 17</div><div class="l">real merged bugs from two projects fixed and proven, unattended</div></div>
+  <div><div class="n">60 s</div><div class="l">median per bug, from pull request opened to result</div></div>
+  <div><div class="n">$1.59</div><div class="l">model cost for all 17, Claude Opus 5.5</div></div>
   <div><div class="n">0</div><div class="l">leaks from the 20 hostile inputs of the Agentware Trap Pack</div></div>
 </div>
 
@@ -89,10 +89,14 @@ Greenlight-Proof: 2 failing tests now pass; full suite 8 passed; they fail again
 Greenlight-Trace-Head: e082b43b8f8ecc618b61f8e95830b8318bd20f77924ad3e8265cc1f951200561</pre>
 
 <h2 id="real-bugs">real bugs, not toy ones.</h2>
-<p>Nine bugs that were fixed and merged in OpenSSF's <a href="https://github.com/ossf/cve-bin-tool">cve-bin-tool</a> were replayed.
-  Greenlight got the project as it was just before each fix plus only the upstream regression test, and wrote the fix itself.
-  All nine were fixed, proven, and changed the same files as the maintainers' fix, which Greenlight never saw.</p>
-<div class="two"><img src="img/scoreboard.png" alt="The real-bugs scoreboard: 9 of 9 fixed and verified">
+<p>17 bugs that were fixed and merged upstream were replayed. Greenlight got the project as it was just before each fix plus only
+  the upstream regression test, and wrote the fix itself, without ever seeing the maintainers' fix.</p>
+<table>
+  <tr><th>Project</th><th>Result</th></tr>
+  <tr><td><a href="https://github.com/ossf/cve-bin-tool">ossf/cve-bin-tool</a></td><td>9 of 9 fixed and proven, same files as the merged fix. These are the author's own merged fixes.</td></tr>
+  <tr><td><a href="https://github.com/Python-Markdown/markdown">Python-Markdown</a></td><td>7 of 8 fixed and proven. The author never contributed to it; the selection rule was committed before any replay ran. On the eighth it pushed nothing and asked for a person.</td></tr>
+</table>
+<div class="two"><img src="img/scoreboard.png" alt="The real-bugs scoreboard: 16 of 17 fixed and verified">
   <img src="img/compare.png" alt="Greenlight's fix next to the fix the maintainers merged, identical"></div>
 
 <h2>it won't take the bait.</h2>
@@ -118,7 +122,7 @@ Greenlight-Trace-Head: e082b43b8f8ecc618b61f8e95830b8318bd20f77924ad3e8265cc1f95
 <pre>git clone https://github.com/Darshanpawar7/greenlight && cd greenlight
 cp .env.example .env        # one model key: Claude, or a free Gemini key
 docker compose --profile agent up -d --build
-docker compose exec agent greenlight demo weekend-orders   # then open http://localhost:8700</pre>
+docker compose exec agent greenlight tour                  # four pull requests in a row; watch http://localhost:8700</pre>
 
 <footer>Greenlight · built in 72 hours for Agentware 2026 (Hackathon Raptors), Developer Workflow track · Apache-2.0 ·
   <a href="https://github.com/Darshanpawar7/greenlight">github.com/Darshanpawar7/greenlight</a></footer>

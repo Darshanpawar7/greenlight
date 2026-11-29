@@ -106,7 +106,7 @@ Build it with `docker build -t greenlight-sandbox-markdown:1 bench/markdown`.
   blocks on a full pipe when that padding is larger than the pipe buffer, and `wait()` never
   returns. It hung on #1673's parent. `validate.py` in this folder adds a `read()` before each
   `wait()` and a different default image. Nothing else differs (`diff` the two files to see).
-  The same two-line change would help the cve-bin-tool copy.
+  The same change has since been made to the cve-bin-tool copy.
 - **pytest, not unittest.** Upstream runs `python -m unittest discover tests`. The cases run
   `python -m pytest` on the changed test module, as the first set does. The tests are
   `unittest.TestCase` classes, so both run the same code.

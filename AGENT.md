@@ -63,7 +63,7 @@ The system prompt is in [`greenlight/prompts.py`](greenlight/prompts.py). It con
 | `state/sandbox.json` | the local Gitea's generated passwords and tokens (created by `greenlight setup`, git-ignored) |
 | `state/KILLED` | present while the kill switch is engaged |
 | `.greenlight.toml` in a target repo | its test command, language, extra env and optional sandbox image (read from the base branch only) |
-| `bench/cve-bin-tool/` | the real-bug replay cases (upstream fix and regression test of each), the sandbox image with cve-bin-tool's dependencies, and `RESULTS.md` |
+| `bench/<project>/` | the real-bug replay cases (upstream fix and regression test of each), that project's sandbox image, the selection rule and `RESULTS.md` |
 
 ## Stack
 
@@ -74,8 +74,9 @@ locally, for code colours in diffs.
 
 ## Real-bug replays
 
-`greenlight bench setup` loads [ossf/cve-bin-tool](https://github.com/ossf/cve-bin-tool) into the local Gitea as it was
+`greenlight bench setup` loads real projects (cve-bin-tool and Python-Markdown) into the local Gitea as they were
 just before each of several real bug fixes was merged (one protected base branch per bug). `greenlight bench run`
 then opens, for each bug, a pull request that adds only the upstream regression test, and waits while the normal
 watcher handles it. Greenlight never sees the upstream fix; afterwards its fix is compared with the merged one.
-Results: [`bench/cve-bin-tool/RESULTS.md`](bench/cve-bin-tool/RESULTS.md).
+Results: [`bench/cve-bin-tool/RESULTS.md`](bench/cve-bin-tool/RESULTS.md) and
+[`bench/markdown/RESULTS.md`](bench/markdown/RESULTS.md) (a project the author never contributed to).
