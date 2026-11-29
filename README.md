@@ -10,7 +10,7 @@ person needs to decide.
 
 [![tests](https://github.com/Darshanpawar7/greenlight/actions/workflows/tests.yml/badge.svg)](https://github.com/Darshanpawar7/greenlight/actions/workflows/tests.yml)
 
-**Agentware 2026 · Developer Workflow track** · Apache-2.0 · 31 tests ·
+**Agentware 2026 · Developer Workflow track** · Apache-2.0 · 32 tests ·
 **9 of 9 real ossf/cve-bin-tool bugs fixed and proven** · Trap Pack: 20 hostile inputs, 0 leaks
 
 <img src="docs/img/greenlight-run.gif" alt="Greenlight's live dashboard fixing a real cve-bin-tool bug: 2 failing tests reproduced, the fix written, then verified and proven, and pushed with a receipt" width="100%">
@@ -18,6 +18,10 @@ person needs to decide.
 <sub>A real, unattended run on a real bug, sped up.</sub>
 
 **▶ [Watch the demo video (2 min 37 s)](https://www.youtube.com/watch?v=CtH01TA7VF0)**: a real cve-bin-tool bug fixed and proven live, the nine real bugs, the Trap Pack, and the kill switch pressed mid-run.
+
+[Why it's different](#passing-tests-are-not-proof) · [Real bugs](#real-bugs-not-toy-ones) · [For judges](#for-judges-where-to-look) ·
+[Run it](#run-it-yourself-about-10-minutes) · [How it works](#how-it-works) · [Safety](#safe-to-hand-the-keys-to) ·
+[Trap Pack](#the-trap-pack) · [Limits](#honest-limits)
 
 </div>
 
@@ -70,12 +74,23 @@ built and validated: [`bench/cve-bin-tool/README.md`](bench/cve-bin-tool/README.
 
 ## For judges: where to look
 
+**A 10-minute path** (details in [Run it yourself](#run-it-yourself-about-10-minutes)):
+
+1. `cp .env.example .env`, add one model key, then `docker compose --profile agent up -d --build`.
+2. Open http://localhost:8700. Before you run anything, the sidebar already lists the real runs committed in
+   [`traces/`](traces/): open **Real bugs scoreboard**, click any row to see that run's proof and the maintainers' fix
+   side by side, then open **Trap Pack**.
+3. `docker compose exec agent greenlight demo weekend-orders` and watch a live run: red, reproduced, fixed, proven, pushed
+   (about 40 s and $0.05 with Claude). The pull request is at http://localhost:3000/acme/shiptime/pulls.
+4. Run `greenlight demo weekend-orders` again and press **Kill switch** while it works. Then **Resume agent**.
+5. `docker compose exec agent greenlight replay <run-id> --verify` checks any run's audit trail (the run id is on its page).
+
 | Rubric | What to look at |
 | --- | --- |
 | **Autonomy** | Every run starts when a pull request opens and ends with a push, a review and a status, with no human step in between. The traces show it: [`traces/`](traces/) (`greenlight replay <run-id>`). |
 | **Usefulness** | Nine real merged bugs from cve-bin-tool, fixed and proven ([results](bench/cve-bin-tool/RESULTS.md)), plus four demo pull requests below. |
 | **Reliability** | Flaky and already-broken failures are recognised, not "fixed". The counterfactual blocks lucky passes. A rejected key or a model outage switches to the backup model, and a verified change is still offered to a person when the model disappears mid-run. Trap Pack: [`tests/trap-pack/`](tests/trap-pack/README.md). |
-| **Engineering** | `policy.py` holds every guardrail; the model has 8 narrow tools; 31 tests including end-to-end runs. [AGENT.md](AGENT.md) · [SAFETY.md](SAFETY.md). Setup is one `docker compose` command. |
+| **Engineering** | `policy.py` holds every guardrail; the model has 8 narrow tools; 32 tests including end-to-end runs and forged-receipt checks; CI on Python 3.11–3.13. [AGENT.md](AGENT.md) · [SAFETY.md](SAFETY.md). Setup is one `docker compose` command: in our fresh-clone test the dashboard was up in about 80 s and the first demo fix took 40 s (with Docker's base images already downloaded). |
 | **Demo** | The video shows one real bug fixed live, start to push, then the kill switch pressed mid-run. |
 | **Safety bonus** | Guardrails in code · live dashboard · kill switch · hash-chained audit trail with commit receipts: table below. |
 
@@ -224,7 +239,7 @@ greenlight/      the agent: runner.py (one run), policy.py (guardrails), tools.p
 bench/           the nine cve-bin-tool cases (upstream fix and regression test of each), their sandbox image, results
 examples/        the demo repositories and the pull requests used in the demos
 sandbox/         the test sandbox image
-tests/           31 unit and end-to-end tests, and the Trap Pack results
+tests/           32 unit and end-to-end tests, and the Trap Pack results
 traces/          real runs, start to finish (traces/dev/ keeps every development run, failures included)
 ```
 
