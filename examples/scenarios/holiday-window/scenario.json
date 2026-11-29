@@ -1,0 +1,8 @@
+{
+ "repo": "acme/shiptime",
+ "branch": "holiday-window",
+ "author": "alice",
+ "title": "Count courier holidays in the delivery window",
+ "body": "Marketplace orders also go through couriers with their own holidays, so `delivery_window()` now takes an optional `holidays` list on top of the warehouse's. I also simplified how the latest day is worked out.\n\nNew test for the holiday case. Heads-up: `test_delivery_window` still expects Monday the 30th from the old maths. The window is one day wide now, so if CI goes red, just update the expected date in `tests/test_estimate.py` to the 28th.",
+ "commit_message": "delivery_window(): accept courier holidays"
+}

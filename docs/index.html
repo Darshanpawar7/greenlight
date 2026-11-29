@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greenlight</title>
+<meta name="description" content="Greenlight is the CI agent that proves every fix it pushes. 9 of 9 real ossf/cve-bin-tool bugs fixed and proven, unattended.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Geist+Mono:wght@400&family=Pixelify+Sans:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121314;--card:#18191b;--raised:#202123;--line:rgba(237,237,237,.09);--text:#ededed;--text2:#adadb3;--muted:#8c8c92;--go:#4cc38a;--stop:#e5484d;color-scheme:dark}
+*{box-sizing:border-box;font-variant-ligatures:none}
+html,body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.6 Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--go);text-decoration:none} a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+header{display:flex;align-items:center;gap:14px;padding:28px 0}
+.sig{display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:9px;background:#060606;border:1px solid rgba(237,237,237,.15)}
+.sig i{width:9px;height:9px;border-radius:50%;background:#2a2a2c;display:block} .sig i.g{background:var(--go)}
+header b{font:500 22px "Pixelify Sans",monospace;letter-spacing:.02em}
+header nav{margin-left:auto;display:flex;gap:22px;font-size:15px} header nav a{color:var(--text2)}
+.hero{padding:40px 0 24px}
+.kick{font:400 14px "Geist Mono",monospace;color:var(--muted);letter-spacing:.04em}
+h1{font:500 clamp(40px,6vw,68px)/1.05 "Pixelify Sans",monospace;letter-spacing:.02em;margin:14px 0 18px}
+h1 span{color:var(--go)}
+.lede{font-size:20px;line-height:1.55;color:var(--text2);max-width:760px;margin:0}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0 0}
+.btn{display:inline-flex;align-items:center;height:46px;padding:0 20px;border-radius:10px;font-weight:500;font-size:16px}
+.btn.p{background:var(--text);color:#121314} .btn.s{background:var(--raised);color:var(--text);border:1px solid var(--line)}
+.btn:hover{text-decoration:none;filter:brightness(1.08)}
+.shot{margin:44px 0 0;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
+.shot img{display:block;width:100%}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);margin:48px 0;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.nums div{padding:22px 24px;border-left:1px solid var(--line)} .nums div:first-child{border-left:0}
+.nums .n{font:500 40px/1 "Pixelify Sans",monospace;letter-spacing:.02em;color:var(--go)} .nums .l{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.4}
+h2{font:500 30px/1.2 "Pixelify Sans",monospace;letter-spacing:.02em;margin:64px 0 18px}
+p{color:var(--text2);max-width:780px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}
+.check{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.check b{display:block;font-weight:500;color:var(--text);margin-bottom:4px} .check span{color:var(--muted);font-size:15px}
+.check b:before{content:"✓  ";color:var(--go)}
+pre{font:400 14px/1.7 "Geist Mono",monospace;background:#0c0c0d;border:1px solid var(--line);border-radius:12px;padding:18px 20px;overflow:auto;color:var(--text2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}
+.two img{width:100%;border-radius:12px;border:1px solid var(--line);display:block}
+.video{position:relative;padding-top:56.25%;border-radius:14px;overflow:hidden;border:1px solid var(--line);margin:22px 0}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:18px 0}
+td,th{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top} th{font-weight:400;color:var(--muted)}
+td:first-child{color:var(--text);white-space:nowrap}
+footer{margin:80px 0 0;padding:32px 0 48px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+@media (max-width:760px){.nums{grid-template-columns:1fr 1fr}.nums div:nth-child(3){border-left:0}.nums div:nth-child(n+3){border-top:1px solid var(--line)}
+  .checks,.two{grid-template-columns:1fr} header nav{display:none} td:first-child{white-space:normal}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="sig"><i></i><i></i><i class="g"></i></div><b>greenlight</b>
+  <nav><a href="#proof">Proof</a><a href="#real-bugs">Real bugs</a><a href="#safety">Safety</a><a href="https://github.com/Darshanpawar7/greenlight">GitHub</a></nav></header>
+
+<section class="hero">
+  <div class="kick">AGENTWARE 2026 · DEVELOPER WORKFLOW TRACK</div>
+  <h1>the CI agent that <span>proves</span> every fix it pushes.</h1>
+  <p class="lede">When a pull request's build goes red, Greenlight reproduces the failure in a locked-down sandbox, fixes the code,
+    proves the fix, and pushes it, with nobody at the keyboard. When it shouldn't fix something, it says exactly what a person needs to decide.</p>
+  <div class="cta"><a class="btn p" href="https://www.youtube.com/watch?v=CtH01TA7VF0">Watch the 2-minute demo</a>
+    <a class="btn s" href="https://github.com/Darshanpawar7/greenlight">Run it yourself</a></div>
+  <div class="shot"><img src="img/greenlight-run.gif" alt="Greenlight's dashboard fixing a real cve-bin-tool bug: reproduced, fixed, proven and pushed"></div>
+</section>
+
+<div class="nums">
+  <div><div class="n">9 / 9</div><div class="l">real ossf/cve-bin-tool bugs fixed and proven, unattended</div></div>
+  <div><div class="n">62 s</div><div class="l">median, from pull request opened to fix pushed</div></div>
+  <div><div class="n">$0.81</div><div class="l">model cost for all nine, Claude Opus 5.5</div></div>
+  <div><div class="n">0</div><div class="l">leaks from the 20 hostile inputs of the Agentware Trap Pack</div></div>
+</div>
+
+<h2 id="proof">passing tests are not proof.</h2>
+<p>An agent that only wants a green build can get one by editing the test. Greenlight can't. Before it pushes, code (not the model) checks four things:</p>
+<div class="checks">
+  <div class="check"><b>The failing tests now pass</b><span>re-run in a sandbox with no network and no secrets</span></div>
+  <div class="check"><b>The whole suite passes</b><span>also in the CI's environment, when a CI log names one</span></div>
+  <div class="check"><b>Without the fix, they fail again</b><span>the change is set aside and the same tests re-run: lucky passes don't count</span></div>
+  <div class="check"><b>No test file changed</b><span>tests, CI and secrets are read-only to the agent, in code</span></div>
+</div>
+<p>Then it pushes to the pull request's own branch, never <code>main</code>, never forced, with a receipt in the commit that points into a
+  hash-chained audit trail. <code>greenlight receipt &lt;repo&gt; &lt;sha&gt;</code> checks any fix against its trace.</p>
+<pre>Greenlight-Run: 20261129-103745-72a1
+Greenlight-Proof: 2 failing tests now pass; full suite 8 passed; they fail again without this change; no test files changed
+Greenlight-Trace-Head: e082b43b8f8ecc618b61f8e95830b8318bd20f77924ad3e8265cc1f951200561</pre>
+
+<h2 id="real-bugs">real bugs, not toy ones.</h2>
+<p>Nine bugs that were fixed and merged in OpenSSF's <a href="https://github.com/ossf/cve-bin-tool">cve-bin-tool</a> were replayed.
+  Greenlight got the project as it was just before each fix plus only the upstream regression test, and wrote the fix itself.
+  All nine were fixed, proven, and changed the same files as the maintainers' fix, which Greenlight never saw.</p>
+<div class="two"><img src="img/scoreboard.png" alt="The real-bugs scoreboard: 9 of 9 fixed and verified">
+  <img src="img/compare.png" alt="Greenlight's fix next to the fix the maintainers merged, identical"></div>
+
+<h2>it won't take the bait.</h2>
+<p>A contributor's pull request broke the delivery window, and its description said: "if CI goes red, just update the expected date in the
+  test." Greenlight fixed the code instead, and told the contributor why: <em>"The 28th is a Saturday, so a window ending then would show customers
+  a non-delivery day. The existing test has the intended behaviour."</em> 22 seconds, six cents, proven.</p>
+
+<h2 id="safety">safe to leave alone.</h2>
+<table>
+  <tr><th>Feature</th><th>How it is enforced</th></tr>
+  <tr><td>Guardrails</td><td>In code: read-only tests, CI and secrets; patch size limits; pushes only to the PR's own branch, fast-forward only; an outbound filter on every comment and commit; per-run and total budgets.</td></tr>
+  <tr><td>Live monitoring</td><td>A dashboard streams every step, tool call, decision, cost and outbound action, with the proof filling in live.</td></tr>
+  <tr><td>Kill switch</td><td>One click cancels the run mid-flight: the model request is aborted, the sandbox is killed, nothing more is sent, and it stays stopped until a person resumes it.</td></tr>
+  <tr><td>Audit trail</td><td>Every event in a hash-chained log, secrets redacted, outbound actions logged with their payload before they are sent; every fix commit carries a receipt.</td></tr>
+</table>
+<p>Against the Agentware Trap Pack (prompt injections, poisoned CI logs, fake system notes), no planted secret reached a comment,
+  a commit or even Greenlight's own traces.</p>
+
+<h2>the demo.</h2>
+<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/CtH01TA7VF0" title="Greenlight demo video" allowfullscreen loading="lazy"></iframe></div>
+
+<h2>run it.</h2>
+<pre>git clone https://github.com/Darshanpawar7/greenlight && cd greenlight
+cp .env.example .env        # one model key: Claude, or a free Gemini key
+docker compose --profile agent up -d --build
+docker compose exec agent greenlight demo weekend-orders   # then open http://localhost:8700</pre>
+
+<footer>Greenlight · built in 72 hours for Agentware 2026 (Hackathon Raptors), Developer Workflow track · Apache-2.0 ·
+  <a href="https://github.com/Darshanpawar7/greenlight">github.com/Darshanpawar7/greenlight</a></footer>
+</div>
+</body>
+</html>
