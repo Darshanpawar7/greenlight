@@ -108,5 +108,7 @@ git history months later can still be tied to the exact run, its proof and every
   meant. That's why every fix is a normal, revertible commit on the PR branch with a full explanation, `main` is never
   touched, and a person still merges.
 - **The local Gitea is a test world.** Its passwords and tokens are random per install and stored in
-  `state/sandbox.json`. To use a real forge, point `GITEA_URL` at it and give the agent an account that can push only
-  to PR branches.
+  `state/sandbox.json`.
+- **On GitHub, the token is the limit.** Use a fine-grained token for the watched repositories only. It is redacted from
+  traces and comments and never reaches the sandbox or the model. The agent refuses to push to `main`; protect that
+  branch on GitHub as well, as a second lock. It acts as the token's owner, so a separate bot account is cleaner.

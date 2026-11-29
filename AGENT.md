@@ -38,8 +38,13 @@ There is no shell tool, no network tool, and no push, comment, approve, merge, c
 | Actor | Can | Cannot |
 | --- | --- | --- |
 | The model | the 8 tools above | anything else |
-| The agent process | read the PR, comment, review (as `COMMENT`, never approve), set commit statuses, push to a PR's own branch | push to `main` (Gitea branch protection allows only the maintainer, and the agent's own policy refuses it too), force-push, merge, delete |
+| The agent process | read the PR, comment, review (as `COMMENT`, never approve), set commit statuses, push to a PR's own branch | push to `main` (the agent's own policy refuses it, and the forge's branch protection backs that up), force-push, merge, delete |
 | A sandbox container | run the tests on a copy of the code, in `greenlight-sandbox:1` or a `greenlight-sandbox-*` image the base branch names (local only, `--pull never`) | network, host folders, the Docker socket, API keys, Linux capabilities, more than 1 GB RAM / 1.5 CPU / 256 processes / 180 s |
+
+## Forges
+
+A local Gitea by default (set up by `greenlight setup`), or GitHub with `GREENLIGHT_FORGE=github` and a fine-grained
+token. Both clients make the same few calls; neither has a merge, approve or delete call.
 
 ## Models
 

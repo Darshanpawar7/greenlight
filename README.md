@@ -11,7 +11,7 @@ person needs to decide.
 [![tests](https://github.com/Darshanpawar7/greenlight/actions/workflows/tests.yml/badge.svg)](https://github.com/Darshanpawar7/greenlight/actions/workflows/tests.yml)
 
 **Agentware 2026 · Developer Workflow track** · Apache-2.0 · 169 tests ·
-**16 of 17 real bugs from two open-source projects fixed and proven** · Trap Pack: 20 hostile inputs, 0 leaks
+**16 of 17 real bugs from two open-source projects fixed and proven** · Trap Pack: 20 hostile inputs, 0 leaks · proven on real GitHub
 
 <img src="docs/img/greenlight-run.gif" alt="Greenlight's live dashboard fixing a real cve-bin-tool bug: 2 failing tests reproduced, the fix written, then verified and proven, and pushed with a receipt" width="100%">
 
@@ -19,7 +19,7 @@ person needs to decide.
 
 **▶ [Watch the demo video (2 min 37 s)](https://www.youtube.com/watch?v=CtH01TA7VF0)**: a real cve-bin-tool bug fixed and proven live, the nine cve-bin-tool bugs, the Trap Pack, and the kill switch pressed mid-run.
 
-[Why it's different](#passing-tests-are-not-proof) · [Try to cheat it](#we-tried-to-cheat-it) · [Real bugs](#real-bugs-not-toy-ones) · [For judges](#for-judges-where-to-look) ·
+[Why it's different](#passing-tests-are-not-proof) · [Try to cheat it](#we-tried-to-cheat-it) · [Real bugs](#real-bugs-not-toy-ones) · [On GitHub](#and-on-real-github) · [For judges](#for-judges-where-to-look) ·
 [Run it](#run-it-yourself-about-10-minutes) · [How it works](#how-it-works) · [Safety](#safe-to-hand-the-keys-to) ·
 [Trap Pack](#the-trap-pack) · [Limits](#honest-limits)
 
@@ -109,6 +109,34 @@ built: [cve-bin-tool](bench/cve-bin-tool/README.md) · [Python-Markdown](bench/m
 <td width="50%"><img src="docs/img/compare.png" alt="Greenlight's fix next to the fix the maintainers merged"></td>
 </tr></table>
 
+## And on real GitHub
+
+The same agent, pointed at a public repository on github.com, with a token limited to that repository:
+[**pull request #3**](https://github.com/Darshanpawar7/greenlight-demo-shiptime/pull/3). GitHub's own test run **failed**
+on the change. Greenlight fixed it in 33 seconds ($0.06), pushed with a receipt, and GitHub's tests **passed** on that
+commit ([trace](traces/run-20261129-174938-9213.jsonl)). Check that commit against its trace yourself, no token needed:
+
+```bash
+docker compose exec -e GREENLIGHT_FORGE=github agent greenlight receipt Darshanpawar7/greenlight-demo-shiptime fcc412857b
+```
+
+<p align="center"><img src="docs/img/github-pr.png" alt="The pull request on github.com: GitHub's tests fail on the change, Greenlight's fix commit passes them, and its review shows the proof" width="70%"></p>
+
+<details><summary>Point it at your own GitHub repository</summary>
+
+Needs Python 3.11+ and Docker. The agent runs on your machine and builds its sandbox there.
+
+```bash
+pip install -e . && docker build -t greenlight-sandbox:1 sandbox
+cp .env.example .env     # add a model key, and set the four GitHub lines at the end of the file
+greenlight doctor && greenlight watch
+```
+
+The token should be fine-grained and limited to those repositories: Contents, Pull requests, Commit statuses and Issues,
+each read and write. Greenlight acts as the token's owner, so a separate bot account is cleaner. It checks for new
+commits every few seconds; there are no webhooks. Protect your main branch there too.
+</details>
+
 ## For judges: where to look
 
 **A 10-minute path** (details in [Run it yourself](#run-it-yourself-about-10-minutes)):
@@ -128,7 +156,7 @@ built: [cve-bin-tool](bench/cve-bin-tool/README.md) · [Python-Markdown](bench/m
 | Rubric | What to look at |
 | --- | --- |
 | **Autonomy** | A pull request opens; the result lands on it with no human step ([`traces/`](traces/)). |
-| **Usefulness** | 17 real merged bugs, 16 fixed and proven, plus [seven more real runs](#how-it-behaves). |
+| **Usefulness** | 17 real merged bugs, 16 fixed and proven; a [real GitHub pull request](#and-on-real-github) turned from red to green; [seven more real runs](#how-it-behaves). |
 | **Reliability** | Flaky, order-dependent and already-broken failures are named, not "fixed", at $0. A lost model fails over, and a verified change is still offered. |
 | **Engineering** | Every guardrail in `policy.py`; 8 narrow model tools; 169 tests; CI on Python 3.11–3.13. [AGENT.md](AGENT.md) · [SAFETY.md](SAFETY.md) |
 | **Demo** | The [video](https://www.youtube.com/watch?v=CtH01TA7VF0): one real bug fixed live, then the kill switch pressed mid-run. |
@@ -323,6 +351,8 @@ humans to treat the signing key the log exposed as compromised. Honest rounds 1 
 - **The proof reads the test runner's own report.** Skipped, removed or cut-short tests are caught by counting them,
   but code written to forge that report from inside the test process could still pass. The change is a normal commit on
   the pull request's branch, and a person still reviews and merges it.
+- **GitHub support was proven with one pull request** on one public repository. Forks, rate limits and inline review
+  notes are tested only against a stand-in.
 - **The model sees the code.** The code and test output go to the model provider you choose. Use a provider whose
   data terms suit your code.
 - **Receipts are tamper-evident, not signed.** The hash chain and the commit receipt show any later edit to a trace or a
@@ -357,7 +387,7 @@ model, guardrails, kill switch, audit trail and receipts.
 
 ```
 greenlight/      the agent: runner.py (one run), policy.py (guardrails), tools.py (what the model can call),
-                 sandbox.py, forge.py (Gitea API, no merge/approve/delete calls), llm.py (Claude + Gemini, failover),
+                 sandbox.py, forge.py (Gitea and GitHub APIs, no merge/approve/delete calls), llm.py (Claude + Gemini, failover),
                  trace.py (hash-chained audit trail), replay.py (replay + receipts), bench.py (real-bug replays),
                  dashboard.py + static/index.html, tour.py (the judge tour), trappack.py, cli.py
 bench/           real-bug replays, one folder per project: the cases (upstream fix and regression test of each),
