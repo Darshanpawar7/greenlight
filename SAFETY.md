@@ -100,6 +100,8 @@ git history months later can still be tied to the exact run, its proof and every
 - **The Docker socket in the all-in-Docker setup.** The agent container needs it to start sandboxes, which makes it
   powerful. The sandboxes never get it. To avoid this, run the agent with Python on the host
   (`docker compose up -d gitea`, then `greenlight watch`).
+- **Unusual test names.** Tests are recognised by the names and folders pytest and `node --test` use. A project that
+  names its tests differently, outside a test folder, would leave them writable.
 - **The proof reads the test runner's own report.** Counting catches skipped, removed and cut-short tests, but code
   written to forge the report from inside the test process could pass. A person still reviews and merges.
 - **The code goes to the model provider.** File contents and test output are sent to Anthropic or Google.
