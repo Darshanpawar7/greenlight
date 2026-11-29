@@ -1,6 +1,6 @@
 # The local test world: a Gitea server (the stand-in for GitHub) and, optionally, the agent itself.
 #   docker compose up -d gitea          # just the forge; run the agent with Python on your machine
-#   docker compose up -d                # forge + agent; the dashboard is on http://localhost:8700
+#   docker compose --profile agent up -d --build   # forge + agent; the dashboard is on http://localhost:8700
 name: greenlight
 services:
   gitea:

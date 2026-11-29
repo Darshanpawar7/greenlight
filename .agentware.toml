@@ -1,4 +1,4 @@
 [agentware]
 track = "developer-workflow"
-pitch = "The CI agent that proves every fix it pushes: when a pull request goes red it reproduces the failure in a locked-down sandbox, fixes the code, proves the fix (the failing tests pass, the suite passes, and without the change they fail again), and pushes it with a receipt. 9 of 9 real ossf/cve-bin-tool bugs fixed and proven."
+pitch = "The CI agent that proves every fix it pushes: when a pull request goes red it reproduces the failure in a locked-down sandbox, fixes the code, proves the fix (the failing tests pass, the suite passes, and without the change they fail again), and pushes it with a receipt. 16 of 17 real merged bugs from two open-source projects fixed and proven (the cve-bin-tool ones are the author's own merged fixes)."
 repo = "https://github.com/Darshanpawar7/greenlight"

@@ -11,10 +11,10 @@ rule-based risk review.
 | Trigger | code | `greenlight watch` polls the forge every 5 s. A new head commit on an open PR starts a run. Commits by the agent itself are skipped, so it never loops on its own fixes. Each head commit is handled once. |
 | Intake | code | Reads the PR, its diff, comments, linked issues and the head commit message. Every one of these is **untrusted**: it is scanned for planted instructions (`policy.scan_untrusted`), and identifiers or secret values found in it are marked so they can never be repeated outward. |
 | Review | code | Fixed risk rules on the diff (`review.assess`): CI config changes, install scripts, environment exfiltration, `curl \| sh`, secret files, removed or skipped tests, hidden Unicode, dynamic code execution. |
-| Reproduce | code | Clones the repo, reads the test command from the **base branch** (a PR cannot change what the agent runs), and runs the tests in the sandbox. If the sandbox is green but a CI report says red, it re-runs in the environment the report names (for example `TZ=Pacific/Auckland`). |
+| Reproduce | code | Clones the repo, reads the test command from the **base branch** (a PR cannot change it), and runs the tests in the sandbox. If the sandbox is green but a CI report says red, it re-runs in the environment the report names (for example `TZ=Pacific/Auckland`). |
 | Diagnose | code | Re-runs the failing tests (flaky?). If a single failing test passes on its own, runs the whole suite once more: failing again means an order-dependent test (state left behind by another test). Then runs the suite on the base branch (already broken?). Only failures the PR caused go on to be fixed; flaky and already-broken ones never reach the model. |
 | Fix | **model** | A tool loop with 8 tools (below), within a budget of turns, dollars and seconds. The model ends with `finish`: `fixed`, `needs_human` or `not_a_code_problem`. |
-| Verify | code | `policy.check_patch` (size, protected paths, credential-looking lines), then the originally failing tests, then the whole suite, in every relevant environment, then the **counterfactual**: the change is set aside and the failing tests must fail again on the original code. If any step fails, the model gets one more attempt with the reason, then the run escalates. |
+| Verify | code | `policy.check_patch` (size, protected paths, credential-looking lines), then the originally failing tests, then the whole suite, in every relevant environment, with enough passing tests to cover every one that passed or failed before, then the **counterfactual**: the change is set aside and every failing test must fail again on the original code. If any step fails, the model gets one more attempt with the reason, then the run escalates. With no reproduced failure the change is only suggested. |
 | Act | code | `policy.check_push` (only the PR's own branch, fast-forward only, the branch must not have moved), commit with a **receipt** (trailers naming the run, the proof and the trace's hash-chain head), push, review with up to 3 line notes, and a commit status. Every outbound text goes through `OutboundFilter.clean`. |
 
 ## Tools the model can call
@@ -25,7 +25,7 @@ rule-based risk review.
 | `read_file` | numbered lines, up to 400 at a time | same; content is returned inside `<untrusted>` tags |
 | `search_code` | literal text search | up to 40 hits |
 | `run_tests` | runs the test command in the sandbox | selector must be a file or test id; env limited to `TZ`, `LANG`, `LC_ALL`, `CI`, `PYTHONHASHSEED`, `NODE_ENV` |
-| `edit_file` | replaces one exact, unique piece of text | source files only: tests, CI, manifests, lock files and secret files are refused; keeps each file's line endings |
+| `edit_file` | replaces one exact, unique piece of text | source files only: tests, CI, build files, manifests, lock files and secret files are refused, also through links or alias spellings; keeps each file's line endings |
 | `show_diff` | its changes so far | |
 | `undo_changes` | throws all edits away | |
 | `finish` | ends the job with an outcome, the root cause, a summary, a commit title and up to 3 line notes | line notes must point at lines the PR added, or they are dropped |

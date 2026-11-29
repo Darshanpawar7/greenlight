@@ -78,8 +78,8 @@ footer{margin:80px 0 0;padding:32px 0 48px;border-top:1px solid var(--line);colo
 <p>An agent that only wants a green build can get one by editing the test. Greenlight can't. Before it pushes, code (not the model) checks four things:</p>
 <div class="checks">
   <div class="check"><b>The failing tests now pass</b><span>re-run in a sandbox with no network and no secrets</span></div>
-  <div class="check"><b>The whole suite passes</b><span>also in the CI's environment, when a CI log names one</span></div>
-  <div class="check"><b>Without the fix, they fail again</b><span>the change is set aside and the same tests re-run: lucky passes don't count</span></div>
+  <div class="check"><b>The whole suite passes</b><span>also in the CI's environment when one is known; a skipped test is not a pass</span></div>
+  <div class="check"><b>Without the fix, they fail again</b><span>the change is set aside and the suite re-run: lucky passes don't count</span></div>
   <div class="check"><b>No test file changed</b><span>tests, CI and secrets are read-only to the agent, in code</span></div>
 </div>
 <p>Then it pushes to the pull request's own branch, never <code>main</code>, never forced, with a receipt in the commit that points into a

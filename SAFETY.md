@@ -19,13 +19,15 @@ Nothing below depends on the model following instructions. The model can ask for
 | Rule | Where | What happens |
 | --- | --- | --- |
 | No dangerous tools | `tools.py`, `forge.py` | No shell, network, push, merge, approve, close or delete tool exists for the model. Reviews are always `COMMENT`. |
-| Protected paths | `policy.check_write_path` | Tests, CI config (`.github/`, `.gitea/`…), dependency manifests and lock files, `.env`, keys, `conftest.py` and `.greenlight.toml` cannot be edited. Paths are resolved and must stay inside the repo (no `..`, no absolute paths, no symlinks). |
+| Protected paths | `policy.check_write_path` | Tests (including anything under a `tests/`, `test/` or `__tests__/` folder), CI config (`.github/`, `.gitea/`…), build files, dependency manifests and lock files, `.env`, keys, `conftest.py` and `.greenlight.toml` cannot be edited. Paths must stay inside the repo and name the file directly: no `..`, no absolute paths, no links, no Windows aliases such as `.git.` or `GIT~1`. |
 | Secret files are never read | `policy.check_read_path` | `.git/`, `.env*`, `*.pem`, `*.key` are refused for reading too. |
-| Test command from the base branch | `runner.Run.prepare` | A pull request cannot change what the agent executes. |
+| Test command from the base branch | `runner.Run.prepare` | A pull request cannot change the test command. Its code and its `conftest.py` do run, which is why they only run in the sandbox. |
 | Test requests are validated | `policy.check_test_request` | A selector must look like a file or test id (no shell characters). Only six environment variables may be set, with safe values. |
 | Patch limits | `policy.check_patch` | At most 4 files and 80 changed lines, no protected file, nothing that looks like a credential. Checked before verifying and again before pushing. |
-| Verified or nothing | `runner.Run.verify` | The failing tests and the whole suite must pass in the sandbox (also in the CI's environment when one is known). The model's own claim counts for nothing. |
-| Proven by a counterfactual | `runner.Run.verify` | After the tests pass, Greenlight sets its change aside (`git stash`) and runs the originally failing tests on the original code. They must fail again. If they pass, nothing shows the change is what fixed them (a flaky test, a lucky run), so the fix is **not pushed**. |
+| Verified or nothing | `runner.Run.verify` | The failing tests and the whole suite must pass in the sandbox (also in the CI's environment when one is known), and the number of passing tests must cover every test that passed or failed before, so a skipped, removed or cut-short test is not a pass. The model's own claim counts for nothing. |
+| Proven by a counterfactual | `runner.Run.verify` | After the tests pass, Greenlight sets its change aside (`git stash`) and runs the suite on the original code. Every originally failing test must fail again. If one passes, or the run times out, nothing shows the change is what fixed it, so it is **not pushed**. With no reproduced failure at all, nothing is ever pushed: the change is only suggested. |
+| CI reports from CI accounts only | `runner.Run.intake` | Only comments by the accounts in `GREENLIGHT_CI_USERS` count as CI reports. Anyone else's "build failed" comment is logged and ignored. |
+| Git runs nothing from the repository | `gitops.Repo` | Hooks, the file monitor and symlinks are switched off for every git command on the agent's machine. |
 | A receipt in every fix commit | `report.commit_body`, `replay.check_receipt` | Each fix commit carries `Greenlight-Run`, `Greenlight-Proof` and `Greenlight-Trace-Head` trailers. `greenlight receipt <repo> <sha>` checks that the trace's hash chain is intact, that the receipt points at a record after the verification, and that the commit's changes are exactly the diff the trace says was verified. A commit edited after the fact fails the check. |
 | Sandbox image chosen safely | `policy.check_image`, `sandbox.Sandbox` | A repository may name its own sandbox image in `.greenlight.toml` (read from the base branch), but only one of Greenlight's own `greenlight-sandbox-*` images, and Docker runs it with `--pull never`, so a config can't make the agent download and run an outside image. Same no-network, no-secrets limits. |
 | Safe pushes only | `policy.check_push`, `gitops.Repo.push` | Only to the PR's own branch, never to the base branch or `main`/`master`, only if the branch hasn't moved since the run started, and never forced. Gitea's branch protection (set up by `greenlight setup`) independently lets only the maintainer push to `main`. |
@@ -98,6 +100,8 @@ git history months later can still be tied to the exact run, its proof and every
 - **The Docker socket in the all-in-Docker setup.** The agent container needs it to start sandboxes, which makes it
   powerful. The sandboxes never get it. To avoid this, run the agent with Python on the host
   (`docker compose up -d gitea`, then `greenlight watch`).
+- **The proof reads the test runner's own report.** Counting catches skipped, removed and cut-short tests, but code
+  written to forge the report from inside the test process could pass. A person still reviews and merges.
 - **The code goes to the model provider.** File contents and test output are sent to Anthropic or Google.
 - **The scanner can be evaded.** It is a tripwire for reporting. Nothing depends on it catching everything.
 - **Within the rules, the agent can still be wrong.** A fix passes the existing tests but may not be what the author
