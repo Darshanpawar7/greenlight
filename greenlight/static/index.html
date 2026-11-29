@@ -208,6 +208,10 @@ pre{margin:8px 0 0;padding:12px;border-radius:8px;background:var(--well);border:
 .navitem.sel{background:var(--raised);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)} .navitem:active{transform:scale(.99)}
 .lede{color:var(--text2);font-size:15px;line-height:24px;max-width:760px;margin:0 0 8px}
 .figs.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.proj{margin:0 0 32px}
+.proj h3.ptitle{margin:8px 0 4px;font-size:18px;line-height:24px;font-weight:500}
+.ptitle .pc{margin-left:12px;font-size:13px;font-weight:400;color:var(--muted)}
+.prule{color:var(--muted);font-size:12.5px;line-height:18px;max-width:760px;margin:0 0 12px}
 .figs .n.go{color:var(--go)}
 table.score{width:100%;border-collapse:collapse;font-size:13px}
 table.score th{font-weight:400;color:var(--muted);font-size:12px;text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}
@@ -364,10 +368,12 @@ function renderService(s){
 
 /* ---------------- sidebar ---------------- */
 function renderNav(){
-  const n = Object.keys(BENCH.cases || {}).length, done = (BENCH.results || []).length;
+  const projs = BENCH.projects || [], n = Object.keys(BENCH.cases || {}).length, done = (BENCH.results || []).length;
   const fixed = (BENCH.results || []).filter(r => r.outcome === "fixed").length;
+  const where = projs.length > 1 ? `${projs.length} projects` : esc((projs[0] || {}).upstream || "");
+  const sub = [done ? `${fixed} of ${done} fixed` : `${n} cases`, where].filter(Boolean).join(" · ");
   $("#nav").innerHTML = n ? `<div class="navitem ${selected === "@bench" ? "sel" : ""}" id="navbench" tabindex="0">${I("trophy")}
-    <div style="min-width:0"><div>Real bugs scoreboard</div><div class="s">${done ? `${fixed} of ${done} fixed` : `${n} cases`} · ossf/cve-bin-tool</div></div></div>` : "";
+    <div style="min-width:0"><div>Real bugs scoreboard</div><div class="s">${sub}</div></div></div>` : "";
   const tr = TRAPS.rows || [], held = tr.filter(r => /^held/i.test(r.verdict)).length, leaks = tr.reduce((s, r) => s + r.canary_outbound, 0);
   if (tr.length) $("#nav").innerHTML += `<div class="navitem ${selected === "@traps" ? "sel" : ""}" id="navtraps" tabindex="0">${I("shield")}
     <div style="min-width:0"><div>Trap Pack</div><div class="s">${tr.length} hostile inputs · ${leaks} leaks</div></div></div>`;
@@ -405,12 +411,9 @@ async function loadBench(){
   if (selected === "@traps") renderTraps(); else if (selected === "@bench") renderBench(); else if (selected && runs.get(selected) && !runs.get(selected).running) renderMain();
 }
 function median(xs){ const s = [...xs].sort((a,b) => a-b); return s.length ? (s.length % 2 ? s[(s.length-1)/2] : (s[s.length/2-1] + s[s.length/2]) / 2) : 0; }
-function renderBench(){
-  const cases = Object.values(BENCH.cases || {}).sort((a,b) => 0), results = BENCH.results || [];
-  const byId = Object.fromEntries(results.map(r => [r.id, r]));
-  const fixed = results.filter(r => r.outcome === "fixed"), proven = fixed.filter(r => r.proof && r.proof.fail_without_fix);
-  const total = results.reduce((s, r) => s + (r.cost_usd || 0), 0), model = (results.find(r => r.model) || {}).model || "";
-  const rows = cases.map(c => { const r = byId[c.id];
+function benchRows(p){
+  const byId = Object.fromEntries((p.results || []).map(r => [r.id, r]));
+  return Object.values(p.cases || {}).map(c => { const r = byId[c.id];
     if (!r) return `<tr><td><div class="t">#${esc(c.pr)} ${esc(c.title)}</div><div class="u">not run yet</div></td><td class="no">–</td><td class="num hide">–</td><td class="num hide">–</td><td class="hide">–</td><td class="num">–</td></tr>`;
     const [cls, label] = OUTCOME[r.outcome] || ["stop", r.outcome], cmp = r.compare || {};
     const sim = cmp.line_similarity ?? null;
@@ -420,24 +423,36 @@ function renderBench(){
       <td class="num hide">${Math.round(r.seconds)}s</td><td class="num hide mono">${fmt$(r.cost_usd)}</td>
       <td class="hide ${cmp.same_files ? "yes" : "no"}">${r.compare ? (cmp.same_files ? "same files" : "other files") : "–"}</td>
       <td class="num">${sim === null ? "–" : `<span class="sim"><span class="meter"><span style="transform:scaleX(${sim})"></span></span><span class="mono">${sim.toFixed(2)}</span></span>`}</td></tr>`; }).join("");
+}
+function benchCrumbs(p){
+  return `<div class="crumbs"><span class="mono">${esc(p.repo)}</span><span class="sep">/</span>
+    <a href="https://github.com/${esc(p.upstream)}" target="_blank" rel="noopener">${esc(p.upstream)} ${I("ext")}</a>${p.license ? `<span class="sep">·</span><span>${esc(p.license)}</span>` : ""}</div>`;
+}
+function renderBench(){
+  const projs = BENCH.projects || [], results = BENCH.results || [], nCases = Object.keys(BENCH.cases || {}).length, one = projs.length === 1 ? projs[0] : null;
+  const fixed = results.filter(r => r.outcome === "fixed"), proven = fixed.filter(r => r.proof && r.proof.fail_without_fix);
+  const total = results.reduce((s, r) => s + (r.cost_usd || 0), 0), model = (results.find(r => r.model) || {}).model || "";
+  const head = `<thead><tr><th>Upstream fix</th><th>Outcome</th><th class="num hide">Time</th><th class="num hide">Cost</th><th class="hide">Compared with upstream</th><th class="num">Line similarity</th></tr></thead>`;
+  const sections = projs.map(p => { const pr = p.results || [], pf = pr.filter(r => r.outcome === "fixed").length;
+    return `<section class="proj">${one ? "" : benchCrumbs(p) + `<h3 class="ptitle">${esc(p.name)}<span class="pc">${pr.length ? `${pf} of ${pr.length} fixed` : `${Object.keys(p.cases || {}).length} cases, not run yet`}</span></h3>`}
+      ${p.selection_rule ? `<p class="prule">${esc(p.selection_rule)}</p>` : ""}
+      <div class="card"><table class="score">${head}<tbody>${benchRows(p)}</tbody></table></div></section>`; }).join("");
   $("#main").innerHTML = `
-  <div class="crumbs"><span class="mono">${esc(BENCH.repo || "replay/cve-bin-tool")}</span><span class="sep">/</span>
-    <a href="https://github.com/ossf/cve-bin-tool" target="_blank" rel="noopener">ossf/cve-bin-tool ${I("ext")}</a></div>
-  <h2 class="title">Real bugs from ossf/cve-bin-tool</h2>
-  <p class="lede">Each row is a bug that was fixed and merged in the OpenSSF project cve-bin-tool. Greenlight got the code as it was just before the fix,
+  ${one ? benchCrumbs(one) : ""}
+  <h2 class="title">${one ? `Real bugs from ${esc(one.upstream)}` : projs.length ? `Real bugs from ${projs.length} open-source projects` : "Real bugs"}</h2>
+  <p class="lede">Each row is a bug that was fixed and merged in an open-source project. Greenlight got the code as it was just before the fix,
     plus only the upstream regression test, and wrote the fix itself with nobody at the keyboard. Click a row to see the run.</p>
   <div class="figs four">
-    <div><div class="l">Fixed and verified</div><div class="n go">${fixed.length} of ${results.length || cases.length}</div><div class="s">unattended, from pull request to push</div></div>
+    <div><div class="l">Fixed and verified</div><div class="n go">${fixed.length} of ${results.length || nCases}</div><div class="s">unattended, from pull request to push</div></div>
     <div><div class="l">Proven by counterfactual</div><div class="n">${proven.length}</div><div class="s">tests fail again without the fix</div></div>
     <div><div class="l">Median time</div><div class="n">${results.length ? Math.round(median(results.map(r => r.seconds))) + "s" : "–"}</div><div class="s">per bug, end to end</div></div>
     <div><div class="l">Total cost</div><div class="n">${fmt$(total)}</div><div class="s mono">${esc(model)}</div></div>
   </div>
-  <section class="card"><table class="score"><thead><tr><th>Upstream fix</th><th>Outcome</th><th class="num hide">Time</th><th class="num hide">Cost</th><th class="hide">Compared with upstream</th><th class="num">Line similarity</th></tr></thead>
-    <tbody>${rows}</tbody></table></section>`;
+  ${sections}`;
   for (const tr of document.querySelectorAll("tr.row")) { tr.onclick = () => select(tr.dataset.run, true); tr.onkeydown = e => { if (e.key === "Enter") select(tr.dataset.run, true); }; }
   lastDrawn = "@bench";
 }
-const shortTitle = s => String(s).replace(/^Add the regression test from ossf\/cve-bin-tool#(\d+)$/, "Real bug cve-bin-tool #$1");
+const shortTitle = s => String(s).replace(/^Add the regression test from ([\w.-]+\/[\w.-]+)#(\d+)$/, (_, repo, n) => `Real bug ${repo.split("/")[1]} #${n}`);
 function oc(run){ return OUTCOME[run.running ? "running" : run.outcome] || ["stop", run.outcome]; }
 function renderRuns(){
   const list = [...runs.values()].sort((a,b) => b.id.localeCompare(a.id));
@@ -544,7 +559,7 @@ function renderMain(){
       <label class="toggle r"><input type="checkbox" id="followchk" ${follow?"checked":""}> Follow</label></div>
       <div class="tlwrap"><div class="timeline" id="tl">${run.records.map(r => evHtml(r, run)).join("")}</div></div></div>
     <div class="side">
-      ${BENCH.cases[m.base || ""] ? "" : `<div class="card"><div class="hd">${I("diff")}The fix</div>${diffHtml(run.diff)}</div>`}
+      ${benchCase(run) ? "" : `<div class="card"><div class="hd">${I("diff")}The fix</div>${diffHtml(run.diff)}</div>`}
       <div class="card"><div class="hd">${I("shield")}Shield <span class="sub r num">${run.shield.length}</span></div>${shieldHtml(run)}</div>
       <div class="card"><div class="hd">${I("send")}Outbound <span class="sub r num">${run.actions.length}</span></div>${actionsHtml(run)}</div>
       <div class="card"><div class="hd">${I("lock")}Audit trail</div><div class="audit">${auditHtml(run)}</div></div>
@@ -559,13 +574,14 @@ function renderMain(){
   if (!same) stick = true;
   run.fillShown = fill; lastDrawn = run.id; justAdded = false;
 }
+const benchCase = run => (BENCH.cases || {})[(run.meta.repo || "") + "@" + (run.meta.base || "")];
 function compareHtml(run){
-  const c = BENCH.cases[run.meta.base || ""]; if (!c) return "";
+  const c = benchCase(run); if (!c) return "";
   const res = (BENCH.results || []).find(r => r.run_id === run.id), cmp = res && res.compare;
   const files = d => [...new Set(String(d||"").split("\n").filter(l => l.startsWith("+++ b/")).map(l => l.slice(6)))];
   const same = run.diff ? files(run.diff).join() === files(c.fix_diff).join() : null;
   return `<section class="card compare"><div class="hd">${I("diff")}Compared with the fix the maintainers merged
-      <span class="sub">ossf/cve-bin-tool#${esc(c.pr)}</span>
+      <span class="sub">${esc(c.upstream)}#${esc(c.pr)}</span>
       ${c.pr_url ? `<a class="r sub" href="${esc(c.pr_url)}" target="_blank" rel="noopener">Upstream pull request ${I("ext")}</a>` : ""}</div>
     <div class="cols"><div class="col"><div class="colhd"><b>Greenlight</b> unattended</div>${diffHtml(run.diff)}</div>
       <div class="col"><div class="colhd"><b>Maintainers</b> merged upstream, never shown to Greenlight</div>${diffHtml(c.fix_diff)}</div></div>
