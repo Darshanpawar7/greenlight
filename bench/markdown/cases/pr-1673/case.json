@@ -13,7 +13,9 @@
     "tests/test_syntax/extensions/test_toc.py"
   ],
   "test_command": "python -m pytest -q -rfE -p no:cacheprovider tests/test_syntax/extensions/test_toc.py",
-  "failing_before": [],
-  "seconds": 0,
-  "notes": ""
+  "failing_before": [
+    "tests/test_syntax/extensions/test_toc.py::TestTOC::testTOCUniqueFuncCounters"
+  ],
+  "seconds": 2.1,
+  "notes": "Runs the whole tests/test_syntax/extensions/test_toc.py module; nothing is excluded. The new test testManyHeadersWithSameText (10000 headers) passes before and after; it takes about 40 s on the parent and 1 s with the fix, which is why the 'before' run is slow. testTOCUniqueFuncCounters fails before because unique() takes no counters argument yet. Markdown looks built-in extensions up through installed entry points, so the image carries Markdown's entry_points.txt as metadata only (no code); the code itself is imported from /work."
 }

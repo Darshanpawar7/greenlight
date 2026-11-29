@@ -1,0 +1,10 @@
+{
+ "name": "markdown",
+ "upstream": "Python-Markdown/markdown",
+ "upstream_url": "https://github.com/Python-Markdown/markdown.git",
+ "replay_repo": "replay/markdown",
+ "image": "greenlight-sandbox-markdown:1",
+ "committer": "markdown upstream",
+ "license": "BSD-3-Clause",
+ "selection_rule": "The first project in a fixed order (pallets/click, Textualize/rich, pallets/jinja, python-attrs/attrs, Python-Markdown/markdown) that the maintainer never contributed to and that has at least 10 merged PRs between 2025-11-29 and 2026-11-29 that are bug fixes (title has fix/fixes/fixed, or a bug label) and change exactly one package .py file plus tests and nothing else except docs; newest merge first, the first 8 whose regression tests fail offline on the parent and pass with the fix in under 120 s."
+}

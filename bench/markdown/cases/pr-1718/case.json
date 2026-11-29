@@ -13,7 +13,15 @@
     "tests/test_syntax/extensions/test_fenced_code.py"
   ],
   "test_command": "python -m pytest -q -rfE -p no:cacheprovider tests/test_syntax/extensions/test_fenced_code.py",
-  "failing_before": [],
-  "seconds": 0,
-  "notes": ""
+  "failing_before": [
+    "tests/test_syntax/extensions/test_fenced_code.py::TestFencedCode::testFencedCodeBooleanAndStringAttrsMixed",
+    "tests/test_syntax/extensions/test_fenced_code.py::TestFencedCode::testFencedCodeBooleanAndStringAttrsMixedHtmlOutput",
+    "tests/test_syntax/extensions/test_fenced_code.py::TestFencedCode::testFencedCodeBooleanAttrsHtmlOutput",
+    "tests/test_syntax/extensions/test_fenced_code.py::TestFencedCode::testFencedCodeBooleanAttrsWithoutCodehilite",
+    "tests/test_syntax/extensions/test_fenced_code.py::TestFencedCode::testFencedCodeBooleanAttrsXhtmlOutput",
+    "tests/test_syntax/extensions/test_fenced_code.py::TestFencedCode::testFencedCodeFalseBooleanAttrHtmlOutput",
+    "tests/test_syntax/extensions/test_fenced_code.py::TestFencedCode::testFencedCodeFalseBooleanAttrWithoutCodehilite"
+  ],
+  "seconds": 1.0,
+  "notes": "Runs the whole tests/test_syntax/extensions/test_fenced_code.py module; nothing is excluded. 19 tests in the module are skipped in both trees: they need the PYGMENTS_VERSION environment variable that upstream's tox 'pygments' job sets, so they never run here. The failing tests do not use Pygments. Markdown looks built-in extensions up through installed entry points, so the image carries Markdown's entry_points.txt as metadata only (no code); the code itself is imported from /work."
 }

@@ -13,7 +13,10 @@
     "tests/test_syntax/extensions/test_toc.py"
   ],
   "test_command": "python -m pytest -q -rfE -p no:cacheprovider tests/test_syntax/extensions/test_toc.py",
-  "failing_before": [],
-  "seconds": 0,
-  "notes": ""
+  "failing_before": [
+    "tests/test_syntax/extensions/test_toc.py::TestTOCWithAttrList::testBareDataTocLabelAttribute",
+    "tests/test_syntax/extensions/test_toc.py::TestTOCWithAttrList::testBareDataTocLabelAttributeWithTOCMarker"
+  ],
+  "seconds": 1.6,
+  "notes": "Runs the whole tests/test_syntax/extensions/test_toc.py module; nothing is excluded. Markdown looks built-in extensions up through installed entry points, so the image carries Markdown's entry_points.txt as metadata only (no code); the code itself is imported from /work."
 }

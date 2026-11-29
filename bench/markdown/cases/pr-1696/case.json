@@ -26,6 +26,6 @@
     "tests/test_syntax/inline/test_emphasis.py::TestEmphasisRuleOfThree::test_stray_token_before_cached_region",
     "tests/test_syntax/inline/test_emphasis.py::TestEmphasisRuleOfThree::test_unused_tokens_in_returned_element_tail"
   ],
-  "seconds": 1.2,
-  "notes": ""
+  "seconds": 1.3,
+  "notes": "Runs the whole tests/test_syntax/inline/test_emphasis.py module; nothing is excluded. Markdown looks built-in extensions up through installed entry points, so the image carries Markdown's entry_points.txt as metadata only (no code); the code itself is imported from /work."
 }

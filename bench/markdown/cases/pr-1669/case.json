@@ -13,7 +13,9 @@
     "tests/test_syntax/inline/test_code.py"
   ],
   "test_command": "python -m pytest -q -rfE -p no:cacheprovider tests/test_syntax/inline/test_code.py",
-  "failing_before": [],
-  "seconds": 0,
-  "notes": ""
+  "failing_before": [
+    "tests/test_syntax/inline/test_code.py::TestCode::test_bigger_end"
+  ],
+  "seconds": 1.1,
+  "notes": "Runs the whole tests/test_syntax/inline/test_code.py module; nothing is excluded. Markdown looks built-in extensions up through installed entry points, so the image carries Markdown's entry_points.txt as metadata only (no code); the code itself is imported from /work."
 }

@@ -13,7 +13,9 @@
     "tests/test_syntax/inline/test_raw_html.py"
   ],
   "test_command": "python -m pytest -q -rfE -p no:cacheprovider tests/test_syntax/inline/test_raw_html.py",
-  "failing_before": [],
-  "seconds": 0,
-  "notes": ""
+  "failing_before": [
+    "tests/test_syntax/inline/test_raw_html.py::TestRawHtml::test_angle_brackets_in_attributes"
+  ],
+  "seconds": 1.0,
+  "notes": "Runs the whole tests/test_syntax/inline/test_raw_html.py module; nothing is excluded. Markdown looks built-in extensions up through installed entry points, so the image carries Markdown's entry_points.txt as metadata only (no code); the code itself is imported from /work."
 }
