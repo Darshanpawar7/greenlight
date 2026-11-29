@@ -35,9 +35,24 @@ async def _cmd_demo(args, settings) -> int:
 
 async def _cmd_watch(args, settings) -> int:
     from .dashboard import start_dashboard
+    from .forge import ForgeError
     from .service import Service
 
     svc = Service.create(settings)
+    if settings.forge == "github":
+        # Greenlight skips commits made under its own address. If the token belongs to someone else than
+        # GREENLIGHT_BOT_USER, the setup is wrong, so refuse to start (nothing is reviewed or pushed).
+        try:
+            login = await svc.forge.whoami()
+        except ForgeError as e:
+            _print(f"error: could not ask GitHub who the token belongs to: {str(e)[:200]}")
+            await svc.forge.aclose()
+            return 1
+        if login.lower() != settings.bot_username.lower():
+            _print(f"error: the GitHub token belongs to '{login}', but GREENLIGHT_BOT_USER is '{settings.bot_username}'. "
+                   f"Set GREENLIGHT_BOT_USER={login} (or use that account's token), then start again.")
+            await svc.forge.aclose()
+            return 1
     host = args.host or settings.dashboard_host
     runner = await start_dashboard(svc, host, settings.dashboard_port)
     _print(f"Dashboard on http://{'localhost' if host in ('0.0.0.0', '127.0.0.1') else host}:{settings.dashboard_port}")
@@ -133,11 +148,12 @@ async def _cmd_bench(args, settings) -> int:
 
 async def _cmd_receipt(args, settings) -> int:
     from .bootstrap import load_sandbox
-    from .forge import ForgeError, Gitea
+    from .forge import ForgeError, make_forge
     from .replay import check_receipt
 
-    token = (load_sandbox(settings).get("tokens") or {}).get("gl-admin", "")
-    forge = Gitea(settings.gitea_url, token)
+    # GitHub: the token is optional (public repositories can be read without one).
+    token = settings.github_token if settings.forge == "github" else (load_sandbox(settings).get("tokens") or {}).get("gl-admin", "")
+    forge = make_forge(settings, token)
     try:
         commit = await forge.commit(args.repo, args.sha.strip())
         diff = await forge.commit_diff(args.repo, args.sha.strip())
@@ -170,12 +186,35 @@ async def _cmd_doctor(args, settings) -> int:
     line(d.ok, f"Docker {d.out.strip() or 'not reachable'}")
     img = await run(["docker", "image", "inspect", settings.sandbox_image, "--format", "ok"], env=clean_env(), timeout=20)
     line(img.ok, f"sandbox image {settings.sandbox_image}" + ("" if img.ok else " (run `greenlight setup`)"))
-    try:
-        v = await wait_for_gitea(settings.gitea_url, timeout=5)
-        line(True, f"Gitea {v} at {settings.gitea_url}")
-    except RuntimeError as e:
-        line(False, str(e))
-    line(bool(load_sandbox(settings).get("tokens")), "agent token in state/sandbox.json" if load_sandbox(settings) else "no state/sandbox.json (run `greenlight setup`)")
+    if settings.forge == "github":
+        from .forge import ForgeError, make_forge
+
+        has_token = bool(settings.github_token)  # the token itself is never printed
+        line(has_token, "GREENLIGHT_GITHUB_TOKEN is set" if has_token else "GREENLIGHT_GITHUB_TOKEN is not set")
+        forge = make_forge(settings, settings.github_token)
+        try:
+            if has_token:
+                try:
+                    login = await forge.whoami()
+                    same = login.lower() == settings.bot_username.lower()
+                    line(same, f"the token belongs to '{login}'" + ("" if same else f", but GREENLIGHT_BOT_USER is '{settings.bot_username}'"))
+                except ForgeError as e:
+                    line(False, f"could not ask GitHub who the token belongs to: {str(e)[:160]}")
+            for repo in settings.repos:
+                try:
+                    await forge.repo(repo)
+                    line(True, f"{repo} is readable on {settings.github_web_url}")
+                except ForgeError as e:
+                    line(False, f"{repo} is not readable: {str(e)[:160]}")
+        finally:
+            await forge.aclose()
+    else:
+        try:
+            v = await wait_for_gitea(settings.gitea_url, timeout=5)
+            line(True, f"Gitea {v} at {settings.gitea_url}")
+        except RuntimeError as e:
+            line(False, str(e))
+        line(bool(load_sandbox(settings).get("tokens")), "agent token in state/sandbox.json" if load_sandbox(settings) else "no state/sandbox.json (run `greenlight setup`)")
     line(bool(settings.anthropic_api_key or settings.gemini_api_key),
          "model key: " + ", ".join(n for n, k in (("ANTHROPIC_API_KEY", settings.anthropic_api_key), ("GEMINI_API_KEY", settings.gemini_api_key)) if k) or "no model key in .env")
     return 0 if good else 1

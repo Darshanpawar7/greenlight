@@ -8,6 +8,10 @@ from pathlib import Path
 from .proc import ProcResult, clean_env, run
 
 
+BOT_NAME = "greenlight-bot"
+BOT_EMAIL = "greenlight-bot@greenlight.test"  # every commit Greenlight makes carries this author address
+
+
 class GitError(RuntimeError):
     pass
 
@@ -21,13 +25,15 @@ class Repo:
             self._header = f"Authorization: Basic {raw}"
 
     def _args(self, *args: str) -> list[str]:
-        base = ["git", "-c", "core.autocrlf=false", "-c", "advice.detachedHead=false"]
+        # `credential.helper=` switches every configured helper off: if our header is refused, git must
+        # fail rather than fall back to a stored login (Git Credential Manager holds the user's own).
+        base = ["git", "-c", "core.autocrlf=false", "-c", "advice.detachedHead=false", "-c", "credential.helper="]
         if self._header:
             base += ["-c", f"http.extraHeader={self._header}"]
         return base + list(args)
 
     async def git(self, *args: str, check: bool = True, timeout: float = 120) -> ProcResult:
-        res = await run(self._args(*args), cwd=str(self.path), env=clean_env(), timeout=timeout)
+        res = await run(self._args(*args), cwd=str(self.path), env=clean_env({"GCM_INTERACTIVE": "never"}), timeout=timeout)
         if check and not res.ok:
             raise GitError(f"git {' '.join(args[:2])} failed: {res.out.strip()[-400:]}")
         return res
@@ -38,8 +44,8 @@ class Repo:
         repo = cls(dest.parent, auth_user, auth_token)
         await repo.git("clone", "--quiet", "--no-tags", url, dest.name, timeout=180)
         out = cls(dest, auth_user, auth_token)
-        await out.git("config", "user.name", "greenlight-bot")
-        await out.git("config", "user.email", "greenlight-bot@greenlight.test")
+        await out.git("config", "user.name", BOT_NAME)
+        await out.git("config", "user.email", BOT_EMAIL)
         return out
 
     async def fetch(self, ref: str) -> None:
