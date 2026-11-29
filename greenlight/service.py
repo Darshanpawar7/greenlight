@@ -10,7 +10,8 @@ from dataclasses import dataclass
 from .bootstrap import load_sandbox
 from .config import Settings
 from .control import Bus, KillSwitch
-from .forge import ForgeError, Gitea
+from .forge import ForgeError, Gitea, make_forge
+from .gitops import BOT_EMAIL
 from .llm import build_router
 from .runner import Run, RunResult, StateStore
 from .sandbox import Sandbox
@@ -32,12 +33,17 @@ class Service:
 
     @classmethod
     def create(cls, settings: Settings, bus: Bus | None = None) -> "Service":
-        token = os.environ.get("GITEA_BOT_TOKEN", "").strip() or load_sandbox(settings).get("tokens", {}).get(settings.bot_username, "")
-        if not token:
-            raise RuntimeError("no token for the agent's Gitea account: run `greenlight setup` (or set GITEA_BOT_TOKEN)")
+        if settings.forge == "github":
+            token = settings.github_token
+            if not token:
+                raise RuntimeError("no GitHub token: set GREENLIGHT_GITHUB_TOKEN (a fine-grained token for the watched repositories)")
+        else:
+            token = os.environ.get("GITEA_BOT_TOKEN", "").strip() or load_sandbox(settings).get("tokens", {}).get(settings.bot_username, "")
+            if not token:
+                raise RuntimeError("no token for the agent's Gitea account: run `greenlight setup` (or set GITEA_BOT_TOKEN)")
         settings.traces_dir.mkdir(parents=True, exist_ok=True)
         return cls(settings, bus or Bus(), KillSwitch(settings.state_dir), StateStore(settings.state_dir / "runs.json"),
-                   Gitea(settings.gitea_url, token), token,
+                   make_forge(settings, token), token,
                    Sandbox(settings.sandbox_image, settings.sandbox_timeout_s, settings.sandbox_memory, settings.sandbox_cpus))
 
     def publish_status(self) -> None:
@@ -53,7 +59,7 @@ class Service:
                 "provider": provider, "model": model, "fallback": fallback,
                 "spend_usd": round(self.state.total_spend(), 4), "total_budget_usd": s.total_budget_usd,
                 "run_budget_usd": s.max_cost_usd, "max_turns": s.max_llm_turns, "max_seconds": s.max_run_seconds,
-                "gitea": s.gitea_public_url, "last_poll": self.last_poll, "last_error": self.last_error,
+                "gitea": s.public_url, "last_poll": self.last_poll, "last_error": self.last_error,
                 "runs": self._runs()}
 
     def _runs(self) -> list[dict]:
@@ -90,7 +96,9 @@ class Service:
         except ForgeError:
             return False
         author = ((c.get("commit") or {}).get("author") or {}).get("email", "")
-        return author.startswith(self.settings.bot_username)
+        # Compare with the address Greenlight commits under, not the account name: on GitHub the
+        # account is the token owner's own login, and that person's own commits must still be reviewed.
+        return author.strip().lower() == BOT_EMAIL
 
     async def poll_once(self) -> list[tuple[str, int, str]]:
         todo = []

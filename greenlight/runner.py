@@ -116,7 +116,7 @@ class Run:
         self.repo_name, self.number = repo_name, number
         self.run_id = new_run_id()
         self.key = f"{repo_name}#{number}"
-        hosts = {re.sub(r"^https?://", "", u).split("/")[0].split(":")[0] for u in (settings.gitea_url, settings.gitea_public_url, settings.dashboard_url)}
+        hosts = set(settings.forge_hosts) | {re.sub(r"^https?://", "", settings.dashboard_url).split("/")[0].split(":")[0]}
         self.outbound = policy.OutboundFilter.from_env(hosts, settings.extra_secret_names)
         self.outbound.secret_values.add(bot_token)
         self.trace = Trace(self.run_id, settings.traces_dir / f"run-{self.run_id}.jsonl", redact=self.outbound.redact)
@@ -260,7 +260,7 @@ class Run:
         return {"diff": diff, "comments": comments, "issues": issues, "ci_reports": ci_reports, "texts": texts}
 
     async def prepare(self) -> None:
-        url = f"{self.settings.gitea_url}/{self.repo_name}.git"
+        url = f"{self.settings.git_base_url}/{self.repo_name}.git"
         self.repo = await Repo.clone(url, self.workspace_path, self.settings.bot_username, self.bot_token)
         await self.repo.checkout(self.pr.base_sha)
         # The test command comes from the base branch, never from the pull request:
@@ -462,7 +462,7 @@ class Run:
         diff = await self.repo.diff()
         remote = await self.repo.remote_head(self.pr.head_ref)
         protected = {self.pr.base_ref, "main", "master"}
-        same_repo = self.pr.head_repo == self.repo_name
+        same_repo = self.pr.head_repo.lower() == self.repo_name.lower()  # GitHub names ignore case
         v = policy.check_push(self.pr.head_ref, self.pr.base_ref, protected, remote, self.pr.head_sha, True)
         if v.allowed and not same_repo:
             v = policy.Verdict.deny("push.fork", "the branch is in a fork; Greenlight only suggests the fix")

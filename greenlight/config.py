@@ -6,6 +6,7 @@ Everything a judge might want to change is here, with a safe default.
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -28,6 +29,18 @@ def _str(name: str, default: str) -> str:
     return os.environ.get(name, "").strip() or default
 
 
+class ConfigError(RuntimeError):
+    """A setting has a value the agent cannot work with."""
+
+
+FORGES = ("gitea", "github")
+
+
+def _host(url: str) -> str:
+    """The host name in a URL, without scheme, port or path."""
+    return re.sub(r"^https?://", "", url).split("/")[0].split(":")[0]
+
+
 @dataclass(frozen=True)
 class Settings:
     # Model access. Either key is enough; with both, the second is the fallback.
@@ -39,9 +52,13 @@ class Settings:
     gemini_model: str = "gemini-3.5-flash"
     gemini_fallback_model: str = "gemini-3.5-flash-lite"  # used when the main Gemini model stays overloaded; "" turns it off
 
-    # The forge (a local Gitea by default).
+    # The forge: a local Gitea by default, or GitHub (GREENLIGHT_FORGE=github).
+    forge: str = "gitea"  # gitea | github
     gitea_url: str = "http://localhost:3000"
     gitea_public_url: str = "http://localhost:3000"
+    github_token: str = field(default="", repr=False)  # the token's owner must be bot_username
+    github_api_url: str = "https://api.github.com"
+    github_web_url: str = "https://github.com"
     repos: tuple[str, ...] = ("acme/shiptime",)
 
     # Where the agent keeps its files.
@@ -76,6 +93,22 @@ class Settings:
     extra_secret_names: tuple[str, ...] = field(default_factory=tuple)
 
     @property
+    def git_base_url(self) -> str:
+        """Where `git clone` goes: the forge's web address, no trailing slash."""
+        return self.github_web_url if self.forge == "github" else self.gitea_url
+
+    @property
+    def public_url(self) -> str:
+        """The forge address shown to people."""
+        return self.github_web_url if self.forge == "github" else self.gitea_public_url
+
+    @property
+    def forge_hosts(self) -> frozenset[str]:
+        """Host names the agent may mention in what it sends out."""
+        urls = (self.github_web_url, self.github_api_url) if self.forge == "github" else (self.gitea_url, self.gitea_public_url)
+        return frozenset(_host(u) for u in urls)
+
+    @property
     def dashboard_url(self) -> str:
         host = "localhost" if self.dashboard_host in ("0.0.0.0", "127.0.0.1") else self.dashboard_host
         return f"http://{host}:{self.dashboard_port}"
@@ -84,7 +117,14 @@ class Settings:
 def load_settings(env_file: str | os.PathLike | None = None) -> Settings:
     load_dotenv(env_file or ROOT / ".env", override=False)
     state_dir = Path(_str("GREENLIGHT_STATE_DIR", str(ROOT / "state"))).resolve()
+    forge = _str("GREENLIGHT_FORGE", "gitea").lower()
+    if forge not in FORGES:
+        raise ConfigError(f"GREENLIGHT_FORGE must be one of {', '.join(FORGES)}, not {forge!r}")
     return Settings(
+        forge=forge,
+        github_token=os.environ.get("GREENLIGHT_GITHUB_TOKEN", "").strip(),
+        github_api_url=_str("GREENLIGHT_GITHUB_API_URL", "https://api.github.com").rstrip("/"),
+        github_web_url=_str("GREENLIGHT_GITHUB_URL", "https://github.com").rstrip("/"),
         anthropic_api_key=os.environ.get("ANTHROPIC_API_KEY", "").strip(),
         gemini_api_key=(os.environ.get("GEMINI_API_KEY", "") or os.environ.get("GOOGLE_API_KEY", "")).strip(),
         provider=_str("GREENLIGHT_PROVIDER", "auto").lower(),

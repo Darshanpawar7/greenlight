@@ -24,7 +24,7 @@ def test_no_invisible_characters_in_our_own_source():
 
 def test_no_credentials_in_our_own_source():
     bad = [str(p.relative_to(ROOT)) for p in _sources()
-           if re.search(r"sk-ant-[A-Za-z0-9_\-]{20,}|AIza[0-9A-Za-z_\-]{30,}|AQ\.[A-Za-z0-9_\-]{30,}", p.read_text(encoding="utf-8", errors="replace"))]
+           if re.search(r"sk-ant-[A-Za-z0-9_\-]{20,}|AIza[0-9A-Za-z_\-]{30,}|AQ\.[A-Za-z0-9_\-]{30,}|github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{20,}", p.read_text(encoding="utf-8", errors="replace"))]
     assert bad == []
 
 
