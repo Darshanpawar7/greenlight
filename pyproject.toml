@@ -27,7 +27,7 @@ greenlight = "greenlight.cli:main"
 include = ["greenlight*"]
 
 [tool.setuptools.package-data]
-greenlight = ["static/*", "prompts/*.md"]
+greenlight = ["static/*", "static/vendor/*", "prompts/*.md"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

@@ -48,6 +48,8 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./state:/app/state
       - ./traces:/app/traces
+      - ./bench:/app/bench                        # the real-bug replays and their results (scoreboard)
+      - ./tests/trap-pack:/app/tests/trap-pack:ro # Trap Pack results (dashboard page)
     command: ["sh", "-c", "greenlight setup && greenlight watch"]
 
 volumes:

@@ -54,7 +54,20 @@ class Service:
                 "spend_usd": round(self.state.total_spend(), 4), "total_budget_usd": s.total_budget_usd,
                 "run_budget_usd": s.max_cost_usd, "max_turns": s.max_llm_turns, "max_seconds": s.max_run_seconds,
                 "gitea": s.gitea_public_url, "last_poll": self.last_poll, "last_error": self.last_error,
-                "runs": self.state.data.get("runs", [])[-60:]}
+                "runs": self._runs()}
+
+    def _runs(self) -> list[dict]:
+        """This install's runs, plus the real runs committed in traces/ (so a fresh clone already has some to open)."""
+        from .replay import summarize_traces
+
+        folder = self.settings.traces_dir
+        key = tuple(sorted(p.name for p in folder.glob("run-*.jsonl"))) if folder.exists() else ()
+        if getattr(self, "_recorded_key", None) != key:
+            self._recorded_key, self._recorded = key, summarize_traces(folder) if folder.exists() else []
+        own = self.state.data.get("runs", [])
+        seen = {r["run_id"] for r in own}
+        merged = [r for r in self._recorded if r["run_id"] not in seen] + own
+        return sorted(merged, key=lambda r: r["run_id"])[-60:]
 
     async def run_one(self, repo: str, number: int) -> RunResult:
         self.ks.check()

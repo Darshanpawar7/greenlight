@@ -99,6 +99,26 @@ def check_receipt(message: str, commit_diff: str, traces_dir: Path) -> tuple[boo
     return ok and same, lines
 
 
+def summarize_traces(folder: Path) -> list[dict]:
+    """One line per committed run (the dashboard lists them on a fresh clone, before any run of your own)."""
+    out = []
+    for path in sorted(folder.glob("run-*.jsonl")):
+        try:
+            records = read_trace(path)
+        except (OSError, ValueError):
+            continue
+        start = next((r for r in records if r["kind"] == "run.start"), None)
+        end = next((r for r in records if r["kind"] == "run.end"), None)
+        if not start or not end:
+            continue
+        intake = next((r["data"] for r in records if r["kind"] == "intake"), {})
+        s = start["data"]
+        out.append({"run_id": path.stem[4:], "pr": f"{s.get('repo')}#{s.get('number')}", "title": intake.get("title", ""),
+                    "outcome": end["data"].get("outcome"), "cost_usd": end["data"].get("cost_usd", 0),
+                    "seconds": end["data"].get("seconds", 0), "trace": path.name, "ended": end.get("ts"), "recorded": True})
+    return out
+
+
 def render(path: Path, verify_only: bool = False, actions_only: bool = False, out=print) -> bool:
     records = read_trace(path)
     ok, msg = verify_chain(records)
