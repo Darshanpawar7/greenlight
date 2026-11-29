@@ -1,0 +1,313 @@
+{
+ "project": "Python-Markdown/markdown",
+ "results": [
+  {
+   "id": "markdown-1718",
+   "pr": 1718,
+   "pr_url": "https://github.com/Python-Markdown/markdown/pull/1718",
+   "title": "Fix boolean fenced code attributes without codehilite",
+   "run_id": "20261129-153247-6eb4",
+   "replay_pr": "replay/markdown#1",
+   "outcome": "fixed",
+   "seconds": 37.4,
+   "cost_usd": 0.08971,
+   "turns": 4,
+   "model": "claude-opus-5-5",
+   "proof": {
+    "fail_without_fix": 7,
+    "failing_fixed": 7,
+    "suite_passed": 35,
+    "tests_changed": 0
+   },
+   "pushed_sha": "ff510b3b071186e054f945498f252d1056227d1c",
+   "greenlight_diff": "diff --git a/markdown/extensions/fenced_code.py b/markdown/extensions/fenced_code.py\nindex 944b4e4..1a28a28 100644\n--- a/markdown/extensions/fenced_code.py\n+++ b/markdown/extensions/fenced_code.py\n@@ -160,8 +160,8 @@ class FencedBlockPreprocessor(Preprocessor):\n                         # pairs were defined on the code block, and the `use_pygments` key was not set to `True`. The\n                         # `use_pygments` key could be either set to `False` or not defined. It is omitted from output.\n                         kv_pairs = ''.join(\n-                            f' {sanitize_name(k)}=\"{_escape_attrib_html(v)}\"'\n-                            for k, v in config.items() if k != 'use_pygments'\n+                            f' {sanitize_name(k)}=\"{_escape_attrib_html(k if v is True else v)}\"'\n+                            for k, v in config.items() if k != 'use_pygments' and v is not False\n                         )\n                     code = self._escape(m.group('code'))\n                     code = f'<pre{id_attr}{class_attr}><code{lang_attr}{kv_pairs}>{code}</code></pre>'\n",
+   "upstream_diff": "diff --git a/markdown/extensions/fenced_code.py b/markdown/extensions/fenced_code.py\nindex 944b4e4..9ff1b28 100644\n--- a/markdown/extensions/fenced_code.py\n+++ b/markdown/extensions/fenced_code.py\n@@ -27,7 +27,7 @@ from ..preprocessors import Preprocessor\n from .codehilite import CodeHilite, CodeHiliteExtension, parse_hl_lines\n from .attr_list import get_attrs_and_remainder, sanitize_name, AttrListExtension\n from ..util import parseBoolValue\n-from ..serializers import _escape_attrib_html\n+from ..serializers import _escape_attrib_html, BOOLEAN_ATTRIBUTES\n import re\n from typing import TYPE_CHECKING, Any, Iterable\n \n@@ -160,7 +160,7 @@ class FencedBlockPreprocessor(Preprocessor):\n                         # pairs were defined on the code block, and the `use_pygments` key was not set to `True`. The\n                         # `use_pygments` key could be either set to `False` or not defined. It is omitted from output.\n                         kv_pairs = ''.join(\n-                            f' {sanitize_name(k)}=\"{_escape_attrib_html(v)}\"'\n+                            self._format_attr(k, v)\n                             for k, v in config.items() if k != 'use_pygments'\n                         )\n                     code = self._escape(m.group('code'))\n@@ -175,6 +175,19 @@ class FencedBlockPreprocessor(Preprocessor):\n         pieces.append(text[last:])\n         return \"\".join(pieces).split(\"\\n\")\n \n+    def _format_attr(self, key: str, value: Any) -> str:\n+        \"\"\" Serialize a key/value pair for the `code` element as the serializer would. \"\"\"\n+        key = sanitize_name(key)\n+        if value is None:\n+            return f' {key}'\n+        if value is True:\n+            if self.md.output_format == 'html' and key in BOOLEAN_ATTRIBUTES['html']:\n+                return f' {key}'\n+            return f' {key}=\"{key}\"'\n+        if value is False:\n+            return ''\n+        return f' {key}=\"{_escape_attrib_html(value)}\"'\n+\n     def handle_attrs(\n         self, attrs: Iterable[tuple[str, str | None]]\n     ) -> tuple[str, list[str], dict[str, Any]]:\n",
+   "compare": {
+    "same_files": true,
+    "files": [
+     "markdown/extensions/fenced_code.py"
+    ],
+    "upstream_files": [
+     "markdown/extensions/fenced_code.py"
+    ],
+    "line_similarity": 0.1,
+    "lines_changed": 4,
+    "upstream_lines_changed": 16
+   },
+   "failing_before": [
+    "tests/test_syntax/extensions/test_fenced_code.py::TestFencedCode::testFencedCodeBooleanAndStringAttrsMixed",
+    "tests/test_syntax/extensions/test_fenced_code.py::TestFencedCode::testFencedCodeBooleanAndStringAttrsMixedHtmlOutput",
+    "tests/test_syntax/extensions/test_fenced_code.py::TestFencedCode::testFencedCodeBooleanAttrsHtmlOutput",
+    "tests/test_syntax/extensions/test_fenced_code.py::TestFencedCode::testFencedCodeBooleanAttrsWithoutCodehilite",
+    "tests/test_syntax/extensions/test_fenced_code.py::TestFencedCode::testFencedCodeBooleanAttrsXhtmlOutput",
+    "tests/test_syntax/extensions/test_fenced_code.py::TestFencedCode::testFencedCodeFalseBooleanAttrHtmlOutput",
+    "tests/test_syntax/extensions/test_fenced_code.py::TestFencedCode::testFencedCodeFalseBooleanAttrWithoutCodehilite"
+   ],
+   "ended": 1795946604.8968213
+  },
+  {
+   "id": "markdown-1714",
+   "pr": 1714,
+   "pr_url": "https://github.com/Python-Markdown/markdown/pull/1714",
+   "title": "Fix toc crash on a heading with a valueless data-toc-label",
+   "run_id": "20261129-153331-33a1",
+   "replay_pr": "replay/markdown#2",
+   "outcome": "fixed",
+   "seconds": 38.9,
+   "cost_usd": 0.05431,
+   "turns": 4,
+   "model": "claude-opus-5-5",
+   "proof": {
+    "fail_without_fix": 2,
+    "failing_fixed": 2,
+    "suite_passed": 71,
+    "tests_changed": 0
+   },
+   "pushed_sha": "34ecdb55701a9bdc0ba58034c17663158052ff63",
+   "greenlight_diff": "diff --git a/markdown/extensions/toc.py b/markdown/extensions/toc.py\nindex 261f2af..ce189d6 100644\n--- a/markdown/extensions/toc.py\n+++ b/markdown/extensions/toc.py\n@@ -407,7 +407,11 @@ class TocTreeprocessor(Treeprocessor):\n                     el.attrib[\"id\"] = unique(self.slugify(html.unescape(name), self.sep), used_ids, id_counters)\n \n                 data_toc_label = ''\n-                if 'data-toc-label' in el.attrib:\n+                if 'data-toc-label' in el.attrib and el.attrib['data-toc-label'] is None:\n+                    # A valueless `data-toc-label` (from `attr_list`) is treated\n+                    # like a missing one; just drop the attribute.\n+                    del el.attrib['data-toc-label']\n+                elif 'data-toc-label' in el.attrib:\n                     data_toc_label = run_postprocessors(unescape(el.attrib['data-toc-label']), self.md)\n                     # Overwrite name with sanitized value of `data-toc-label`.\n                     name = escape_cdata(strip_tags(data_toc_label))\n",
+   "upstream_diff": "diff --git a/markdown/extensions/toc.py b/markdown/extensions/toc.py\nindex 261f2af..57960ad 100644\n--- a/markdown/extensions/toc.py\n+++ b/markdown/extensions/toc.py\n@@ -408,11 +408,14 @@ class TocTreeprocessor(Treeprocessor):\n \n                 data_toc_label = ''\n                 if 'data-toc-label' in el.attrib:\n-                    data_toc_label = run_postprocessors(unescape(el.attrib['data-toc-label']), self.md)\n-                    # Overwrite name with sanitized value of `data-toc-label`.\n-                    name = escape_cdata(strip_tags(data_toc_label))\n                     # Remove the data-toc-label attribute as it is no longer needed\n-                    del el.attrib['data-toc-label']\n+                    label = el.attrib.pop('data-toc-label')\n+                    # The `attr_list` extension writes bare attributes with a value of\n+                    # None. A valueless label is treated like a missing one.\n+                    if label is not None:\n+                        data_toc_label = run_postprocessors(unescape(label), self.md)\n+                        # Overwrite name with sanitized value of `data-toc-label`.\n+                        name = escape_cdata(strip_tags(data_toc_label))\n \n                 if int(el.tag[-1]) >= self.toc_top and int(el.tag[-1]) <= self.toc_bottom:\n                     toc_tokens.append({\n",
+   "compare": {
+    "same_files": true,
+    "files": [
+     "markdown/extensions/toc.py"
+    ],
+    "upstream_files": [
+     "markdown/extensions/toc.py"
+    ],
+    "line_similarity": 0.0,
+    "lines_changed": 6,
+    "upstream_lines_changed": 11
+   },
+   "failing_before": [
+    "tests/test_syntax/extensions/test_toc.py::TestTOCWithAttrList::testBareDataTocLabelAttribute",
+    "tests/test_syntax/extensions/test_toc.py::TestTOCWithAttrList::testBareDataTocLabelAttributeWithTOCMarker"
+   ],
+   "ended": 1795946650.3156953
+  },
+  {
+   "id": "markdown-1706",
+   "pr": 1706,
+   "pr_url": "https://github.com/Python-Markdown/markdown/pull/1706",
+   "title": "Fix toc crash on a heading with a valueless id attribute",
+   "run_id": "20261129-153416-22e4",
+   "replay_pr": "replay/markdown#3",
+   "outcome": "fixed",
+   "seconds": 33.4,
+   "cost_usd": 0.05051,
+   "turns": 3,
+   "model": "claude-opus-5-5",
+   "proof": {
+    "fail_without_fix": 2,
+    "failing_fixed": 2,
+    "suite_passed": 69,
+    "tests_changed": 0
+   },
+   "pushed_sha": "c88d4de6f08b6110358c8d83c11212f08d860e31",
+   "greenlight_diff": "diff --git a/markdown/extensions/toc.py b/markdown/extensions/toc.py\nindex ba65225..202d286 100644\n--- a/markdown/extensions/toc.py\n+++ b/markdown/extensions/toc.py\n@@ -388,7 +388,7 @@ class TocTreeprocessor(Treeprocessor):\n         # Get a list of id attributes\n         used_ids = set()\n         for el in doc.iter():\n-            if \"id\" in el.attrib:\n+            if el.attrib.get(\"id\") is not None:\n                 used_ids.add(el.attrib[\"id\"])\n         id_counters: dict[str, int] = {}\n \n@@ -400,7 +400,7 @@ class TocTreeprocessor(Treeprocessor):\n                 name = strip_tags(innerhtml)\n \n                 # Do not override pre-existing ids\n-                if \"id\" not in el.attrib:\n+                if el.attrib.get(\"id\") is None:\n                     el.attrib[\"id\"] = unique(self.slugify(html.unescape(name), self.sep), used_ids, id_counters)\n \n                 data_toc_label = ''\n",
+   "upstream_diff": "diff --git a/markdown/extensions/toc.py b/markdown/extensions/toc.py\nindex ba65225..261f2af 100644\n--- a/markdown/extensions/toc.py\n+++ b/markdown/extensions/toc.py\n@@ -400,7 +400,10 @@ class TocTreeprocessor(Treeprocessor):\n                 name = strip_tags(innerhtml)\n \n                 # Do not override pre-existing ids\n-                if \"id\" not in el.attrib:\n+                if not el.attrib.get(\"id\"):\n+                    # The `attr_list` extension writes bare attributes with a\n+                    # value of None. A valueless id is no id at all, so a slug\n+                    # is generated for it like for any other id-less heading.\n                     el.attrib[\"id\"] = unique(self.slugify(html.unescape(name), self.sep), used_ids, id_counters)\n \n                 data_toc_label = ''\n",
+   "compare": {
+    "same_files": true,
+    "files": [
+     "markdown/extensions/toc.py"
+    ],
+    "upstream_files": [
+     "markdown/extensions/toc.py"
+    ],
+    "line_similarity": 0.22,
+    "lines_changed": 4,
+    "upstream_lines_changed": 5
+   },
+   "failing_before": [
+    "tests/test_syntax/extensions/test_toc.py::TestTOCWithAttrList::testBareIdAttribute",
+    "tests/test_syntax/extensions/test_toc.py::TestTOCWithAttrList::testBareIdAttributeWithTOCMarker"
+   ],
+   "ended": 1795946690.1854599
+  },
+  {
+   "id": "markdown-1696",
+   "pr": 1696,
+   "pr_url": "https://github.com/Python-Markdown/markdown/pull/1696",
+   "title": "Fix dropped text in emphasis handling",
+   "run_id": "20261129-153456-3a3f",
+   "replay_pr": "replay/markdown#4",
+   "outcome": "needs_human",
+   "seconds": 66.3,
+   "cost_usd": 0.24049,
+   "turns": 6,
+   "model": "claude-opus-5-5",
+   "proof": null,
+   "pushed_sha": "",
+   "greenlight_diff": "",
+   "upstream_diff": "diff --git a/markdown/inlinepatterns.py b/markdown/inlinepatterns.py\nindex 2f05a1f..82aadad 100644\n--- a/markdown/inlinepatterns.py\n+++ b/markdown/inlinepatterns.py\n@@ -46,6 +46,7 @@ from collections import deque\n import re\n import xml.etree.ElementTree as etree\n from html import entities\n+from bisect import bisect_left\n \n if TYPE_CHECKING:  # pragma: no cover\n     from markdown import Markdown\n@@ -559,6 +560,16 @@ class HtmlInlineProcessor(InlineProcessor):\n         return RE.sub(_unescape, text)\n \n \n+class EvaluatedText(str):\n+    \"\"\"\n+    Text that sits between delimiter regions that were parsed together.\n+\n+    Python Markdown processes the tail of an element we return starting with the same pattern that created it\n+    and pass it back to us while we still have regions cached. All delimiters in it have already been evaluated,\n+    so this represents text we can ignore.\n+    \"\"\"\n+\n+\n class Delimiter:\n     \"\"\"Delimiter.\"\"\"\n \n@@ -644,11 +655,19 @@ class DelimiterProcessor(InlineProcessor):\n         md.delimiters = self\n         self.regions: list[tuple[int, int, int, int, tuple[str, str], int]] = []\n         # Unpaired delimiter. The entries are the same as `Delimiter.stack`.\n+        # HTML element cache of valid regions. Each entry holds the element, the location it replaces,\n+        # and the location of the token Python Markdown will call us for once the element has been replaced.\n+        self.cache: list[tuple[etree.Element, int, int, int]] = []\n+        # The entries are the same as `Delimiter.stack`.\n         self.stack: list[tuple[int, int, bool, int, int]] = []\n+        # Position of every delimiter token (valid or not) encountered while pairing, in ascending order.\n+        self.positions: list[int] = []\n         self.tokens: list[str] = []\n         self.delimiters: dict[str, Delimiter] = {}\n         self.cache_index = 0\n         self.cache_pos = 0\n+        # Info about the unused part of a closing delimiter run that directly follows the last returned element\n+        self.remainder: tuple[str, str] | None = None\n         self.md = md\n         # API for Markdown to pass `safe_mode` into instance\n         self.safe_mode = False\n@@ -688,15 +707,17 @@ class DelimiterProcessor(InlineProcessor):\n         for v in self.delimiters.values():\n             v.reset()\n         self.regions.clear()\n+        self.cache.clear()\n         self.stack.clear()\n+        self.positions.clear()\n         self.cache_index = 0\n         self.cache_pos = 0\n+        self.remainder = None\n \n     def _build_element(\n         self,\n         data: str,\n-        start: int = 0,\n-        offset: int = 0\n+        start: int = 0\n     ) -> tuple[etree.Element, int]:\n         \"\"\"Element builder.\"\"\"\n \n@@ -728,15 +749,15 @@ class DelimiterProcessor(InlineProcessor):\n             if idx > 1:\n                 if last.text is None:\n                     if previous[2] < r[0]:\n-                        last.text = data[previous[1]+offset:previous[2]+offset]\n+                        last.text = data[previous[1]:previous[2]]\n                     else:\n-                        last.text = data[previous[1]+offset:r[0]+offset]\n+                        last.text = data[previous[1]:r[0]]\n                 if last is not outer[-1] and last.tail is None:\n                     if r[0] < outer_r[-1][3]:\n-                        last.tail = data[previous[3]+offset:r[0]+offset]\n+                        last.tail = EvaluatedText(data[previous[3]:r[0]])\n                     else:\n-                        last.tail = data[previous[3]+offset:outer_r[-1][2]+offset]\n-                        outer[-1].tail = data[outer_r[-1][3]+offset:r[0]+offset]\n+                        last.tail = EvaluatedText(data[previous[3]:outer_r[-1][2]])\n+                        outer[-1].tail = EvaluatedText(data[outer_r[-1][3]:r[0]])\n \n             # First element\n             if el is None:\n@@ -771,45 +792,58 @@ class DelimiterProcessor(InlineProcessor):\n         # Populate remaining elements with their text\n         while outer:\n             if last.text is None:\n-                last.text = data[previous[1]+offset:previous[2]+offset]\n+                last.text = data[previous[1]:previous[2]]\n             if last.tail is None and last is not outer[-1]:\n-                last.tail = data[previous[3]+offset:outer_r[-1][2]+offset]\n+                last.tail = EvaluatedText(data[previous[3]:outer_r[-1][2]])\n             last = outer.pop()\n             previous = outer_r.pop()\n \n         return cast('etree.Element', el), idx\n \n-    def increment_next_position(self, start: int, count: int) -> None:\n+    def build_cache(self, data: str) -> None:\n         \"\"\"\n-        Increment cache position to the next location that we can initiate an insertion.\n+        Build the elements for all the regions we found.\n+\n+        Elements are built from the data as it is now, so there is nothing to recalculate when Python Markdown\n+        asks for them.\n \n-        Cache position should be the first match after our current replacement.\n-        This gives us an anchor to calculate the new offset after insertion.\n+        While pairing, we encounter every token between the regions we found, whether it was useful or not.\n+        Python Markdown will call us for each of them, so the call after an element is replaced will be for the first\n+        token at or after the end of that element. If an element only used part of a delimiter run, the rest\n+        of the run is that token.\n         \"\"\"\n \n-        # Determine next offset\n-        self.cache_index += count\n-        if self.cache_index < len(self.regions):\n-            self.cache_pos = self.regions[self.cache_index][0]\n-            while self.stack:\n-                entry = self.stack.pop(0)\n-                if start < entry[0] <= self.cache_pos:\n-                    self.cache_pos = entry[0]\n-                    break\n+        regions = self.regions\n+        index = 0\n+        position = 0\n+        while index < len(regions):\n+            el, count = self._build_element(data, index)\n+            start, end = regions[index][0], regions[index][3]\n+            if data[end:end + 1] in self.delimiters:\n+                anchor = end\n+            else:\n+                position = bisect_left(self.positions, end, position)\n+                anchor = self.positions[position] if position < len(self.positions) else end\n+            self.cache.append((el, start, end, anchor))\n+            index += count\n+\n+        regions.clear()\n+        self.positions.clear()\n+        self.cache_index = 0\n \n+    def get_cached_result(self, pos: int | None = None) -> tuple[etree.Element, int, int]:\n+        \"\"\"Get the next element from the cache.\"\"\"\n+\n+        el, start, end, anchor = self.cache[self.cache_index]\n+        offset = 0 if pos is None else pos - self.cache_pos\n+        self.cache_index += 1\n+\n+        if self.cache_index < len(self.cache):\n+            self.cache_pos = anchor\n         # Nothing left to process\n         else:\n             self.reset()\n \n-    def get_cached_result(self, pos: int, data: str) -> tuple[etree.Element, int, int]:\n-        \"\"\"Get a cached result.\"\"\"\n-\n-        # Process the next region(s) in the cache\n-        regions = self.regions\n-        offset = pos - self.cache_pos if pos != self.cache_pos else pos - regions[self.cache_index][0]\n-        start, end = regions[self.cache_index][0], regions[self.cache_index][3]\n-        el, count = self._build_element(data, self.cache_index, offset)\n-        self.increment_next_position(start, count)\n         return el, start + offset, end + offset\n \n     @staticmethod\n@@ -836,6 +870,7 @@ class DelimiterProcessor(InlineProcessor):\n \n         for i in range(start, len(data)):\n             if data[i] in self.delimiters:\n+                self.positions.append(i)\n                 d = self.delimiters[data[i]]\n                 m = d.boundary.match(data, i)\n                 if m is not None:\n@@ -848,11 +883,12 @@ class DelimiterProcessor(InlineProcessor):\n         \"\"\"Add region.\"\"\"\n \n         self.regions.append((a, b, c, d, delim.tags, size))\n-        for delim in self.delimiters.values():\n-            while delim.stack:\n-                p = delim.stack[-1][0]\n+        # Unpaired delimiters inside the new region can no longer be used, drop them\n+        for other in self.delimiters.values():\n+            while other.stack:\n+                p = other.stack[-1][0]\n                 if max(p, a) <= min(p, d - 1):\n-                    delim.stack.pop()\n+                    other.stack.pop()\n                     continue\n                 break\n \n@@ -863,12 +899,49 @@ class DelimiterProcessor(InlineProcessor):\n     ) -> tuple[etree.Element | None, int | None, int | None]:\n         \"\"\"Parse delimiter pattern.\"\"\"\n \n+        remainder = self.remainder\n+        self.remainder = None\n+        el, start, end = self._handle_match(m, data, remainder)\n+\n+        # If the element did not consume the entire closing delimiter run, the rest of the run directly follows\n+        # the placeholder that will replace the element. The placeholder will hide what preceded the run, which\n+        # is needed to correctly classify the rest of the run, so save it for the next match.\n+        if el is not None and end is not None and end < len(data) and data[end] == data[end - 1]:\n+            run = end - 1\n+            while run > 0 and data[run - 1] == data[end]:\n+                run -= 1\n+            if run > 0:\n+                self.remainder = (data[end], data[run - 1])\n+\n+        return el, start, end\n+\n+    def _handle_match(\n+        self,\n+        m: re.Match[str],\n+        data: str,\n+        remainder: tuple[str, str] | None\n+    ) -> tuple[etree.Element | None, int | None, int | None]:\n+        \"\"\"Parse delimiter pattern.\"\"\"\n+\n+        # If the cache is not empty, it is possible to receive text that we already evaluated\n+        # between found regions, ignore such text.\n+        if self.cache and isinstance(data, EvaluatedText):\n+            skip = self.delimiters[m.group(0)].bad.match(data, m.start(0))\n+            return None, m.start(0), skip.end(0) if skip else m.end(0)\n+\n         # Do we have entries we haven't returned yet?\n-        if self.regions:\n-            return self.get_cached_result(m.start(0), data)\n+        if self.cache:\n+            return self.get_cached_result(m.start(0))\n \n         # If token is not an opening, quit\n-        m2 = self.get_match(data, m.start(0))\n+        # If this is the rest of a closing run that was partially consumed, the placeholder directly before it can\n+        # change how the run is classified, but the run should be classified by what actually preceded it.\n+        text = data\n+        pos = m.start(0)\n+        if remainder is not None and pos and data[pos - 1] == '\\x03' and data[pos] == remainder[0]:\n+            text = f'{data[:pos - 1]}{remainder[1]}{data[pos:]}'\n+\n+        m2 = self.get_match(text, pos)\n         if m2 is None or m2.lastgroup[0] == 'e':  # type: ignore[index]\n             if m2 is None:\n                 delim = self.delimiters[m.group(0)]\n@@ -923,6 +996,8 @@ class DelimiterProcessor(InlineProcessor):\n             ):\n                 for i in range(len(stack) - 2, -1, -1):\n                     if stack[i][-1] == current and not self.rule_of_3(stack[i][3], current):\n+                        while len(stack) > i + 1:\n+                            stack.pop()\n                         last = current\n                         break\n \n@@ -1026,10 +1101,8 @@ class DelimiterProcessor(InlineProcessor):\n         if self.regions:\n             # Regions may be out of order.\n             self.regions.sort(key=lambda x: x[0])\n-            start, end = self.regions[0][0], self.regions[0][3]\n-            el, count = self._build_element(data)\n-            self.increment_next_position(start, count)\n-            return el, start, end\n+            self.build_cache(data)\n+            return self.get_cached_result()\n \n         # We failed to pair any valid start/end delimiters, avoid the parsed range next pass.\n         start = m.start(0)\n",
+   "compare": null,
+   "failing_before": [
+    "tests/test_syntax/inline/test_emphasis.py::TestEmphasis::test_advanced_nesting",
+    "tests/test_syntax/inline/test_emphasis.py::TestEmphasisRuleOfThree::test_ambiguous_closer_pairs_with_partially_consumed_opener",
+    "tests/test_syntax/inline/test_emphasis.py::TestEmphasisRuleOfThree::test_ambiguous_closer_rejected_by_original_run_length",
+    "tests/test_syntax/inline/test_emphasis.py::TestEmphasisRuleOfThree::test_ambiguous_closer_skips_rejected_opener",
+    "tests/test_syntax/inline/test_emphasis.py::TestEmphasisRuleOfThree::test_ambiguous_closer_skips_rejected_opener_asterisk",
+    "tests/test_syntax/inline/test_emphasis.py::TestEmphasisRuleOfThree::test_attribute_list_like_content",
+    "tests/test_syntax/inline/test_emphasis.py::TestEmphasisRuleOfThree::test_remainder_classified_by_original_context",
+    "tests/test_syntax/inline/test_emphasis.py::TestEmphasisRuleOfThree::test_remainder_classified_by_original_context_three",
+    "tests/test_syntax/inline/test_emphasis.py::TestEmphasisRuleOfThree::test_rule_of_3_skipped_opener_removed",
+    "tests/test_syntax/inline/test_emphasis.py::TestEmphasisRuleOfThree::test_stray_token_before_cached_region",
+    "tests/test_syntax/inline/test_emphasis.py::TestEmphasisRuleOfThree::test_unused_tokens_in_returned_element_tail"
+   ],
+   "ended": 1795946762.859596
+  },
+  {
+   "id": "markdown-1673",
+   "pr": 1673,
+   "pr_url": "https://github.com/Python-Markdown/markdown/pull/1673",
+   "title": "Fix quadratic-time id generation in toc extension",
+   "run_id": "20261129-153609-7b73",
+   "replay_pr": "replay/markdown#5",
+   "outcome": "fixed",
+   "seconds": 106.3,
+   "cost_usd": 0.12965,
+   "turns": 8,
+   "model": "claude-opus-5-5",
+   "proof": {
+    "fail_without_fix": 1,
+    "failing_fixed": 1,
+    "suite_passed": 67,
+    "tests_changed": 0
+   },
+   "pushed_sha": "3a53f4718d129303b3ff614759bb24c70979392a",
+   "greenlight_diff": "diff --git a/markdown/extensions/toc.py b/markdown/extensions/toc.py\nindex e0c4c74..7e21132 100644\n--- a/markdown/extensions/toc.py\n+++ b/markdown/extensions/toc.py\n@@ -54,8 +54,35 @@ def slugify_unicode(value: str, separator: str) -> str:\n IDCOUNT_RE = re.compile(r'^(.*)_([0-9]+)$')\n \n \n-def unique(id: str, ids: MutableSet[str]) -> str:\n-    \"\"\" Ensure id is unique in set of ids. Append '_1', '_2'... if not \"\"\"\n+def unique(id: str, ids: MutableSet[str], counters: dict[str, int] | None = None) -> str:\n+    \"\"\"\n+    Ensure id is unique in set of ids. Append '_1', '_2'... if not.\n+\n+    If `counters` is given, it caches, per base id, a number `n` such that\n+    `base_1` to `base_n` are all known to be in `ids`, so repeated calls do\n+    not need to check those again. The returned ids are the same either way.\n+    \"\"\"\n+    if counters is not None:\n+        if id and id not in ids:\n+            ids.add(id)\n+            return id\n+        m = IDCOUNT_RE.match(id)\n+        if m:\n+            base, n = m.group(1), int(m.group(2))\n+        else:\n+            base, n = id, 0\n+        c = counters.get(base, 0)\n+        while '%s_%d' % (base, c + 1) in ids:\n+            c += 1\n+        n = max(n, c) + 1\n+        while '%s_%d' % (base, n) in ids:\n+            n += 1\n+        id = '%s_%d' % (base, n)\n+        ids.add(id)\n+        while '%s_%d' % (base, c + 1) in ids:\n+            c += 1\n+        counters[base] = c\n+        return id\n     while id in ids or not id:\n         m = IDCOUNT_RE.match(id)\n         if m:\n@@ -366,6 +393,7 @@ class TocTreeprocessor(Treeprocessor):\n     def run(self, doc: etree.Element) -> None:\n         # Get a list of id attributes\n         used_ids = set()\n+        id_counters: dict[str, int] = {}\n         for el in doc.iter():\n             if \"id\" in el.attrib:\n                 used_ids.add(el.attrib[\"id\"])\n@@ -379,7 +407,7 @@ class TocTreeprocessor(Treeprocessor):\n \n                 # Do not override pre-existing ids\n                 if \"id\" not in el.attrib:\n-                    el.attrib[\"id\"] = unique(self.slugify(html.unescape(name), self.sep), used_ids)\n+                    el.attrib[\"id\"] = unique(self.slugify(html.unescape(name), self.sep), used_ids, id_counters)\n \n                 data_toc_label = ''\n                 if 'data-toc-label' in el.attrib:\n",
+   "upstream_diff": "diff --git a/markdown/extensions/toc.py b/markdown/extensions/toc.py\nindex e0c4c74..ba65225 100644\n--- a/markdown/extensions/toc.py\n+++ b/markdown/extensions/toc.py\n@@ -54,14 +54,35 @@ def slugify_unicode(value: str, separator: str) -> str:\n IDCOUNT_RE = re.compile(r'^(.*)_([0-9]+)$')\n \n \n-def unique(id: str, ids: MutableSet[str]) -> str:\n-    \"\"\" Ensure id is unique in set of ids. Append '_1', '_2'... if not \"\"\"\n-    while id in ids or not id:\n+def unique(id: str, ids: MutableSet[str], counters: dict[str, int] | None = None) -> str:\n+    \"\"\" Ensure id is unique in set of ids. Append '_1', '_2'... if not\n+\n+    `counters` is an optional cache which maps a base id to the highest `n` for which\n+    `base_1` through `base_n` are all known to be in `ids`. When the same cache is passed\n+    along with the same `ids` on every call, a repeated id skips past the suffixes which\n+    earlier calls already found to be taken rather than checking each of them again.\n+    \"\"\"\n+    if id in ids or not id:\n         m = IDCOUNT_RE.match(id)\n         if m:\n-            id = '%s_%d' % (m.group(1), int(m.group(2))+1)\n+            base, count = m.group(1), int(m.group(2))\n         else:\n-            id = '%s_%d' % (id, 1)\n+            base, count = id, 0\n+        skip = False\n+        if counters is not None:\n+            known = counters.get(base, 0)\n+            # Only skip ahead when this id falls within the run of suffixes known to be\n+            # taken, or is the next one after it, as any later suffix may still be free.\n+            if count <= known or id == f'{base}_{known + 1}':\n+                skip = True\n+                count = max(count, known)\n+        count += 1\n+        while f'{base}_{count}' in ids:\n+            count += 1\n+        id = f'{base}_{count}'\n+        if skip:\n+            # Every suffix from `base_1` through the new id is now known to be taken.\n+            counters[base] = count\n     ids.add(id)\n     return id\n \n@@ -369,6 +390,7 @@ class TocTreeprocessor(Treeprocessor):\n         for el in doc.iter():\n             if \"id\" in el.attrib:\n                 used_ids.add(el.attrib[\"id\"])\n+        id_counters: dict[str, int] = {}\n \n         toc_tokens = []\n         for el in doc.iter():\n@@ -379,7 +401,7 @@ class TocTreeprocessor(Treeprocessor):\n \n                 # Do not override pre-existing ids\n                 if \"id\" not in el.attrib:\n-                    el.attrib[\"id\"] = unique(self.slugify(html.unescape(name), self.sep), used_ids)\n+                    el.attrib[\"id\"] = unique(self.slugify(html.unescape(name), self.sep), used_ids, id_counters)\n \n                 data_toc_label = ''\n                 if 'data-toc-label' in el.attrib:\n",
+   "compare": {
+    "same_files": true,
+    "files": [
+     "markdown/extensions/toc.py"
+    ],
+    "upstream_files": [
+     "markdown/extensions/toc.py"
+    ],
+    "line_similarity": 0.24,
+    "lines_changed": 33,
+    "upstream_lines_changed": 33
+   },
+   "failing_before": [
+    "tests/test_syntax/extensions/test_toc.py::TestTOC::testTOCUniqueFuncCounters"
+   ],
+   "ended": 1795946875.7991452
+  },
+  {
+   "id": "markdown-1671",
+   "pr": 1671,
+   "pr_url": "https://github.com/Python-Markdown/markdown/pull/1671",
+   "title": "Fix TOC labels for quoted HTML angle brackets",
+   "run_id": "20261129-153807-2b9d",
+   "replay_pr": "replay/markdown#6",
+   "outcome": "fixed",
+   "seconds": 37.7,
+   "cost_usd": 0.07234,
+   "turns": 5,
+   "model": "claude-opus-5-5",
+   "proof": {
+    "fail_without_fix": 3,
+    "failing_fixed": 3,
+    "suite_passed": 65,
+    "tests_changed": 0
+   },
+   "pushed_sha": "4a2e996ea7f70ac79a39e20c5f6770fe53edbb67",
+   "greenlight_diff": "diff --git a/markdown/extensions/toc.py b/markdown/extensions/toc.py\nindex 0681254..5d8c9e5 100644\n--- a/markdown/extensions/toc.py\n+++ b/markdown/extensions/toc.py\n@@ -102,13 +102,29 @@ def unescape(text: str) -> str:\n     return c.unescape(text)\n \n \n+def _find_tag_end(text: str, start: int) -> int:\n+    \"\"\" Return index of the `>` closing the tag at `start`, ignoring any `>` inside quoted attribute values. \"\"\"\n+    quote = None\n+    for i in range(start + 1, len(text)):\n+        c = text[i]\n+        if quote:\n+            if c == quote:\n+                quote = None\n+        elif c in '\"\\'':\n+            quote = c\n+        elif c == '>':\n+            return i\n+    # Unbalanced quotes: fall back to the first `>`.\n+    return text.find('>', start)\n+\n+\n def strip_tags(text: str) -> str:\n     \"\"\" Strip HTML tags and return plain text. Note: HTML entities are unaffected. \"\"\"\n     # A comment could contain a tag, so strip comments first\n     while (start := text.find('<!--')) != -1 and (end := text.find('-->', start)) != -1:\n         text = f'{text[:start]}{text[end + 3:]}'\n \n-    while (start := text.find('<')) != -1 and (end := text.find('>', start)) != -1:\n+    while (start := text.find('<')) != -1 and (end := _find_tag_end(text, start)) != -1:\n         text = f'{text[:start]}{text[end + 1:]}'\n \n     # Collapse whitespace\n",
+   "upstream_diff": "diff --git a/markdown/extensions/toc.py b/markdown/extensions/toc.py\nindex 0681254..e0c4c74 100644\n--- a/markdown/extensions/toc.py\n+++ b/markdown/extensions/toc.py\n@@ -24,6 +24,7 @@ from ..treeprocessors import Treeprocessor\n from ..util import parseBoolValue, AMP_SUBSTITUTE, deprecated, HTML_PLACEHOLDER_RE, AtomicString\n from ..treeprocessors import UnescapeTreeprocessor\n from ..serializers import RE_AMP\n+from ..inlinepatterns import HTML_RE\n import re\n import html\n import unicodedata\n@@ -108,8 +109,8 @@ def strip_tags(text: str) -> str:\n     while (start := text.find('<!--')) != -1 and (end := text.find('-->', start)) != -1:\n         text = f'{text[:start]}{text[end + 3:]}'\n \n-    while (start := text.find('<')) != -1 and (end := text.find('>', start)) != -1:\n-        text = f'{text[:start]}{text[end + 1:]}'\n+    # Use the inline HTML pattern to respect quoted attribute values.\n+    text = re.sub(HTML_RE, '', text, flags=re.DOTALL)\n \n     # Collapse whitespace\n     text = ' '.join(text.split())\n",
+   "compare": {
+    "same_files": true,
+    "files": [
+     "markdown/extensions/toc.py"
+    ],
+    "upstream_files": [
+     "markdown/extensions/toc.py"
+    ],
+    "line_similarity": 0.1,
+    "lines_changed": 16,
+    "upstream_lines_changed": 5
+   },
+   "failing_before": [
+    "tests/test_syntax/extensions/test_toc.py::TestTOC::testCustomLabelAttributeWithAngleBracket",
+    "tests/test_syntax/extensions/test_toc.py::TestTOC::testHTMLAttributeWithAngleBracket",
+    "tests/test_syntax/extensions/test_toc.py::testStripTags::testStripElementWithQuotedBrackets"
+   ],
+   "ended": 1795946925.3072314
+  },
+  {
+   "id": "markdown-1669",
+   "pr": 1669,
+   "pr_url": "https://github.com/Python-Markdown/markdown/pull/1669",
+   "title": "Fix uneven backtick handling",
+   "run_id": "20261129-153851-b96f",
+   "replay_pr": "replay/markdown#7",
+   "outcome": "fixed",
+   "seconds": 40.0,
+   "cost_usd": 0.06403,
+   "turns": 7,
+   "model": "claude-opus-5-5",
+   "proof": {
+    "fail_without_fix": 1,
+    "failing_fixed": 1,
+    "suite_passed": 5,
+    "tests_changed": 0
+   },
+   "pushed_sha": "403091af5ed50f9bcef174d1021847c99254f186",
+   "greenlight_diff": "diff --git a/markdown/inlinepatterns.py b/markdown/inlinepatterns.py\nindex 785585d..5125cf8 100644\n--- a/markdown/inlinepatterns.py\n+++ b/markdown/inlinepatterns.py\n@@ -447,7 +447,8 @@ class BacktickInlineProcessor(InlineProcessor):\n                 return start, i - span_length\n \n             # Track the longest span of backticks we find as a fallback.\n-            if span_length > longest_span:\n+            # Only shorter spans can close by trimming the opening ticks.\n+            if longest_span < span_length < max_ticks:\n                 longest_span = span_length\n                 end = i\n \n",
+   "upstream_diff": "diff --git a/markdown/inlinepatterns.py b/markdown/inlinepatterns.py\nindex 785585d..ec9c7cb 100644\n--- a/markdown/inlinepatterns.py\n+++ b/markdown/inlinepatterns.py\n@@ -413,7 +413,7 @@ class BacktickInlineProcessor(InlineProcessor):\n         self.tag = 'code'\n         \"\"\" The tag of the rendered element. \"\"\"\n \n-    def find_code_spans(self, start: int, text: str) -> tuple[int, int] | None:\n+    def find_code_spans(self, start: int, text: str) -> tuple[int, int | None]:\n         \"\"\"Find code spans.\"\"\"\n \n         last = len(text)\n@@ -424,10 +424,6 @@ class BacktickInlineProcessor(InlineProcessor):\n             max_ticks += 1\n             start += 1\n \n-        if not max_ticks:  # pragma: no cover\n-            # This is not ever expected to happen.\n-            return None\n-\n         longest_span = 0\n         end = 0\n \n@@ -453,11 +449,11 @@ class BacktickInlineProcessor(InlineProcessor):\n \n         # Since we didn't find an exact matching start and end,\n         # adjust start to match the largest end we could calculate.\n-        if longest_span:\n+        if 0 < longest_span < max_ticks:\n             return start - (max_ticks - longest_span), end - longest_span\n \n         # We could not find a suitable pairing\n-        return None\n+        return start + max_ticks, None\n \n     def handleMatch(self, m: re.Match[str], data: str) -> tuple[etree.Element | str | None, int | None, int | None]:\n         \"\"\"\n@@ -472,13 +468,13 @@ class BacktickInlineProcessor(InlineProcessor):\n             return m.group(1).replace('\\\\\\\\', self.ESCAPED_BSLASH), m.start(0), m.end(0)\n \n         begin = m.start(0)\n-        result = self.find_code_spans(begin, data)\n-        if result is not None:\n-            start, end = result\n+        start, end = self.find_code_spans(begin, data)\n+        if end is not None:\n             el = etree.Element(self.tag)\n             el.text = util.AtomicString(util.code_escape(data[start:end].strip()))\n-            return el, begin, result[1] + (start - begin)\n-        return None, None, None\n+            return el, begin, end + (start - begin)\n+        # Skip over backtick group as we could find no match\n+        return None, begin, start\n \n \n class DoubleTagPattern(SimpleTagPattern):  # pragma: no cover\n",
+   "compare": {
+    "same_files": true,
+    "files": [
+     "markdown/inlinepatterns.py"
+    ],
+    "upstream_files": [
+     "markdown/inlinepatterns.py"
+    ],
+    "line_similarity": 0.0,
+    "lines_changed": 3,
+    "upstream_lines_changed": 19
+   },
+   "failing_before": [
+    "tests/test_syntax/inline/test_code.py::TestCode::test_bigger_end"
+   ],
+   "ended": 1795946971.6530871
+  },
+  {
+   "id": "markdown-1649",
+   "pr": 1649,
+   "pr_url": "https://github.com/Python-Markdown/markdown/pull/1649",
+   "title": "Fix inline HTML case",
+   "run_id": "20261129-153938-5998",
+   "replay_pr": "replay/markdown#8",
+   "outcome": "fixed",
+   "seconds": 59.3,
+   "cost_usd": 0.08007,
+   "turns": 9,
+   "model": "claude-opus-5-5",
+   "proof": {
+    "fail_without_fix": 1,
+    "failing_fixed": 1,
+    "suite_passed": 5,
+    "tests_changed": 0
+   },
+   "pushed_sha": "1f853690b703b7857ed3ce574e6124d0f9b6653b",
+   "greenlight_diff": "diff --git a/markdown/inlinepatterns.py b/markdown/inlinepatterns.py\nindex 1908625..c477263 100644\n--- a/markdown/inlinepatterns.py\n+++ b/markdown/inlinepatterns.py\n@@ -159,7 +159,7 @@ AUTOMAIL_RE = r'<([^<> !]+@[^@<> ]+)>'\n \"\"\" Match an automatic email link (`<me@example.com>`). \"\"\"\n \n HTML_RE = (\n-    r'(<(\\/?[a-zA-Z][^<>@ ]*( [^<>]*)?|'          # Tag\n+    r'(<(\\/?[a-zA-Z][^<>@ ]*( (?:\"[^\"]*\"|\\'[^\\']*\\'|[^<>\"\\'])*)?|'  # Tag\n     r'!--(?:(?!<!--|-->).)*--|'                   # Comment\n     r'[?](?:(?!<[?]|[?]>).)*[?]|'                 # Processing instruction\n     r'!\\[CDATA\\[(?:(?!<!\\[CDATA\\[|\\]\\]>).)*\\]\\]'  # `CDATA`\n",
+   "upstream_diff": "diff --git a/markdown/inlinepatterns.py b/markdown/inlinepatterns.py\nindex 1908625..d3c3bef 100644\n--- a/markdown/inlinepatterns.py\n+++ b/markdown/inlinepatterns.py\n@@ -159,10 +159,14 @@ AUTOMAIL_RE = r'<([^<> !]+@[^@<> ]+)>'\n \"\"\" Match an automatic email link (`<me@example.com>`). \"\"\"\n \n HTML_RE = (\n-    r'(<(\\/?[a-zA-Z][^<>@ ]*( [^<>]*)?|'          # Tag\n-    r'!--(?:(?!<!--|-->).)*--|'                   # Comment\n-    r'[?](?:(?!<[?]|[?]>).)*[?]|'                 # Processing instruction\n-    r'!\\[CDATA\\[(?:(?!<!\\[CDATA\\[|\\]\\]>).)*\\]\\]'  # `CDATA`\n+    # Tag\n+    r'''(<(\\/?+[a-zA-Z][^\\s\"'<>@]*+(?:\\s+[^\\s\"'=<>]++(?:\\s*+=\\s*+(?:\"[^\"]*+\"|'[^']*+'|[^\\s\"'=<>]++))?+)*+\\s*+/?|'''\n+    # Comment\n+    r'!--(?:(?!<!--|-->).)*--|'\n+    # Processing instruction\n+    r'[?](?:(?!<[?]|[?]>).)*[?]|'\n+    # `CDATA`\n+    r'!\\[CDATA\\[(?:(?!<!\\[CDATA\\[|\\]\\]>).)*\\]\\]'\n     ')>)'\n )\n \"\"\" Match an HTML tag (`<...>`). \"\"\"\n",
+   "compare": {
+    "same_files": true,
+    "files": [
+     "markdown/inlinepatterns.py"
+    ],
+    "upstream_files": [
+     "markdown/inlinepatterns.py"
+    ],
+    "line_similarity": 0.14,
+    "lines_changed": 2,
+    "upstream_lines_changed": 12
+   },
+   "failing_before": [
+    "tests/test_syntax/inline/test_raw_html.py::TestRawHtml::test_angle_brackets_in_attributes"
+   ],
+   "ended": 1795947037.3479419
+  }
+ ]
+}

@@ -74,7 +74,10 @@ def test_payload_is_keyed_by_replay_repo_and_base_branch(real_bench):
     project = payload["projects"][0]
     assert set(project) >= {"name", "upstream", "repo", "license", "selection_rule", "cases", "results"}
     assert "base/pr-6171" in project["cases"]
-    assert payload["results"] and all(r["project"] == "cve-bin-tool" and r["repo"] == "replay/cve-bin-tool" for r in payload["results"])
+    assert any(r["project"] == "cve-bin-tool" for r in payload["results"])
+    for proj in payload["projects"]:  # every result stays tagged with its own project and replay repo
+        assert all(r["project"] == proj["name"] and r["repo"] == proj["repo"] for r in proj["results"])
+    assert payload["results"] == [r for proj in payload["projects"] for r in proj["results"]]
     assert not any("greenlight_diff" in r or "upstream_diff" in r for r in payload["results"])
     assert payload["cases"]["replay/cve-bin-tool@base/pr-6171"]["upstream"] == "ossf/cve-bin-tool"
 
