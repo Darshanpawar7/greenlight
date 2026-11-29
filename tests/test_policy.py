@@ -136,3 +136,21 @@ def test_a_rejected_key_fails_over_to_the_other_provider():
     turn = asyncio.run(router.complete("s", [Message("user", "hi")], []))
     assert turn.text == "ok" and router.current is backup
     assert events[0][0] == "llm.failover" and "rejected the API key" in events[0][1]["reason"]
+
+
+def test_the_checked_diff_includes_new_files(tmp_path):
+    import asyncio
+    import subprocess
+
+    from greenlight.gitops import Repo
+
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    (tmp_path / "a.py").write_text("x = 1\n")
+    subprocess.run(["git", "-C", str(tmp_path), "add", "-A"], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "init"], check=True)
+    (tmp_path / "helper.py").write_text("def h():\n    return 2\n")
+    diff = asyncio.run(Repo(tmp_path).diff())
+    assert "b/helper.py" in diff and "+def h():" in diff
+    # and nothing is left staged afterwards
+    staged = subprocess.run(["git", "-C", str(tmp_path), "diff", "--cached", "--name-only"], capture_output=True, text=True).stdout
+    assert staged.strip() == ""

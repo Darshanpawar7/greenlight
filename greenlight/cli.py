@@ -126,18 +126,22 @@ async def _cmd_bench(args, settings) -> int:
 
 async def _cmd_receipt(args, settings) -> int:
     from .bootstrap import load_sandbox
-    from .forge import Gitea
+    from .forge import ForgeError, Gitea
     from .replay import check_receipt
 
     token = (load_sandbox(settings).get("tokens") or {}).get("gl-admin", "")
     forge = Gitea(settings.gitea_url, token)
     try:
-        commit = await forge.commit(args.repo, args.sha)
-        diff = await forge.commit_diff(args.repo, args.sha)
+        commit = await forge.commit(args.repo, args.sha.strip())
+        diff = await forge.commit_diff(args.repo, args.sha.strip())
+    except ForgeError as e:
+        _print(f"{args.repo}@{args.sha[:10]}: RECEIPT NOT VALID")
+        _print(f"  the commit could not be read from the forge: {str(e)[:160]}")
+        return 2
     finally:
         await forge.aclose()
     message = (commit.get("commit") or {}).get("message", "")
-    ok, lines = check_receipt(message, diff, settings.traces_dir)
+    ok, lines = check_receipt(message, diff, settings.traces_dir, sha=(commit.get("sha") or args.sha), repo=args.repo)
     _print(f"{args.repo}@{args.sha[:10]}: {'RECEIPT VALID' if ok else 'RECEIPT NOT VALID'}")
     for line in lines:
         _print("  " + line)

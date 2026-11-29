@@ -53,7 +53,12 @@ class Repo:
         return (await self.git("rev-parse", "HEAD")).out.strip()
 
     async def diff(self) -> str:
-        return (await self.git("diff", "--no-color", "--no-ext-diff")).out
+        """Everything a commit would contain, new files included: what is checked is what gets committed."""
+        await self.git("add", "-A")
+        try:
+            return (await self.git("diff", "--cached", "--no-color", "--no-ext-diff")).out
+        finally:
+            await self.git("reset", "-q")
 
     async def changed_files(self) -> list[str]:
         out = (await self.git("status", "--porcelain")).out

@@ -204,6 +204,9 @@ humans to treat the signing key the log exposed as compromised. Honest rounds 1 
   has no tool to do harm with, and every action is checked in code.
 - **In the all-in-Docker setup, the agent container holds the Docker socket** so it can start sandboxes. The sandboxes
   never get it. See [SAFETY.md](SAFETY.md#what-is-not-protected).
+- **Receipts are tamper-evident, not signed.** The hash chain and the commit receipt show any later edit to a trace or a
+  fix commit, but they are not a cryptographic signature: someone who can rewrite `traces/` could build a whole new
+  chain. Keep traces where only the agent writes, or ship them somewhere append-only.
 - **The kill switch leaves the PR's status at "pending".** That's deliberate: after a kill, nothing more is sent.
   Re-run with `greenlight run owner/repo#N`.
 - **Forks:** when it can't push to a fork's branch, it posts the verified fix as a suggested diff instead.

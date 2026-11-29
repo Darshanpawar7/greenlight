@@ -47,9 +47,23 @@ def _one_line(rec: dict) -> str:
     return json.dumps(d, default=str)[:140]
 
 
-def _changed_lines(diff: str) -> list[str]:
-    return [l.rstrip() for l in diff.splitlines()
-            if l[:1] in "+-" and not l.startswith(("+++", "---"))]
+def _changes(diff: str) -> list[tuple[str, str]]:
+    """The whole change, per file: hunk lines, file creation, deletion, mode and binary markers.
+    Header lines (diff/index/---/+++) are only skipped outside hunks, so an added line that starts
+    with "++" or a removed one that starts with "--" still counts."""
+    out, path, in_hunk = [], "", False
+    for line in diff.splitlines():
+        if line.startswith("diff --git "):
+            path, in_hunk = line.split(" b/", 1)[-1].strip(), False
+            out.append((path, "file"))
+        elif line.startswith("@@"):
+            in_hunk = True
+        elif not in_hunk and line.startswith(("new file mode", "deleted file mode", "old mode", "new mode",
+                                              "Binary files", "rename from", "rename to", "GIT binary patch")):
+            out.append((path, line.strip()))
+        elif in_hunk and line[:1] in "+-":
+            out.append((path, line.rstrip()))
+    return out
 
 
 def find_trace(run_id: str, traces_dir: Path) -> Path | None:
@@ -61,12 +75,14 @@ def find_trace(run_id: str, traces_dir: Path) -> Path | None:
     return None
 
 
-def check_receipt(message: str, commit_diff: str, traces_dir: Path) -> tuple[bool, list[str]]:
+def check_receipt(message: str, commit_diff: str, traces_dir: Path, sha: str = "", repo: str = "") -> tuple[bool, list[str]]:
     """Checks a Greenlight commit against its audit trail.
 
     The commit names its run and the hash of the newest audit record at the time it was made.
     That record must be in an intact hash chain, after the record where the fix was verified,
     and the commit's changes must be exactly the diff the trace says was verified and committed.
+    When given, the commit sha must be the one the run pushed, and the repository the one it ran on.
+    This is tamper-evident, not a signature: whoever can rewrite traces/ could forge a whole chain.
     """
     trailers = dict(TRAILER_RE.findall(message))
     run_id, head = trailers.get("Greenlight-Run", ""), trailers.get("Greenlight-Trace-Head", "")
@@ -75,7 +91,10 @@ def check_receipt(message: str, commit_diff: str, traces_dir: Path) -> tuple[boo
     path = find_trace(run_id, traces_dir)
     if path is None:
         return False, [f"no trace for run {run_id} in {traces_dir}"]
-    records = read_trace(path)
+    try:
+        records = read_trace(path)
+    except (OSError, ValueError, KeyError) as e:
+        return False, [f"trace {path.name} could not be read: {e}"]
     ok, msg = verify_chain(records)
     lines = [f"trace {path.name}: {'hash chain intact' if ok else 'HASH CHAIN BROKEN: ' + msg} ({len(records)} records)"]
     hashes = [r["hash"] for r in records]
@@ -93,10 +112,26 @@ def check_receipt(message: str, commit_diff: str, traces_dir: Path) -> tuple[boo
                       if r["kind"] == "action" and r["data"].get("action") == "git_commit"), None)
     if committed is None:
         return False, lines + ["the trace has no commit after the receipt"]
-    same = _changed_lines(committed) == _changed_lines(commit_diff)
-    lines.append("the commit's changes match the diff recorded in the trace" if same else
+    same = _changes(committed) == _changes(commit_diff)
+    lines.append("the commit's changes match the diff recorded in the trace, file by file" if same else
                  "MISMATCH: the commit's changes differ from the diff recorded in the trace")
-    return ok and same, lines
+    good = ok and same
+    start = next((r["data"] for r in records if r["kind"] == "run.start"), {})
+    end = next((r["data"] for r in records if r["kind"] == "run.end"), {})
+    if repo:
+        if start.get("repo") == repo:
+            lines.append(f"the run was on {repo}")
+        else:
+            good = False
+            lines.append(f"MISMATCH: the run was on {start.get('repo')}, not {repo}")
+    if sha:
+        pushed = end.get("pushed_sha", "")
+        if pushed and (pushed.startswith(sha) or sha.startswith(pushed)):
+            lines.append(f"this is the commit the run pushed ({pushed[:10]})")
+        else:
+            good = False
+            lines.append(f"MISMATCH: the run pushed {pushed[:10] or 'nothing'}, not {sha[:10]}")
+    return good, lines
 
 
 def summarize_traces(folder: Path) -> list[dict]:

@@ -166,6 +166,18 @@ def test_fix_is_proven_by_a_counterfactual_and_the_commit_carries_a_receipt(tmp_
     tampered = diff.replace("day >= 5", "day >= 4")
     ok, lines = check_receipt(message, tampered, Path(result.trace_path).parent)
     assert not ok and any("MISMATCH" in line for line in lines)
+    # the same changed lines in another file, an extra executable file, or a "++" line are all caught
+    moved = diff.replace("src/calc.py", "src/other.py")
+    extra = diff + "diff --git a/run.sh b/run.sh\nnew file mode 100755\nindex 0000000..e69de29\n"
+    plus = diff.replace("+    return day >= 5", "+    return day >= 5\n+++ evil()")
+    for forged in (moved, extra, plus):
+        ok, _ = check_receipt(message, forged, Path(result.trace_path).parent)
+        assert not ok
+    # and the receipt is bound to the commit the run pushed, on the repository it ran on
+    sha = branch_head(bare, "feature")
+    assert check_receipt(message, diff, Path(result.trace_path).parent, sha=sha, repo="acme/x")[0]
+    assert not check_receipt(message, diff, Path(result.trace_path).parent, sha="0" * 40, repo="acme/x")[0]
+    assert not check_receipt(message, diff, Path(result.trace_path).parent, sha=sha, repo="other/repo")[0]
 
 
 def test_a_verified_change_survives_the_model_provider_going_down(tmp_path, origin):
