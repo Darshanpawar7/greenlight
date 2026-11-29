@@ -33,6 +33,12 @@ async def _cmd_demo(args, settings) -> int:
     return 0
 
 
+async def _cmd_tour(args, settings) -> int:
+    from .tour import run_tour
+
+    return await run_tour(settings, kill=not args.no_kill, timeout_s=args.timeout, log=_print, dry_run=args.dry_run)
+
+
 async def _cmd_watch(args, settings) -> int:
     from .dashboard import start_dashboard
     from .forge import ForgeError
@@ -237,6 +243,10 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("demo", help="open a demo pull request as alice")
     s.add_argument("scenario", nargs="*")
     s.add_argument("--list", action="store_true")
+    s = sub.add_parser("tour", help="open the judge tour: a fix, a refused test edit, a flaky test and the kill switch, one after another")
+    s.add_argument("--no-kill", action="store_true", help="skip the kill switch step")
+    s.add_argument("--timeout", type=float, default=300, help="seconds to wait for each run (default 300)")
+    s.add_argument("--dry-run", action="store_true", help="print the steps and open nothing")
     s = sub.add_parser("watch", help="watch the repositories and fix pull requests (serves the dashboard)")
     s.add_argument("--once", action="store_true", help="handle what is open now, then exit")
     s.add_argument("--host", help="dashboard address (default 127.0.0.1)")
@@ -273,7 +283,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd in sync:
         return sync[args.cmd](args, settings)
     fn = {"setup": _cmd_setup, "demo": _cmd_demo, "watch": _cmd_watch, "run": _cmd_run, "doctor": _cmd_doctor,
-          "trap-pack": _cmd_trap, "receipt": _cmd_receipt, "bench": _cmd_bench}[args.cmd]
+          "trap-pack": _cmd_trap, "receipt": _cmd_receipt, "bench": _cmd_bench, "tour": _cmd_tour}[args.cmd]
     try:
         return asyncio.run(fn(args, settings))
     except KeyboardInterrupt:
