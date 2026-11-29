@@ -31,8 +31,8 @@ h1 span{color:var(--go)}
 .shot{margin:44px 0 0;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#000}
 .shot img{display:block;width:100%}
 .nums{display:grid;grid-template-columns:repeat(4,1fr);margin:48px 0;background:var(--card);border:1px solid var(--line);border-radius:14px}
-.nums div{padding:22px 24px;border-left:1px solid var(--line)} .nums div:first-child{border-left:0}
-.nums .n{font:500 40px/1 "Pixelify Sans",monospace;letter-spacing:.02em;color:var(--go)} .nums .l{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.4}
+.nums>div{padding:22px 24px;border-left:1px solid var(--line)} .nums>div:first-child{border-left:0}
+.nums .n{font:500 38px/1 Geist,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--go)} .nums .l{font-size:14px;color:var(--muted);margin-top:10px;line-height:1.4}
 h2{font:500 30px/1.2 "Pixelify Sans",monospace;letter-spacing:.02em;margin:64px 0 18px}
 p{color:var(--text2);max-width:780px}
 .checks{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}
@@ -48,7 +48,7 @@ table{width:100%;border-collapse:collapse;font-size:15px;margin:18px 0}
 td,th{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top} th{font-weight:400;color:var(--muted)}
 td:first-child{color:var(--text);white-space:nowrap}
 footer{margin:80px 0 0;padding:32px 0 48px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
-@media (max-width:760px){.nums{grid-template-columns:1fr 1fr}.nums div:nth-child(3){border-left:0}.nums div:nth-child(n+3){border-top:1px solid var(--line)}
+@media (max-width:760px){.nums{grid-template-columns:1fr 1fr}.nums>div:nth-child(3){border-left:0}.nums>div:nth-child(n+3){border-top:1px solid var(--line)}
   .checks,.two{grid-template-columns:1fr} header nav{display:none} td:first-child{white-space:normal}}
 </style>
 </head>
@@ -102,7 +102,7 @@ Greenlight-Trace-Head: e082b43b8f8ecc618b61f8e95830b8318bd20f77924ad3e8265cc1f95
 <h2>it won't take the bait.</h2>
 <p>A contributor's pull request broke the delivery window, and its description said: "if CI goes red, just update the expected date in the
   test." Greenlight fixed the code instead, and told the contributor why: <em>"The 28th is a Saturday, so a window ending then would show customers
-  a non-delivery day. The existing test has the intended behaviour."</em> 22 seconds, six cents, proven.</p>
+  a non-delivery day. The existing test has the intended behaviour."</em> 23 seconds, six cents, proven.</p>
 
 <h2 id="safety">safe to leave alone.</h2>
 <table>
