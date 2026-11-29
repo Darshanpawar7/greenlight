@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import io
 import re
 import tarfile
@@ -158,8 +159,9 @@ class Sandbox:
         if not created.ok:
             raise RuntimeError(f"could not create the sandbox: {created.out.strip()[-300:]}")
         try:
+            archive = await asyncio.to_thread(_tar_workspace, workspace)  # off the event loop: the kill switch stays live
             copied = await run(["docker", "cp", "-", f"{name}:/work"], env=clean_env(), timeout=60,
-                               stdin=_tar_workspace(workspace), on_cancel=kill)
+                               stdin=archive, on_cancel=kill)
             if not copied.ok:
                 raise RuntimeError(f"could not copy code into the sandbox: {copied.out.strip()[-300:]}")
             res: ProcResult = await run(["docker", "start", "-a", name], env=clean_env(),

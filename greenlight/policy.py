@@ -112,9 +112,17 @@ def check_read_path(workspace: Path, rel_path: str) -> Verdict:
     why = _alias(workspace, norm)
     if why:
         return Verdict.deny("path.alias", why)
-    if _match(norm.as_posix(), (".git/*", ".env", ".env.*", "*.pem", "*.key", "id_rsa*")):
+    if is_secret_path(norm.as_posix()):
         return Verdict.deny("path.secret", "secret and git-internal files are never read")
     return Verdict.allow("path.ok")
+
+
+SECRET_READ_GLOBS = (".git/*", ".env", ".env.*", "*.pem", "*.key", "id_rsa*")
+
+
+def is_secret_path(rel_path: str) -> bool:
+    """A file the model never sees: not its contents, not even its name."""
+    return _match(rel_path, SECRET_READ_GLOBS) is not None
 
 
 # A pytest node id or a file path. No shell characters can get through.

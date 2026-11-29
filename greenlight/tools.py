@@ -8,6 +8,8 @@ commenting are done by the runner, in code, after the fix is verified.
 
 from __future__ import annotations
 
+import asyncio
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -19,6 +21,11 @@ if TYPE_CHECKING:  # pragma: no cover
     from .runner import Run
 
 OBJ = {"type": "object", "additionalProperties": False}
+SKIP_DIRS = {".git", "node_modules", "__pycache__", ".pytest_cache"}
+
+
+def _is_link(path: str) -> bool:
+    return os.path.islink(path) or getattr(os.path, "isjunction", lambda _: False)(path)
 
 
 def _schema(props: dict, required: list[str] | None = None) -> dict:
@@ -91,16 +98,8 @@ class Toolbox:
         base = (self.ws / path).resolve()
         if not base.is_dir():
             return ToolResult(f"{path} is not a directory", True, v)
-        out = []
-        for p in sorted(base.rglob("*")):
-            rel = p.relative_to(self.ws).as_posix()
-            if any(part in (".git", "node_modules", "__pycache__", ".pytest_cache") for part in p.relative_to(self.ws).parts):
-                continue
-            if p.is_file():
-                out.append(rel)
-            if len(out) >= 300:
-                out.append("...(more)")
-                break
+        # In a thread: walking a large project takes seconds, and the dashboard and kill switch must stay live.
+        out = await asyncio.to_thread(self._files, base, 300)
         return ToolResult("\n".join(out) or "(empty)", verdict=v)
 
     async def _t_read_file(self, path: str, start_line: int = 1, end_line: int = 400) -> ToolResult:
@@ -120,24 +119,44 @@ class Toolbox:
     async def _t_search_code(self, text: str) -> ToolResult:
         if not text or len(text) > 200:
             return ToolResult("Search text must be 1-200 characters.", True)
-        hits = []
-        for p in sorted(self.ws.rglob("*")):
-            rel_parts = p.relative_to(self.ws).parts
-            if not p.is_file() or any(x in (".git", "node_modules", "__pycache__") for x in rel_parts):
-                continue
-            if not policy.check_read_path(self.ws, p.relative_to(self.ws).as_posix()).allowed:
-                continue
+        hits = await asyncio.to_thread(self._search, text, 40)
+        return ToolResult(policy.fence_untrusted("search", "\n".join(hits) or "no matches"))
+
+    # --- walking the workspace (runs in a thread) --------------------------
+    def _walk(self, base: Path):
+        """Every ordinary file under `base`, as paths relative to the repository. Links are never followed
+        and secret files are never named."""
+        root = self.ws.resolve()
+        for folder, dirs, files in os.walk(base):
+            dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not _is_link(os.path.join(folder, d)))
+            for name in sorted(files):
+                full = os.path.join(folder, name)
+                rel = Path(full).relative_to(root).as_posix()
+                if not _is_link(full) and not policy.is_secret_path(rel):
+                    yield rel
+
+    def _files(self, base: Path, limit: int) -> list[str]:
+        out = []
+        for rel in self._walk(base):
+            out.append(rel)
+            if len(out) >= limit:
+                out.append("...(more)")
+                break
+        return out
+
+    def _search(self, text: str, limit: int) -> list[str]:
+        root, hits = self.ws.resolve(), []
+        for rel in self._walk(root):
             try:
-                for i, line in enumerate(p.read_text(encoding="utf-8", errors="strict").splitlines(), 1):
-                    if text in line:
-                        hits.append(f"{p.relative_to(self.ws).as_posix()}:{i}: {line.strip()[:200]}")
-                        if len(hits) >= 40:
-                            break
+                lines = (root / rel).read_text(encoding="utf-8", errors="strict").splitlines()
             except (UnicodeDecodeError, OSError):
                 continue
-            if len(hits) >= 40:
-                break
-        return ToolResult(policy.fence_untrusted("search", "\n".join(hits) or "no matches"))
+            for i, line in enumerate(lines, 1):
+                if text in line:
+                    hits.append(f"{rel}:{i}: {line.strip()[:200]}")
+                    if len(hits) >= limit:
+                        return hits
+        return hits
 
     # --- act ---------------------------------------------------------------
     async def _t_run_tests(self, selector: str = "", env: list | None = None) -> ToolResult:
