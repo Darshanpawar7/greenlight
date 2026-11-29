@@ -197,7 +197,15 @@ and the real-bug runs above had it.
 
 ## Run it yourself (about 10 minutes)
 
-You need **Docker** and **one model key**: a free [Gemini key](https://aistudio.google.com) works, and Claude gives the best fixes.
+You need **Docker** and **one model key**:
+
+| Key in `.env` | Tier needed | What a test run costs |
+| --- | --- | --- |
+| `GEMINI_API_KEY` ([Google AI Studio](https://aistudio.google.com)) | **free tier** | $0 |
+| `ANTHROPIC_API_KEY` (best fixes; used first when set) | pay-as-you-go | about $0.09 for the four-step tour, $0.03–0.06 per demo fix |
+
+On real projects a fix cost $0.05–0.13 with Claude ($0.24 for the one it gave up on). Every run is capped in code at
+**$0.50**, and all runs together at $30.
 
 ```bash
 git clone https://github.com/Darshanpawar7/greenlight && cd greenlight
@@ -243,13 +251,13 @@ greenlight bench run      # opens the pull requests one by one while `greenlight
 ```
 </details>
 
-<details><summary>Costs, models and more commands</summary>
+<details><summary>Models, fallback and more commands</summary>
 
-**What a test run costs:** with Claude Opus 5.5 (the default when its key is set), $0.02–0.13 per pull request in the
-runs above ($0.24 for the one real bug it gave up on), and $0 for pull requests that only need a review. With Gemini's free tier it's $0, but on 29 Nov Google
-often answered "overloaded" (HTTP 503), so Greenlight then switches by itself to `gemini-3.5-flash-lite`
-(`GREENLIGHT_GEMINI_FALLBACK_MODEL`). On Flash-Lite alone, the weekend-orders demo was fixed and proven in 20 s for $0.
-With both keys set, it also switches between Claude and Gemini. Every run is capped in code at **$0.50**, 30 model turns and 15 minutes, with a total cap of $30.
+**Models:** Claude Opus 5.5 is used when its key is set. Pull requests that only need a review cost $0. On 29 Nov Google
+often answered "overloaded" (HTTP 503) on the free tier, so Greenlight then switches by itself to
+`gemini-3.5-flash-lite` (`GREENLIGHT_GEMINI_FALLBACK_MODEL`); on Flash-Lite alone, the weekend-orders demo was fixed and
+proven in 20 s for $0. With both keys set, it also switches between Claude and Gemini. A run is also limited to 30 model
+turns and 15 minutes.
 
 More commands: `greenlight doctor` (checks setup), `greenlight replay <run-id>` (reads a run back and verifies its
 hash chain), `greenlight receipt <repo> <sha>` (checks a fix commit against its trace), `greenlight stop` (kill
