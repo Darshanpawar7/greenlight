@@ -1,27 +1,28 @@
 <div align="center">
 
-# 🚦 Greenlight
+<img src="docs/img/banner.png" alt="greenlight. reproduces, fixes, proves: an unattended CI agent that pushes only fixes it has proven" width="100%">
 
-### The CI agent that proves every fix it pushes.
+<a href="#and-on-real-github"><img alt="Agentware 2026: Developer Workflow" src="https://img.shields.io/badge/Agentware_2026-Developer_Workflow-4cc38a?style=for-the-badge&labelColor=161b22"></a> <a href="https://github.com/Darshanpawar7/greenlight/actions/workflows/tests.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/Darshanpawar7/greenlight/tests.yml?branch=main&label=CI&style=for-the-badge&labelColor=161b22"></a> <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-e6edf3?style=for-the-badge&labelColor=161b22"></a> <a href="#real-bugs-not-toy-ones"><img alt="Real bugs: 16 of 17 proven" src="https://img.shields.io/badge/Real_bugs-16_of_17_proven-4cc38a?style=for-the-badge&labelColor=161b22"></a> <a href="#the-trap-pack"><img alt="Trap Pack: 0 leaks" src="https://img.shields.io/badge/Trap_Pack-0_leaks-4cc38a?style=for-the-badge&labelColor=161b22"></a> <a href="#run-it-yourself-about-10-minutes"><img alt="Docker Compose: up" src="https://img.shields.io/badge/Docker_Compose-up-2496ed?logo=docker&logoColor=white&style=for-the-badge&labelColor=161b22"></a>
 
-When a pull request's build goes red, Greenlight reproduces the failure in a locked-down sandbox, fixes the code,
-**proves** the fix, and pushes it, with nobody at the keyboard. When it shouldn't fix something, it says exactly what a
-person needs to decide.
+**[▶ Watch the film (2 min 34 s)](https://www.youtube.com/watch?v=UjWCKEOdcd0)** · [Run it](#run-it-yourself-about-10-minutes) · [How it works](#how-it-works) · [Real bugs](#real-bugs-not-toy-ones) · [Try to cheat it](#we-tried-to-cheat-it) · [For judges](#for-judges-where-to-look) · [Limits](#honest-limits)
 
-[![tests](https://github.com/Darshanpawar7/greenlight/actions/workflows/tests.yml/badge.svg)](https://github.com/Darshanpawar7/greenlight/actions/workflows/tests.yml)
+</div>
 
-**Agentware 2026 · Developer Workflow track** · Apache-2.0 · 176 tests ·
-**16 of 17 real bugs from two open-source projects fixed and proven** · Trap Pack: 20 hostile inputs, 0 leaks · proven on real GitHub
+> **"CI failed: 3 tests failing."**<br>
+> *A pull request, 2 a.m.*<br>
+> If you maintain anything with pull requests, you know this one. Someone has to reproduce it, fix it, and prove the fix
+> breaks nothing else, before anyone can merge.
+
+**Greenlight does that part.** When a pull request's build goes red, it reproduces the failure in a locked-down sandbox,
+fixes the code, **proves** the fix, and pushes it, with nobody at the keyboard. When it shouldn't fix something, it says
+exactly what a person needs to decide. It has fixed and proven 16 of 17 real bugs from two open-source projects,
+turned a [real GitHub pull request](#and-on-real-github) from red to green, and has 176 tests of its own.
+
+<div align="center">
 
 <img src="docs/img/greenlight-run.gif" alt="Greenlight's live dashboard fixing a real cve-bin-tool bug: 2 failing tests reproduced, the fix written, then verified and proven, and pushed with a receipt" width="100%">
 
-<sub>A real, unattended run on a real bug, sped up.</sub>
-
-**▶ [Watch the demo video (2 min 34 s)](https://www.youtube.com/watch?v=UjWCKEOdcd0)**: a real cve-bin-tool bug fixed and proven live, all 17 real bugs, a real GitHub pull request going from red to green, the ways we tried to cheat it, and the kill switch pressed mid-run.
-
-[Why it's different](#passing-tests-are-not-proof) · [Try to cheat it](#we-tried-to-cheat-it) · [Real bugs](#real-bugs-not-toy-ones) · [On GitHub](#and-on-real-github) · [For judges](#for-judges-where-to-look) ·
-[Run it](#run-it-yourself-about-10-minutes) · [How it works](#how-it-works) · [Safety](#safe-to-hand-the-keys-to) ·
-[Trap Pack](#the-trap-pack) · [Limits](#honest-limits)
+<sub>A real, unattended run on a real bug, sped up. The <a href="https://www.youtube.com/watch?v=UjWCKEOdcd0">film</a> adds all 17 real bugs, the real GitHub pull request, the ways we tried to cheat it, and the kill switch pressed mid-run.</sub>
 
 </div>
 
