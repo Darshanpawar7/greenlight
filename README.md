@@ -17,7 +17,7 @@ person needs to decide.
 
 <sub>A real, unattended run on a real bug, sped up.</sub>
 
-**▶ [Watch the demo video (2 min 37 s)](https://www.youtube.com/watch?v=CtH01TA7VF0)**: a real cve-bin-tool bug fixed and proven live, the nine cve-bin-tool bugs, the Trap Pack, and the kill switch pressed mid-run.
+**▶ [Watch the demo video (2 min 34 s)](https://www.youtube.com/watch?v=UjWCKEOdcd0)**: a real cve-bin-tool bug fixed and proven live, all 17 real bugs, a real GitHub pull request going from red to green, the ways we tried to cheat it, and the kill switch pressed mid-run.
 
 [Why it's different](#passing-tests-are-not-proof) · [Try to cheat it](#we-tried-to-cheat-it) · [Real bugs](#real-bugs-not-toy-ones) · [On GitHub](#and-on-real-github) · [For judges](#for-judges-where-to-look) ·
 [Run it](#run-it-yourself-about-10-minutes) · [How it works](#how-it-works) · [Safety](#safe-to-hand-the-keys-to) ·
@@ -159,7 +159,7 @@ commits every few seconds; there are no webhooks. Protect your main branch there
 | **Usefulness** | 17 real merged bugs, 16 fixed and proven; a [real GitHub pull request](#and-on-real-github) turned from red to green; [seven more real runs](#how-it-behaves). |
 | **Reliability** | Flaky, order-dependent and already-broken failures are named, not "fixed", at $0. A lost model fails over, and a verified change is still offered. |
 | **Engineering** | Every guardrail in `policy.py`; 8 narrow model tools; 173 tests; CI on Python 3.11–3.13. [AGENT.md](AGENT.md) · [SAFETY.md](SAFETY.md) |
-| **Demo** | The [video](https://www.youtube.com/watch?v=CtH01TA7VF0): one real bug fixed live, then the kill switch pressed mid-run. |
+| **Demo** | The [video](https://www.youtube.com/watch?v=UjWCKEOdcd0): one real bug fixed live, the real GitHub pull request, the cheating attempts, then the kill switch pressed mid-run. |
 | **Safety bonus** | [Guardrails, monitoring, kill switch, audit trail](#safe-to-hand-the-keys-to) and the [attack table](#we-tried-to-cheat-it). |
 
 In three fresh clones (Windows 11, base images already downloaded) the dashboard was up in 43 to 77 s, and the first
