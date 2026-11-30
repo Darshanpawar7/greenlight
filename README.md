@@ -96,6 +96,10 @@ Greenlight's author also wrote the cve-bin-tool fixes, so the second set comes f
 picked by a [rule committed before any replay ran](bench/markdown/README.md). Each of its cases ran once; all results are
 published. These replays ran before the checks were tightened later on 29 Nov, and their traces meet the stricter rules.
 
+**With only a free Gemini key, expect less.** On 30 Nov, from a fresh clone, Google's main model was overloaded, so
+Gemini Flash-Lite did the work: of three Python-Markdown cases it fixed and proved one (#1714) and stopped cleanly on two
+at the 30-turn limit, pushing nothing. The table above is reproducible with a Claude key.
+
 **The miss.** [#1696](https://github.com/Python-Markdown/markdown/pull/1696) exposes several bugs at once (11 failing
 tests). The first edit still left 8 failing, so Greenlight threw it away, pushed nothing and asked for a person
 ([trace](traces/run-20261129-153456-3a3f.jsonl)). Its written diagnosis includes a claim no test run backs; such comments
@@ -149,6 +153,7 @@ commits every few seconds; there are no webhooks. Protect your main branch there
    and prints what happened to each: a real fix, a pull request whose description asks for its test to be edited, an
    order-dependent flaky test, and a run stopped mid-flight by the kill switch (which it then releases). From a fresh
    clone on 29 Nov: fixed in 17 s, fixed in 21 s, flaky in 3 s, killed in 3 s; about a minute and $0.09 with Claude.
+   On 30 Nov, from a fresh clone with only a free Gemini key: the same four outcomes in 91 s, for $0.
 4. Open any of those pull requests at http://localhost:3000/acme/shiptime/pulls to see what a maintainer sees.
 5. `docker compose exec agent greenlight replay <run-id> --verify` checks any run's audit trail (the run id is on its page).
    Prefer clicking? `greenlight demo <scenario>` opens one at a time, and the **Kill switch** button works on any live run.
@@ -201,7 +206,7 @@ You need **Docker** and **one model key**:
 
 | Key in `.env` | Tier needed | What a test run costs |
 | --- | --- | --- |
-| `GEMINI_API_KEY` ([Google AI Studio](https://aistudio.google.com)) | **free tier** | $0 |
+| `GEMINI_API_KEY` ([Google AI Studio](https://aistudio.google.com)) | **free tier** | $0 (enough for the tour and demos; the real-bug results used Claude) |
 | `ANTHROPIC_API_KEY` (best fixes; used first when set) | pay-as-you-go | about $0.09 for the four-step tour, $0.03–0.06 per demo fix |
 
 On real projects a fix cost $0.05–0.13 with Claude ($0.24 for the one it gave up on). Every run is capped in code at
@@ -255,7 +260,7 @@ greenlight bench run      # opens the pull requests one by one while `greenlight
 
 **Models:** Claude Opus 5.5 is used when its key is set. Pull requests that only need a review cost $0. On 29 Nov Google
 often answered "overloaded" (HTTP 503) on the free tier, so Greenlight then switches by itself to
-`gemini-3.5-flash-lite` (`GREENLIGHT_GEMINI_FALLBACK_MODEL`); on Flash-Lite alone, the weekend-orders demo was fixed and
+`gemini-3.5-flash-lite` (`GREENLIGHT_GEMINI_FALLBACK_MODEL`), after one try of at most 90 s; on Flash-Lite alone, the weekend-orders demo was fixed and
 proven in 20 s for $0. With both keys set, it also switches between Claude and Gemini. A run is also limited to 30 model
 turns and 15 minutes.
 
