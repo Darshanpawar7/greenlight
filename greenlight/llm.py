@@ -177,6 +177,7 @@ class GeminiProvider:
         self.types, self.errors = types, errors
         self.model = model
         self.attempts = attempts  # fewer when a backup model follows, so an overloaded model is left sooner
+        self.call_timeout = 240.0  # seconds one request may take; shorter when a backup model follows
         self.client = genai.Client(api_key=api_key)
 
     def _contents(self, history: list[Message]) -> list:
@@ -213,7 +214,7 @@ class GeminiProvider:
             try:
                 resp = await asyncio.wait_for(
                     self.client.aio.models.generate_content(model=self.model, contents=self._contents(history), config=cfg),
-                    timeout=240)
+                    timeout=self.call_timeout)
                 break
             except asyncio.TimeoutError as e:
                 last = e
@@ -226,7 +227,8 @@ class GeminiProvider:
                 last = e
             except self.errors.ServerError as e:
                 last = e
-            await _backoff(attempt, base=4.0, cap=45.0)
+            if attempt + 1 < self.attempts:
+                await _backoff(attempt, base=4.0, cap=45.0)
         else:
             raise ProviderUnavailable(f"Gemini unavailable after retries: {type(last).__name__}: {str(last)[:200]}")
         cand = (resp.candidates or [None])[0]
@@ -299,7 +301,9 @@ def build_router(settings, on_event=None) -> Router:
     lite = (GeminiProvider(settings.gemini_api_key, fb_model)
             if settings.gemini_api_key and fb_model and fb_model != settings.gemini_model else None)
     if gemini and lite:
-        gemini.attempts = 2  # two tries (an overloaded reply can itself take ~30 s), then the lighter model
+        # One try, then the lighter model: on the free tier an overloaded reply took two minutes to arrive
+        # (30 Nov), and two tries kept a run waiting four minutes before the lighter model fixed it in seconds.
+        gemini.attempts, gemini.call_timeout = 1, 90.0
     order = {"anthropic": [claude, gemini, lite], "gemini": [gemini, lite, claude]}.get(settings.provider, [claude, gemini, lite])
     return Router([p for p in order if p], on_event)
 

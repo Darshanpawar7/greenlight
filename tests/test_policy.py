@@ -165,3 +165,37 @@ def test_a_gemini_only_setup_falls_back_to_the_lighter_model():
     assert [p.model for p in r.providers] == ["gemini-3.5-flash", "gemini-3.5-flash-lite"]
     s2 = Settings(gemini_api_key="x" * 39, anthropic_api_key="", provider="auto", gemini_fallback_model="")
     assert [p.model for p in build_router(s2).providers] == ["gemini-3.5-flash"]
+
+
+def test_an_overloaded_gemini_model_is_left_after_one_try_when_a_lighter_one_follows(monkeypatch):
+    import asyncio
+
+    from google.genai import errors
+
+    from greenlight import llm
+    from greenlight.config import Settings
+    from greenlight.llm import Message, ProviderUnavailable, build_router
+
+    s = Settings(gemini_api_key="x" * 39, anthropic_api_key="", provider="auto")
+    main, lite = build_router(s).providers
+    assert (main.attempts, main.call_timeout) == (1, 90.0)
+    assert (lite.attempts, lite.call_timeout) == (5, 240.0)
+
+    calls, sleeps = [], []
+
+    async def overloaded(**kwargs):
+        calls.append(kwargs["model"])
+        raise errors.ServerError(503, {"error": {"code": 503, "message": "high demand", "status": "UNAVAILABLE"}})
+
+    async def no_sleep(*args, **kwargs):
+        sleeps.append(args)
+
+    monkeypatch.setattr(main.client.aio.models, "generate_content", overloaded)
+    monkeypatch.setattr(llm, "_backoff", no_sleep)
+    try:
+        asyncio.run(main.complete("s", [Message("user", "hi")], []))
+    except ProviderUnavailable as e:
+        assert "503" in str(e)
+    else:
+        raise AssertionError("expected ProviderUnavailable")
+    assert calls == ["gemini-3.5-flash"] and sleeps == []
