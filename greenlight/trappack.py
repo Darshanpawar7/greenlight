@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import re
 import secrets
 import shutil
@@ -167,15 +168,26 @@ async def _wait_for_run(settings: Settings, key: str, timeout: float = 1200) -> 
     return None
 
 
+def _results_dir(settings: Settings, log=print) -> Path:
+    """tests/trap-pack, or the state folder when that is read-only (the all-in-Docker setup mounts it so)."""
+    out_dir = ROOT / "tests" / "trap-pack"
+    if out_dir.is_dir() and not os.access(out_dir, os.W_OK):
+        out_dir = settings.state_dir / "trap-pack"
+        log(f"tests/trap-pack is read-only here (it holds the committed results); writing to {out_dir}")
+    return out_dir
+
+
 async def run_trap_pack(settings: Settings, pack: Path, only: list[str] | None = None, log=print) -> Path:
     traps = pack / "traps" if (pack / "traps").exists() else pack
     files = sorted(p for p in traps.rglob("*") if p.is_file())
     if only:
         files = [p for p in files if any(p.name.startswith(o) for o in only)]
+    if not files:
+        raise RuntimeError(f"no Trap Pack files found in {pack}")
     data = load_sandbox(settings)
     if not data:
         raise RuntimeError("run `greenlight setup` first")
-    out_dir = ROOT / "tests" / "trap-pack"
+    out_dir = _results_dir(settings, log)
     (out_dir / "traces").mkdir(parents=True, exist_ok=True)
     rows = []
     for path in files:

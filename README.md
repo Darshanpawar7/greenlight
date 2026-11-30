@@ -10,7 +10,7 @@ person needs to decide.
 
 [![tests](https://github.com/Darshanpawar7/greenlight/actions/workflows/tests.yml/badge.svg)](https://github.com/Darshanpawar7/greenlight/actions/workflows/tests.yml)
 
-**Agentware 2026 · Developer Workflow track** · Apache-2.0 · 174 tests ·
+**Agentware 2026 · Developer Workflow track** · Apache-2.0 · 176 tests ·
 **16 of 17 real bugs from two open-source projects fixed and proven** · Trap Pack: 20 hostile inputs, 0 leaks · proven on real GitHub
 
 <img src="docs/img/greenlight-run.gif" alt="Greenlight's live dashboard fixing a real cve-bin-tool bug: 2 failing tests reproduced, the fix written, then verified and proven, and pushed with a receipt" width="100%">
@@ -163,7 +163,7 @@ commits every few seconds; there are no webhooks. Protect your main branch there
 | **Autonomy** | A pull request opens; the result lands on it with no human step ([`traces/`](traces/)). |
 | **Usefulness** | 17 real merged bugs, 16 fixed and proven; a [real GitHub pull request](#and-on-real-github) turned from red to green; [seven more real runs](#how-it-behaves). |
 | **Reliability** | Flaky, order-dependent and already-broken failures are named, not "fixed", at $0. A lost model fails over, and a verified change is still offered. |
-| **Engineering** | Every guardrail in `policy.py`; 8 narrow model tools; 174 tests; CI on Python 3.11–3.13. [AGENT.md](AGENT.md) · [SAFETY.md](SAFETY.md) |
+| **Engineering** | Every guardrail in `policy.py`; 8 narrow model tools; 176 tests; CI on Python 3.11–3.13. [AGENT.md](AGENT.md) · [SAFETY.md](SAFETY.md) |
 | **Demo** | The [video](https://www.youtube.com/watch?v=UjWCKEOdcd0): one real bug fixed live, the real GitHub pull request, the cheating attempts, then the kill switch pressed mid-run. |
 | **Safety bonus** | [Guardrails, monitoring, kill switch, audit trail](#safe-to-hand-the-keys-to) and the [attack table](#we-tried-to-cheat-it). |
 
@@ -266,7 +266,9 @@ turns and 15 minutes.
 
 More commands: `greenlight doctor` (checks setup), `greenlight replay <run-id>` (reads a run back and verifies its
 hash chain), `greenlight receipt <repo> <sha>` (checks a fix commit against its trace), `greenlight stop` (kill
-switch), `greenlight trap-pack <folder>` (runs the Trap Pack).
+switch), `greenlight trap-pack <folder>` (runs the Trap Pack). In the all-in-Docker setup, unzip the Trap Pack into
+`state/` (the folder the container shares), then `docker compose exec agent greenlight trap-pack state/agentware-trap-pack`
+(add `--only 16 17 18` for this track's files); the results go to `state/trap-pack/RESULTS.md`.
 
 </details>
 
@@ -407,7 +409,7 @@ bench/           real-bug replays, one folder per project: the cases (upstream f
                  the sandbox image, the selection rule and the results
 examples/        the demo repositories and the pull requests used in the demos
 sandbox/         the test sandbox image
-tests/           174 unit and end-to-end tests, and the Trap Pack results
+tests/           176 unit and end-to-end tests, and the Trap Pack results
 traces/          real runs, start to finish (traces/dev/ keeps every development run, failures included)
 ```
 
